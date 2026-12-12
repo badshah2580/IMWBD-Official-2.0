@@ -205,11 +205,11 @@ export default function App() {
             type="button"
             onClick={() => handleTabChange('home')}
             className="flex items-center justify-center shrink-0 cursor-pointer focus:outline-none justify-self-center"
-            aria-label={config?.name || 'IMWBD'}
+            aria-label="IMWBD Official"
           >
             <img
               src="/logo.svg"
-              alt={config?.name || 'IMWBD'}
+              alt="IMWBD Official"
               className="h-8 lg:h-9 w-auto object-contain select-none"
               draggable={false}
             />
@@ -323,11 +323,11 @@ export default function App() {
           type="button"
           onClick={() => handleTabChange('home')}
           className="flex items-center justify-center px-1 shrink-0 cursor-pointer focus:outline-none justify-self-center"
-          aria-label={config?.name || 'IMWBD'}
+          aria-label="IMWBD Official"
         >
           <img
             src="/logo.svg"
-            alt={config?.name || 'IMWBD'}
+            alt="IMWBD Official"
             className="h-7 sm:h-8 w-auto object-contain select-none"
             draggable={false}
           />
@@ -589,12 +589,12 @@ export default function App() {
                   <div className="space-y-2 max-w-xl">
                     <img
                       src="/logo.svg"
-                      alt={config?.name || 'IMWBD'}
+                      alt="IMWBD Official"
                       className="h-7 w-auto object-contain select-none"
                       draggable={false}
                     />
                     <p className="font-semibold text-[#e9edf0]">
-                      © {new Date().getFullYear()} {config?.name || 'IMWBD'}
+                      © {new Date().getFullYear()} IMWBD Official
                     </p>
                     {config?.footer_notice && (
                       <p className="leading-relaxed">{config.footer_notice}</p>

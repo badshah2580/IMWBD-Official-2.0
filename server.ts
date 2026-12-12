@@ -489,7 +489,7 @@ async function getConfigData(): Promise<ConfigResponse> {
         menu_sections: primary.menu_sections || DEFAULT_MENU_SECTIONS,
       }
     : {
-        name: 'IMWBD',
+        name: 'IMWBD Official',
         url: `${SITE_BASE}/`,
         accent: '#00b7ba',
         anime: { title: 'Anime', split: true },

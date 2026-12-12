@@ -1,6 +1,6 @@
 {
 	"appId": "com.imwbd.app",
-	"appName": "IMWBD",
+	"appName": "IMWBD Official",
 	"webDir": "dist",
 	"plugins": {
 		"CapacitorHttp": {

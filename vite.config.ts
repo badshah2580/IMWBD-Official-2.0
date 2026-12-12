@@ -12,12 +12,12 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'logo.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
+        includeAssets: ['favicon.png', 'logo.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'IMWBD — Movies, Series & Anime',
-          short_name: 'IMWBD',
-          description: 'Watch and download movies, TV series, and anime from IMWBD.',
+          name: 'IMWBD Official',
+          short_name: 'IMWBD Official',
+          description: 'Watch and download movies, TV series, and anime from IMWBD Official.',
           theme_color: '#0e1215',
           background_color: '#0e1215',
           display: 'standalone',

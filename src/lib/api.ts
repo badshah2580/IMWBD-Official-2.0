@@ -249,7 +249,7 @@ export function getAppPageInfo(): Promise<AppPageInfo> {
     return withCache('app_info', () => nativeGetAppPageInfo());
   }
   return fetchJson<AppPageInfo>('/api/imwbd/app-info', 'app_info', async () => ({
-    name: 'IMWBD',
+    name: 'IMWBD Official',
     developer: 'IMWBD',
     version: '2.0.0',
     size: '',

@@ -379,7 +379,7 @@ export async function nativeGetConfig(): Promise<ConfigResponse> {
   }
 
   return {
-    name: 'IMWBD',
+    name: 'IMWBD Official',
     url: `${SITE_BASE}/`,
     accent: '#00b7ba',
     anime: { title: 'Anime', split: true },

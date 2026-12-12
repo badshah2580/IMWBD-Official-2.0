@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.imwbd.app',
-  appName: 'IMWBD',
+  appName: 'IMWBD Official',
   webDir: 'dist',
   plugins: {
     CapacitorHttp: {

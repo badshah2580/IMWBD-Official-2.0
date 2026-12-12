@@ -13258,7 +13258,7 @@ async function nativeGetConfig() {
 		menu_sections: primary.menu_sections || DEFAULT_MENU_SECTIONS
 	};
 	return {
-		name: "IMWBD",
+		name: "IMWBD Official",
 		url: `${SITE_BASE$1}/`,
 		accent: "#00b7ba",
 		anime: {
@@ -14377,7 +14377,7 @@ function toCard(post, animeId = 39) {
 }
 async function wpFallbackConfig() {
 	return {
-		name: "IMWBD",
+		name: "IMWBD Official",
 		url: `${SITE_BASE}/`,
 		accent: "#00b7ba",
 		anime: {
@@ -14799,7 +14799,7 @@ async function postComment(postId, payload, authToken) {
 function getAppPageInfo() {
 	if (useNativeDirect()) return withCache("app_info", () => nativeGetAppPageInfo());
 	return fetchJson("/api/imwbd/app-info", "app_info", async () => ({
-		name: "IMWBD",
+		name: "IMWBD Official",
 		developer: "IMWBD",
 		version: "2.0.0",
 		size: "",
@@ -17336,10 +17336,10 @@ function App() {
 							type: "button",
 							onClick: () => handleTabChange("home"),
 							className: "flex items-center justify-center shrink-0 cursor-pointer focus:outline-none justify-self-center",
-							"aria-label": config?.name || "IMWBD",
+							"aria-label": "IMWBD Official",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 								src: "/logo.svg",
-								alt: config?.name || "IMWBD",
+								alt: "IMWBD Official",
 								className: "h-8 lg:h-9 w-auto object-contain select-none",
 								draggable: false
 							})
@@ -17432,10 +17432,10 @@ function App() {
 						type: "button",
 						onClick: () => handleTabChange("home"),
 						className: "flex items-center justify-center px-1 shrink-0 cursor-pointer focus:outline-none justify-self-center",
-						"aria-label": config?.name || "IMWBD",
+						"aria-label": "IMWBD Official",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 							src: "/logo.svg",
-							alt: config?.name || "IMWBD",
+							alt: "IMWBD Official",
 							className: "h-7 sm:h-8 w-auto object-contain select-none",
 							draggable: false
 						})
@@ -17655,7 +17655,7 @@ function App() {
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 										src: "/logo.svg",
-										alt: config?.name || "IMWBD",
+										alt: "IMWBD Official",
 										className: "h-7 w-auto object-contain select-none",
 										draggable: false
 									}),
@@ -17664,8 +17664,7 @@ function App() {
 										children: [
 											"© ",
 											(/* @__PURE__ */ new Date()).getFullYear(),
-											" ",
-											config?.name || "IMWBD"
+											" IMWBD Official"
 										]
 									}),
 									config?.footer_notice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
