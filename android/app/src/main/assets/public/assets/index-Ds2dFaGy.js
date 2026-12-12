@@ -14394,7 +14394,68 @@ async function wpFallbackConfig() {
 		telegram: "",
 		facebook: "",
 		footer_email: "contact@imwbd.com",
-		footer_notice: "IMWBD.com does not rip or host any files on its servers. All contents are hosted on third-party websites."
+		footer_notice: "IMWBD.com does not rip or host any files on its servers. All contents are hosted on third-party websites.",
+		menu_sections: [
+			{
+				title: "Movies",
+				tax: "collections",
+				items: [
+					"DC, Marvel or Superhero Movies & TV Series",
+					"Oscar Winning Movies",
+					"Bollywood Hindi",
+					"English (Hollywood)",
+					"Tamil",
+					"Telugu",
+					"Malayalam",
+					"Kannada",
+					"Korean",
+					"Japanese & Chinese",
+					"Turkish",
+					"Spanish",
+					"Dual Audio",
+					"Hindi Dubbed",
+					"HEVC Collection",
+					"Tv & Web Series",
+					"Pakistani Movies",
+					"TV Show",
+					"Others"
+				]
+			},
+			{
+				title: "Genres",
+				tax: "genres",
+				items: [
+					"Anime",
+					"Animation & Cartoon Movies",
+					"Action",
+					"Adventure",
+					"Biography",
+					"Comedy",
+					"Crime",
+					"Documentary",
+					"Drama",
+					"Fantasy",
+					"Horror",
+					"Mystery",
+					"Psychological",
+					"Romance",
+					"Sci-Fi",
+					"Thriller",
+					"Sports",
+					"War",
+					"Western"
+				]
+			},
+			{
+				title: "Special Categories",
+				tax: "collections",
+				items: [
+					"IMDb Top 250 Movies",
+					"Oscar Winning Movies",
+					"DC, Marvel or Superhero Movies & TV Series"
+				]
+			}
+		]
 	};
 }
 async function wpFallbackTaxonomies() {
@@ -14452,45 +14513,102 @@ async function wpFallbackList(params) {
 	const catTerm = params.collection ? tax.categories.find((c) => c.slug === params.collection) : void 0;
 	const page = Math.max(1, params.page || 1);
 	const perPage = Math.min(40, Math.max(1, params.per_page || 24));
-	const qs = new URLSearchParams({
-		_embed: "1",
-		per_page: String(perPage),
-		page: String(page)
-	});
-	if (params.q) qs.set("search", params.q);
-	if (genreTerm) qs.set("genres", String(genreTerm.id));
-	if (catTerm) qs.set("collections", String(catTerm.id));
-	if (params.sort === "title") {
-		qs.set("orderby", "title");
-		qs.set("order", "asc");
-	} else {
-		qs.set("orderby", "date");
-		qs.set("order", "desc");
-	}
-	const ep = params.type === "tvshows" ? "tvshows" : "movies";
-	const res = await fetch(`${WP_V2}/${ep}?${qs.toString()}`);
-	if (!res.ok) return {
-		page,
-		pages: 1,
-		total: 0,
-		items: []
+	const type = params.type || "all";
+	const subtype = params.subtype || "all";
+	const fetchEndpoint = async (ep, isAnimeOnly, perPageOverride) => {
+		const qs = new URLSearchParams({
+			_embed: "1",
+			per_page: String(perPageOverride || perPage),
+			page: String(params.letter ? 1 : page)
+		});
+		if (params.q) qs.set("search", params.q);
+		if (isAnimeOnly) qs.set("genres", genreTerm ? `${animeId},${genreTerm.id}` : String(animeId));
+		else if (genreTerm) qs.set("genres", String(genreTerm.id));
+		if (catTerm) qs.set("collections", String(catTerm.id));
+		if (params.sort === "title" || params.letter) {
+			qs.set("orderby", "title");
+			qs.set("order", "asc");
+		} else {
+			qs.set("orderby", "date");
+			qs.set("order", "desc");
+		}
+		const res = await fetch(`${WP_V2}/${ep}?${qs.toString()}`);
+		if (!res.ok) return {
+			items: [],
+			total: 0,
+			pages: 1
+		};
+		const total = parseInt(res.headers.get("X-WP-Total") || "0", 10) || 0;
+		const pages = parseInt(res.headers.get("X-WP-TotalPages") || "1", 10) || 1;
+		return {
+			items: (await res.json()).map((p) => toCard(p, animeId)),
+			total,
+			pages
+		};
 	};
-	const total = parseInt(res.headers.get("X-WP-Total") || "0", 10) || 0;
+	let items = [];
+	let total = 0;
+	let pages = 1;
+	const isAnimeMode = type === "anime";
+	const wantMovies = type === "movies" || type === "all" || isAnimeMode && subtype !== "tvshows";
+	const wantSeries = type === "tvshows" || type === "all" || isAnimeMode && subtype !== "movies";
+	if (wantMovies && !wantSeries) {
+		const r = await fetchEndpoint("movies", isAnimeMode, params.letter ? 50 : perPage);
+		items = r.items;
+		total = r.total;
+		pages = r.pages;
+	} else if (wantSeries && !wantMovies) {
+		const r = await fetchEndpoint("tvshows", isAnimeMode, params.letter ? 50 : perPage);
+		items = r.items;
+		total = r.total;
+		pages = r.pages;
+	} else {
+		const half = params.letter ? 40 : Math.ceil(perPage / 2);
+		const [m, s] = await Promise.all([fetchEndpoint("movies", isAnimeMode, half), fetchEndpoint("tvshows", isAnimeMode, half)]);
+		items = [...m.items, ...s.items].sort((a, b) => params.sort === "title" || params.letter ? a.title.localeCompare(b.title) : b.date.localeCompare(a.date));
+		total = m.total + s.total;
+		pages = Math.max(m.pages, s.pages);
+	}
+	if (params.letter) {
+		const letter = params.letter.toUpperCase();
+		items = items.filter((item) => {
+			const firstChar = (item.title || "").trim().charAt(0);
+			return letter === "#" ? !/^[A-Za-z]/.test(firstChar) : firstChar.toUpperCase() === letter;
+		});
+		total = items.length;
+		pages = Math.max(1, Math.ceil(total / perPage));
+		const offset = (page - 1) * perPage;
+		items = items.slice(offset, offset + perPage);
+	}
+	if (params.year && /^\d{4}$/.test(params.year)) items = items.filter((item) => item.year === params.year || item.title.includes(params.year));
 	return {
 		page,
-		pages: parseInt(res.headers.get("X-WP-TotalPages") || "1", 10) || 1,
+		pages,
 		total,
-		items: (await res.json()).map((p) => toCard(p, animeId))
+		items
 	};
 }
-async function wpFallbackDetail(id, type) {
+async function wpFallbackDetail(id, type, webUrl) {
 	const order = type === "tvshows" ? ["tvshows", "movies"] : ["movies", "tvshows"];
 	let post = null;
-	for (const ep of order) {
+	if (id > 0) for (const ep of order) {
 		const res = await fetch(`${WP_V2}/${ep}/${id}?_embed`);
 		if (res.ok) {
 			post = await res.json();
 			break;
+		}
+	}
+	else if (webUrl) {
+		const slug = webUrl.replace(/\/$/, "").split("/").pop() || "";
+		if (slug) for (const ep of order) {
+			const res = await fetch(`${WP_V2}/${ep}?slug=${encodeURIComponent(slug)}&_embed`);
+			if (res.ok) {
+				const arr = await res.json();
+				if (arr[0]) {
+					post = arr[0];
+					break;
+				}
+			}
 		}
 	}
 	if (!post) throw new Error("Title not found.");
@@ -14570,6 +14688,7 @@ async function withCache(cacheKey, loader) {
 async function fetchJson(url, cacheKey, fallbackLoader) {
 	return withCache(cacheKey, async () => {
 		const targetUrl = buildApiUrl(url);
+		let lastError = null;
 		for (let attempt = 0; attempt < 2; attempt++) try {
 			const res = await fetch(targetUrl, {
 				cache: "no-store",
@@ -14578,14 +14697,9 @@ async function fetchJson(url, cacheKey, fallbackLoader) {
 			const contentType = (res.headers.get("content-type") || "").toLowerCase();
 			const text = await res.text();
 			const trimmed = text.trimStart();
-			if (!contentType.includes("application/json") && trimmed.startsWith("<")) {
-				if (attempt === 0) {
-					await new Promise((resolve) => setTimeout(resolve, 600));
-					continue;
-				}
-				throw new NonJsonResponseError("Server returned HTML instead of JSON.");
-			}
+			if (!contentType.includes("application/json") && trimmed.startsWith("<")) throw new NonJsonResponseError("Server returned HTML instead of JSON.");
 			if (!res.ok) {
+				if (fallbackLoader && (res.status === 404 || res.status === 405 || res.status >= 500)) return await fallbackLoader();
 				let errMsg = "";
 				try {
 					const parsedErr = JSON.parse(text);
@@ -14595,18 +14709,23 @@ async function fetchJson(url, cacheKey, fallbackLoader) {
 				}
 				throw new Error(errMsg || `Request failed (${res.status})`);
 			}
-			return JSON.parse(text);
+			try {
+				return JSON.parse(text);
+			} catch {
+				throw new NonJsonResponseError("Server returned invalid JSON.");
+			}
 		} catch (err) {
-			if (err instanceof NonJsonResponseError && fallbackLoader) return fallbackLoader();
+			lastError = err instanceof Error ? err : /* @__PURE__ */ new Error("Unable to load data.");
+			if (err instanceof NonJsonResponseError && fallbackLoader) return await fallbackLoader();
 			if (attempt === 0 && (err instanceof NonJsonResponseError || err instanceof TypeError)) {
-				await new Promise((resolve) => setTimeout(resolve, 600));
+				await new Promise((resolve) => setTimeout(resolve, 400));
 				continue;
 			}
-			if (fallbackLoader && err instanceof NonJsonResponseError) return fallbackLoader();
-			throw err;
+			if (fallbackLoader && err instanceof TypeError) return await fallbackLoader();
+			throw lastError;
 		}
 		if (fallbackLoader) return fallbackLoader();
-		throw new Error("Unable to load data.");
+		throw lastError || /* @__PURE__ */ new Error("Unable to load data.");
 	});
 }
 function clearApiCache() {
@@ -14654,7 +14773,7 @@ function getItemDetail(id, type, webUrl) {
 	const queryStr = qs.toString();
 	const key = `item:${id}:${webUrl || ""}`;
 	if (useNativeDirect()) return withCache(key, () => nativeGetItemDetail(id, type, webUrl));
-	return fetchJson(`/api/imwbd/item/${id}${queryStr ? `?${queryStr}` : ""}`, key, id > 0 ? () => wpFallbackDetail(id, type) : void 0);
+	return fetchJson(`/api/imwbd/item/${id}${queryStr ? `?${queryStr}` : ""}`, key, id > 0 || webUrl ? () => wpFallbackDetail(id, type, webUrl) : void 0);
 }
 async function getComments(postId) {
 	if (!postId || postId <= 0) return [];
