@@ -2,17 +2,82 @@ import type {
   CardItem,
   CommentItem,
   ConfigResponse,
+  DownloadLink,
   HomeResponse,
   ItemDetail,
   ListResponse,
   MediaType,
+  MenuSection,
   NamedSlug,
   TaxonomiesResponse,
   TaxonomyTerm,
 } from '../types/imwbd.ts';
 
 const SITE_BASE = 'https://imwbd.zhlaundry.com';
+const API_V1 = `${SITE_BASE}/wp-json/imwbd/v1`;
 const WP_V2 = `${SITE_BASE}/wp-json/wp/v2`;
+
+const DEFAULT_MENU_SECTIONS: MenuSection[] = [
+  {
+    title: 'Movies',
+    tax: 'collections',
+    items: [
+      'DC, Marvel or Superhero Movies & TV Series',
+      'Oscar Winning Movies',
+      'Bollywood Hindi',
+      'English (Hollywood)',
+      'Tamil',
+      'Telugu',
+      'Malayalam',
+      'Kannada',
+      'Korean',
+      'Japanese & Chinese',
+      'Turkish',
+      'Spanish',
+      'Dual Audio',
+      'Hindi Dubbed',
+      'HEVC Collection',
+      'Tv & Web Series',
+      'Pakistani Movies',
+      'TV Show',
+      'Others',
+    ],
+  },
+  {
+    title: 'Genres',
+    tax: 'genres',
+    items: [
+      'Anime',
+      'Animation & Cartoon Movies',
+      'Action',
+      'Adventure',
+      'Biography',
+      'Comedy',
+      'Crime',
+      'Documentary',
+      'Drama',
+      'Fantasy',
+      'Horror',
+      'Mystery',
+      'Psychological',
+      'Romance',
+      'Sci-Fi',
+      'Thriller',
+      'Sports',
+      'War',
+      'Western',
+    ],
+  },
+  {
+    title: 'Special Categories',
+    tax: 'collections',
+    items: [
+      'IMDb Top 250 Movies',
+      'Oscar Winning Movies',
+      'DC, Marvel or Superhero Movies & TV Series',
+    ],
+  },
+];
 
 interface WpPostRaw {
   id: number;
@@ -29,6 +94,21 @@ interface WpPostRaw {
     'wp:featuredmedia'?: Array<{ source_url?: string }>;
     'wp:term'?: Array<Array<{ id: number; name: string; slug: string; taxonomy: string }>>;
   };
+}
+
+function isSafeHttpUrl(url: string): boolean {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url, SITE_BASE);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function sanitizeUrl(url: string): string {
+  const trimmed = (url || '').trim();
+  return isSafeHttpUrl(trimmed) ? trimmed : '';
 }
 
 function decodeEntities(input: string): string {
@@ -51,6 +131,82 @@ function stripTags(html: string): string {
   return decodeEntities(html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
 }
 
+function qualityRank(link: Pick<DownloadLink, 'quality' | 'label'>): number {
+  const t = `${link.quality || ''} ${link.label || ''}`.toLowerCase();
+  const resMatch = t.match(/(\d{3,4})\s?p/);
+  if (resMatch) return parseInt(resMatch[1], 10);
+  if (/\b(4k|uhd)\b/.test(t)) return 2160;
+  if (/\b(2k|qhd)\b/.test(t)) return 1440;
+  if (/\b(fhd|full\s?hd)\b/.test(t)) return 1080;
+  if (/\bhd\b/.test(t)) return 720;
+  return 0;
+}
+
+function qualityLabel(rank: number): string {
+  if (rank >= 2160) return '4K 2160p';
+  return rank > 0 ? `${rank}p` : 'Other';
+}
+
+function sortLinksLikeTheme(links: DownloadLink[], byQuality: boolean): DownloadLink[] {
+  const rows = links.map((l, idx) => {
+    const lab = l.label || '';
+    let sn = 0;
+    let en = 0;
+    const seMatch = lab.match(/S(\d+)\s?E(\d+)/i);
+    const sOnly = lab.match(/S(\d+)\b/i);
+    if (seMatch) {
+      sn = parseInt(seMatch[1], 10);
+      en = parseInt(seMatch[2], 10);
+    } else if (sOnly) {
+      sn = parseInt(sOnly[1], 10);
+    }
+    const szMatch = (l.size || '').match(/(\d+(?:\.\d+)?)\s?(GB|MB)/i);
+    const sz = szMatch
+      ? parseFloat(szMatch[1]) * (szMatch[2].toUpperCase() === 'GB' ? 1024 : 1)
+      : 0;
+    const rk = qualityRank(l);
+    return { sn, en, rk, sz, idx, link: { ...l, qualityGroup: l.qualityGroup || qualityLabel(rk) } };
+  });
+
+  rows.sort((a, b) => {
+    if (byQuality) {
+      if (a.rk !== b.rk) return b.rk - a.rk;
+      if (a.sn !== b.sn) return a.sn - b.sn;
+      if (a.en !== b.en) return a.en - b.en;
+      return a.idx - b.idx;
+    }
+    if (a.sn !== b.sn) return a.sn - b.sn;
+    if (a.en !== b.en) return a.en - b.en;
+    if (a.rk !== b.rk) return b.rk - a.rk;
+    if (a.sz !== b.sz) return b.sz - a.sz;
+    return a.idx - b.idx;
+  });
+
+  return rows.map((r) => r.link);
+}
+
+/**
+ * Append a per-request cache-buster so LiteSpeed returns fresh CORS headers
+ * matching the current browser Origin instead of a cached non-CORS response.
+ */
+async function fetchPrimaryApi<T>(endpoint: string): Promise<T | null> {
+  try {
+    const sep = endpoint.includes('?') ? '&' : '?';
+    const cb = `_cb=${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const res = await fetch(`${API_V1}${endpoint}${sep}${cb}`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as unknown;
+    if (!data || typeof data !== 'object' || 'code' in (data as Record<string, unknown>)) {
+      return null;
+    }
+    return data as T;
+  } catch {
+    return null;
+  }
+}
+
 function extractMeta(rawTitle: string) {
   const title = decodeEntities(rawTitle).trim();
   const year = title.match(/\b(19\d{2}|20\d{2})\b/)?.[1] || '';
@@ -70,7 +226,7 @@ function extractMeta(rawTitle: string) {
 
 function toCard(post: WpPostRaw, animeId = 39): CardItem {
   const meta = extractMeta(post.title?.rendered || 'Untitled');
-  const poster = post._embedded?.['wp:featuredmedia']?.[0]?.source_url || '';
+  const poster = sanitizeUrl(post._embedded?.['wp:featuredmedia']?.[0]?.source_url || '');
   const classList = post.class_list || [];
   const isAnime =
     (post.genres || []).includes(animeId) ||
@@ -89,11 +245,52 @@ function toCard(post: WpPostRaw, animeId = 39): CardItem {
     language: meta.language,
     soon: false,
     date: post.date || '',
-    web_url: post.link || '',
+    web_url: sanitizeUrl(post.link || ''),
+  };
+}
+
+function normalizePrimaryDetail(primary: ItemDetail): ItemDetail {
+  const servers = (primary.servers || [])
+    .map((s) => ({
+      name: decodeEntities(s.name || 'Server').trim() || 'Server',
+      url: sanitizeUrl(decodeEntities(s.url || '')),
+    }))
+    .filter((s) => Boolean(s.url));
+  const rawLinks = (primary.links || [])
+    .map((l) => ({
+      ...l,
+      label: decodeEntities(l.label || 'Download').trim() || 'Download',
+      url: sanitizeUrl(decodeEntities(l.url || '')),
+      quality: decodeEntities(l.quality || ''),
+      lang: decodeEntities(l.lang || ''),
+      size: decodeEntities(l.size || ''),
+    }))
+    .filter((l) => Boolean(l.url));
+  const links = sortLinksLikeTheme(rawLinks, primary.type === 'tvshows');
+  return {
+    ...primary,
+    title: decodeEntities(primary.title || ''),
+    plot: decodeEntities(primary.plot || ''),
+    servers,
+    links,
+    soon: servers.length === 0 && links.length === 0,
   };
 }
 
 export async function wpFallbackConfig(): Promise<ConfigResponse> {
+  const primary = await fetchPrimaryApi<ConfigResponse>('/config');
+  if (primary) {
+    return {
+      ...primary,
+      name: 'IMWBD Official',
+      accent: '#00b7ba',
+      footer_email: primary.footer_email || 'contact@imwbd.com',
+      footer_notice:
+        primary.footer_notice ||
+        'IMWBD.com does not rip or host any files on its servers. All contents are hosted on third-party websites.',
+      menu_sections: primary.menu_sections || DEFAULT_MENU_SECTIONS,
+    };
+  }
   return {
     name: 'IMWBD Official',
     url: `${SITE_BASE}/`,
@@ -111,71 +308,15 @@ export async function wpFallbackConfig(): Promise<ConfigResponse> {
     footer_email: 'contact@imwbd.com',
     footer_notice:
       'IMWBD.com does not rip or host any files on its servers. All contents are hosted on third-party websites.',
-    menu_sections: [
-      {
-        title: 'Movies',
-        tax: 'collections',
-        items: [
-          'DC, Marvel or Superhero Movies & TV Series',
-          'Oscar Winning Movies',
-          'Bollywood Hindi',
-          'English (Hollywood)',
-          'Tamil',
-          'Telugu',
-          'Malayalam',
-          'Kannada',
-          'Korean',
-          'Japanese & Chinese',
-          'Turkish',
-          'Spanish',
-          'Dual Audio',
-          'Hindi Dubbed',
-          'HEVC Collection',
-          'Tv & Web Series',
-          'Pakistani Movies',
-          'TV Show',
-          'Others',
-        ],
-      },
-      {
-        title: 'Genres',
-        tax: 'genres',
-        items: [
-          'Anime',
-          'Animation & Cartoon Movies',
-          'Action',
-          'Adventure',
-          'Biography',
-          'Comedy',
-          'Crime',
-          'Documentary',
-          'Drama',
-          'Fantasy',
-          'Horror',
-          'Mystery',
-          'Psychological',
-          'Romance',
-          'Sci-Fi',
-          'Thriller',
-          'Sports',
-          'War',
-          'Western',
-        ],
-      },
-      {
-        title: 'Special Categories',
-        tax: 'collections',
-        items: [
-          'IMDb Top 250 Movies',
-          'Oscar Winning Movies',
-          'DC, Marvel or Superhero Movies & TV Series',
-        ],
-      },
-    ],
+    menu_sections: DEFAULT_MENU_SECTIONS,
   };
 }
 
 export async function wpFallbackTaxonomies(): Promise<TaxonomiesResponse> {
+  const primary = await fetchPrimaryApi<TaxonomiesResponse>('/taxonomies');
+  if (primary && Array.isArray(primary.genres) && Array.isArray(primary.categories)) {
+    return primary;
+  }
   const [gRes, cRes] = await Promise.all([
     fetch(`${WP_V2}/genres?per_page=100`),
     fetch(`${WP_V2}/collections?per_page=100`),
@@ -189,6 +330,27 @@ export async function wpFallbackTaxonomies(): Promise<TaxonomiesResponse> {
 }
 
 export async function wpFallbackHome(): Promise<HomeResponse> {
+  const primary = await fetchPrimaryApi<HomeResponse>('/home');
+  if (primary && Array.isArray(primary.movies)) {
+    const movies = primary.movies || [];
+    const series = primary.series || [];
+    const anime = primary.anime || [];
+    const updates =
+      primary.updates && primary.updates.length > 0
+        ? primary.updates
+        : [...movies, ...series, ...anime]
+            .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+            .slice(0, 6);
+    return {
+      slider: primary.slider || [],
+      featured: primary.featured || [],
+      movies,
+      series,
+      anime,
+      updates,
+    };
+  }
+
   const tax = await wpFallbackTaxonomies().catch(() => ({ genres: [], categories: [] }));
   const animeId = tax.genres.find((g) => g.slug === 'anime')?.id || 39;
 
@@ -228,6 +390,21 @@ export async function wpFallbackList(params: {
   page?: number;
   per_page?: number;
 }): Promise<ListResponse> {
+  const isAnimeSubtype = params.type === 'anime' && params.subtype && params.subtype !== 'all';
+  if (!params.letter && !isAnimeSubtype) {
+    const qs = new URLSearchParams();
+    if (params.type) qs.set('type', params.type);
+    if (params.q) qs.set('q', params.q);
+    if (params.genre) qs.set('genre', params.genre);
+    if (params.collection) qs.set('collection', params.collection);
+    if (params.year) qs.set('year', params.year);
+    if (params.sort) qs.set('sort', params.sort);
+    if (params.page) qs.set('page', String(params.page));
+    if (params.per_page) qs.set('per_page', String(params.per_page));
+    const primary = await fetchPrimaryApi<ListResponse>(`/list?${qs.toString()}`);
+    if (primary && Array.isArray(primary.items)) return primary;
+  }
+
   const tax = await wpFallbackTaxonomies().catch(() => ({ genres: [], categories: [] }));
   const animeId = tax.genres.find((g) => g.slug === 'anime')?.id || 39;
   const genreTerm = params.genre ? tax.genres.find((g) => g.slug === params.genre) : undefined;
@@ -316,6 +493,11 @@ export async function wpFallbackList(params: {
 }
 
 export async function wpFallbackDetail(id: number, type?: string, webUrl?: string): Promise<ItemDetail> {
+  if (id > 0) {
+    const primary = await fetchPrimaryApi<ItemDetail>(`/item/${id}`);
+    if (primary) return normalizePrimaryDetail(primary);
+  }
+
   const order: Array<'movies' | 'tvshows'> = type === 'tvshows' ? ['tvshows', 'movies'] : ['movies', 'tvshows'];
   let post: WpPostRaw | null = null;
   if (id > 0) {
@@ -341,7 +523,14 @@ export async function wpFallbackDetail(id: number, type?: string, webUrl?: strin
       }
     }
   }
+
   if (!post) throw new Error('Title not found.');
+
+  if (post.id > 0) {
+    const primary = await fetchPrimaryApi<ItemDetail>(`/item/${post.id}`);
+    if (primary) return normalizePrimaryDetail(primary);
+  }
+
   const card = toCard(post);
   const terms = post._embedded?.['wp:term']?.flat() || [];
   const genres: NamedSlug[] = terms

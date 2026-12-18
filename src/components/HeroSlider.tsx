@@ -29,7 +29,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ items, onSelect }) => {
 
   return (
     <section
-      className="relative w-full rounded-2xl overflow-hidden bg-[#151a1e] border border-white/[0.06]"
+      className="relative w-full rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-label="Featured spotlight"

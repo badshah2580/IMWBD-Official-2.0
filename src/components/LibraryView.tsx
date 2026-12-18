@@ -31,19 +31,20 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ onSelect }) => {
     language: '',
     soon: false,
     date: '',
+    web_url: entry.web_url,
   });
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-[#151a1e] border border-white/[0.06]">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)]">
           <button
             type="button"
             onClick={() => setTab('watchlist')}
             className={`inline-flex items-center gap-2 min-h-[40px] px-4 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
               tab === 'watchlist'
                 ? 'bg-[#00b7ba] text-[#04171a]'
-                : 'text-[#8b959d] hover:text-[#e9edf0]'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
             <Bookmark className="w-4 h-4" />
@@ -55,7 +56,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ onSelect }) => {
             className={`inline-flex items-center gap-2 min-h-[40px] px-4 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
               tab === 'history'
                 ? 'bg-[#00b7ba] text-[#04171a]'
-                : 'text-[#8b959d] hover:text-[#e9edf0]'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
             <History className="w-4 h-4" />
@@ -70,7 +71,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ onSelect }) => {
               clearWatchlist();
               setWatchlist([]);
             }}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-[#151a1e] border border-white/[0.08] text-xs font-medium text-[#8b959d] hover:text-[#e9edf0] cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
             Clear My List
@@ -84,7 +85,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ onSelect }) => {
               clearHistory();
               setHistory([]);
             }}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-[#151a1e] border border-white/[0.08] text-xs font-medium text-[#8b959d] hover:text-[#e9edf0] cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
             Clear History
@@ -94,10 +95,10 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ onSelect }) => {
 
       {tab === 'watchlist' ? (
         watchlist.length === 0 ? (
-          <div className="p-10 rounded-2xl bg-[#151a1e] border border-white/[0.06] text-center space-y-2">
+          <div className="p-10 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center space-y-2">
             <Bookmark className="w-8 h-8 text-[#00b7ba]/60 mx-auto" />
-            <p className="text-base font-semibold text-[#e9edf0]">Your watchlist is empty</p>
-            <p className="text-sm text-[#8b959d]">
+            <p className="text-base font-semibold text-[var(--text-primary)]">Your watchlist is empty</p>
+            <p className="text-sm text-[var(--text-muted)]">
               Open any movie or series and tap &ldquo;My List&rdquo; to save it here.
             </p>
           </div>
@@ -109,10 +110,10 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ onSelect }) => {
           </div>
         )
       ) : history.length === 0 ? (
-        <div className="p-10 rounded-2xl bg-[#151a1e] border border-white/[0.06] text-center space-y-2">
+        <div className="p-10 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center space-y-2">
           <History className="w-8 h-8 text-[#00b7ba]/60 mx-auto" />
-          <p className="text-base font-semibold text-[#e9edf0]">No watch history yet</p>
-          <p className="text-sm text-[#8b959d]">
+          <p className="text-base font-semibold text-[var(--text-primary)]">No watch history yet</p>
+          <p className="text-sm text-[var(--text-muted)]">
             Titles you open or stream will show up here for quick access.
           </p>
         </div>

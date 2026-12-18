@@ -1,9 +1,10 @@
-import type { AppSettings, CardItem, HistoryEntry, WatchlistItem } from '../types/imwbd.ts';
+import type { AppSettings, CardItem, HistoryEntry, ThemeMode, WatchlistItem } from '../types/imwbd.ts';
 
 const WATCHLIST_KEY = 'imwbd_watchlist_v1';
 const HISTORY_KEY = 'imwbd_history_v1';
 const SEARCHES_KEY = 'imwbd_recent_searches_v1';
 const SETTINGS_KEY = 'imwbd_settings_v1';
+const THEME_KEY = 'imwbd-theme';
 
 function readJson<T>(key: string, fallback: T): T {
   try {
@@ -18,6 +19,32 @@ function readJson<T>(key: string, fallback: T): T {
 function writeJson<T>(key: string, value: T): void {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+export function getTheme(): ThemeMode {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  const settingsTheme = readJson<Partial<AppSettings>>(SETTINGS_KEY, {}).theme;
+  return settingsTheme === 'light' ? 'light' : 'dark';
+}
+
+export function applyTheme(theme: ThemeMode): void {
+  const root = document.documentElement;
+  root.setAttribute('data-theme', theme);
+  root.classList.toggle('dark', theme === 'dark');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute('content', theme === 'light' ? '#ffffff' : '#0e1215');
+  }
+  try {
+    localStorage.setItem(THEME_KEY, theme);
   } catch {
     // ignore quota errors
   }
@@ -47,6 +74,7 @@ export function toggleWatchlist(item: CardItem): { saved: boolean; list: Watchli
       year: item.year,
       rating: item.rating,
       quality: item.quality,
+      web_url: item.web_url,
       addedAt: Date.now(),
     };
     next = [entry, ...current].slice(0, 100);
@@ -77,6 +105,7 @@ export function recordHistory(
     year: item.year,
     rating: item.rating,
     quality: item.quality,
+    web_url: item.web_url ?? existing?.web_url,
     viewedAt: Date.now(),
     lastServer: updates?.lastServer ?? existing?.lastServer,
     positionSec: updates?.positionSec ?? existing?.positionSec,
@@ -121,12 +150,18 @@ export function clearRecentSearches(): void {
 const DEFAULT_SETTINGS: AppSettings = {
   preferredServer: 'Server 1',
   newTitleAlerts: true,
+  theme: 'dark',
 };
 
 export function getSettings(): AppSettings {
-  return { ...DEFAULT_SETTINGS, ...readJson<Partial<AppSettings>>(SETTINGS_KEY, {}) };
+  return {
+    ...DEFAULT_SETTINGS,
+    ...readJson<Partial<AppSettings>>(SETTINGS_KEY, {}),
+    theme: getTheme(),
+  };
 }
 
 export function saveSettings(settings: AppSettings): void {
   writeJson(SETTINGS_KEY, settings);
+  applyTheme(settings.theme);
 }

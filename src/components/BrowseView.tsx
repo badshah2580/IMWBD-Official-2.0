@@ -131,10 +131,10 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#e9edf0]">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">
             {letter ? `Index: ${letter}` : titleMap[mediaType]}
           </h1>
-          <p className="text-xs sm:text-sm text-[#8b959d] mt-1 tabular-nums">
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1 tabular-nums">
             {loading ? 'Loading catalog…' : `${total} titles available`}
           </p>
         </div>
@@ -151,7 +151,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
                 setAnimeSubtype('all');
                 setSort('latest');
               }}
-              className="inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-xl bg-[#151a1e] border border-white/[0.08] text-xs font-medium text-[#8b959d] hover:text-[#e9edf0] cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset
@@ -164,7 +164,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
             className={`inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl text-sm font-medium border transition-colors cursor-pointer ${
               showFilters || hasActiveFilters
                 ? 'bg-[#00b7ba]/15 border-[#00b7ba]/50 text-[#00b7ba]'
-                : 'bg-[#151a1e] border-white/[0.08] text-[#e9edf0] hover:border-white/20'
+                : 'bg-[var(--bg-surface-1)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]/50'
             }`}
           >
             <Filter className="w-4 h-4" />
@@ -175,7 +175,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
 
       {/* Anime Sub-Tabs (All / TV Series / Movies) */}
       {mediaType === 'anime' && (
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#151a1e] border border-white/[0.06] w-fit">
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] w-fit">
           {(
             [
               ['all', 'All Anime'],
@@ -190,7 +190,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
               className={`min-h-[38px] px-4 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                 animeSubtype === sub
                   ? 'bg-[#00b7ba] text-[#04171a]'
-                  : 'text-[#8b959d] hover:text-[#e9edf0]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
               {label}
@@ -213,7 +213,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
           className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             letter === ''
               ? 'bg-[#00b7ba] text-[#04171a]'
-              : 'bg-[#151a1e] border border-white/[0.06] text-[#8b959d] hover:text-[#e9edf0]'
+              : 'bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
           }`}
         >
           All
@@ -230,7 +230,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
             className={`min-h-[36px] min-w-[36px] px-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
               letter === ch
                 ? 'bg-[#00b7ba] text-[#04171a]'
-                : 'bg-[#151a1e] border border-white/[0.06] text-[#8b959d] hover:text-[#e9edf0] hover:border-[#00b7ba]/40'
+                : 'bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[#00b7ba]/40'
             }`}
           >
             {ch}
@@ -239,14 +239,14 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
       </div>
 
       {showFilters && (
-        <div className="p-4 rounded-2xl bg-[#151a1e] border border-white/[0.06] space-y-4">
+        <div className="p-4 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <label className="flex flex-col gap-1.5 text-xs text-[#8b959d]">
+            <label className="flex flex-col gap-1.5 text-xs text-[var(--text-muted)]">
               <span>Genre</span>
               <select
                 value={genre}
                 onChange={(e) => setGenre(e.target.value)}
-                className="min-h-[44px] px-3 rounded-xl bg-[#1b2127] border border-white/[0.08] text-sm text-[#e9edf0] focus:outline-none focus:border-[#00b7ba]"
+                className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#00b7ba]"
               >
                 <option value="">All Genres</option>
                 {taxonomies?.genres.map((g) => (
@@ -257,12 +257,12 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
               </select>
             </label>
 
-            <label className="flex flex-col gap-1.5 text-xs text-[#8b959d]">
+            <label className="flex flex-col gap-1.5 text-xs text-[var(--text-muted)]">
               <span>Category / Collection</span>
               <select
                 value={collection}
                 onChange={(e) => setCollection(e.target.value)}
-                className="min-h-[44px] px-3 rounded-xl bg-[#1b2127] border border-white/[0.08] text-sm text-[#e9edf0] focus:outline-none focus:border-[#00b7ba]"
+                className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#00b7ba]"
               >
                 <option value="">All Categories</option>
                 {taxonomies?.categories.map((c) => (
@@ -273,12 +273,12 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
               </select>
             </label>
 
-            <label className="flex flex-col gap-1.5 text-xs text-[#8b959d]">
+            <label className="flex flex-col gap-1.5 text-xs text-[var(--text-muted)]">
               <span>Release Year</span>
               <select
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
-                className="min-h-[44px] px-3 rounded-xl bg-[#1b2127] border border-white/[0.08] text-sm text-[#e9edf0] focus:outline-none focus:border-[#00b7ba]"
+                className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#00b7ba]"
               >
                 <option value="">Any Year</option>
                 {years.map((y) => (
@@ -289,12 +289,12 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
               </select>
             </label>
 
-            <label className="flex flex-col gap-1.5 text-xs text-[#8b959d]">
+            <label className="flex flex-col gap-1.5 text-xs text-[var(--text-muted)]">
               <span>Sort By</span>
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value as 'latest' | 'title')}
-                className="min-h-[44px] px-3 rounded-xl bg-[#1b2127] border border-white/[0.08] text-sm text-[#e9edf0] focus:outline-none focus:border-[#00b7ba]"
+                className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#00b7ba]"
               >
                 <option value="latest">Latest Added</option>
                 <option value="title">Title (A–Z)</option>
@@ -304,7 +304,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
 
           {specialSection && specialSection.items.length > 0 && taxonomies && (
             <div className="space-y-1.5">
-              <p className="text-[11px] font-medium text-[#8b959d]">Special Categories</p>
+              <p className="text-[11px] font-medium text-[var(--text-muted)]">Special Categories</p>
               <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
                 {specialSection.items.map((name) => {
                   const slug = findCollectionSlug(name);
@@ -317,7 +317,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
                       className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                         collection === slug
                           ? 'bg-[#00b7ba] text-[#04171a]'
-                          : 'bg-[#1b2127] text-[#e9edf0] border border-white/[0.06] hover:border-[#00b7ba]/50'
+                          : 'bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/50'
                       }`}
                     >
                       {name}
@@ -330,7 +330,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
 
           {taxonomies && taxonomies.genres.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-[11px] font-medium text-[#8b959d]">Genres</p>
+              <p className="text-[11px] font-medium text-[var(--text-muted)]">Genres</p>
               <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
                 <button
                   type="button"
@@ -338,7 +338,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     genre === ''
                       ? 'bg-[#00b7ba] text-[#04171a]'
-                      : 'bg-[#1b2127] text-[#8b959d] hover:text-[#e9edf0]'
+                      : 'bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   All
@@ -351,7 +351,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       genre === g.slug
                         ? 'bg-[#00b7ba] text-[#04171a]'
-                        : 'bg-[#1b2127] text-[#8b959d] hover:text-[#e9edf0]'
+                        : 'bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {g.name}
@@ -364,8 +364,8 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
       )}
 
       {error ? (
-        <div className="p-8 rounded-2xl bg-[#151a1e] border border-white/[0.06] text-center space-y-3">
-          <p className="text-sm text-[#e9edf0]">{error}</p>
+        <div className="p-8 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center space-y-3">
+          <p className="text-sm text-[var(--text-primary)]">{error}</p>
           <button
             type="button"
             onClick={() => loadPage(1, false)}
@@ -381,9 +381,9 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
           ))}
         </div>
       ) : items.length === 0 ? (
-        <div className="p-10 rounded-2xl bg-[#151a1e] border border-white/[0.06] text-center space-y-2">
-          <p className="text-base font-semibold text-[#e9edf0]">No titles found</p>
-          <p className="text-sm text-[#8b959d]">Try clearing a filter or switching letter/category.</p>
+        <div className="p-10 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center space-y-2">
+          <p className="text-base font-semibold text-[var(--text-primary)]">No titles found</p>
+          <p className="text-sm text-[var(--text-muted)]">Try clearing a filter or switching letter/category.</p>
         </div>
       ) : (
         <>
@@ -395,17 +395,17 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
 
           <div ref={sentinelRef} className="pt-4 flex justify-center">
             {loadingMore ? (
-              <p className="text-sm text-[#8b959d]">Loading more…</p>
+              <p className="text-sm text-[var(--text-muted)]">Loading more…</p>
             ) : page < pages ? (
               <button
                 type="button"
                 onClick={() => loadPage(page + 1, true)}
-                className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#1b2127] border border-white/[0.08] text-sm font-medium text-[#e9edf0] hover:border-[#00b7ba] cursor-pointer"
+                className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm font-medium text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer"
               >
                 Load more ({page} of {pages})
               </button>
             ) : (
-              <p className="text-xs text-[#8b959d]">End of list</p>
+              <p className="text-xs text-[var(--text-muted)]">End of list</p>
             )}
           </div>
         </>

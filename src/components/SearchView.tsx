@@ -63,23 +63,23 @@ export const SearchView: React.FC<SearchViewProps> = ({ onSelect }) => {
   return (
     <div className="space-y-6">
       <div className="max-w-2xl">
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#e9edf0] mb-3">Search Catalog</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mb-3">Search Catalog</h1>
         <div className="relative flex items-center">
-          <Search className="w-5 h-5 text-[#8b959d] absolute left-4 pointer-events-none" />
+          <Search className="w-5 h-5 text-[var(--text-muted)] absolute left-4 pointer-events-none" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search movies, series, anime, dual audio…"
             autoFocus
-            className="w-full min-h-[48px] pl-12 pr-12 rounded-2xl bg-[#151a1e] border border-white/[0.08] text-sm sm:text-base text-[#e9edf0] placeholder:text-[#8b959d] focus:outline-none focus:border-[#00b7ba]"
+            className="w-full min-h-[48px] pl-12 pr-12 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-sm sm:text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
           />
           {query && (
             <button
               type="button"
               aria-label="Clear search"
               onClick={() => setQuery('')}
-              className="absolute right-2 min-h-[40px] min-w-[40px] flex items-center justify-center text-[#8b959d] hover:text-[#e9edf0] cursor-pointer"
+              className="absolute right-2 min-h-[40px] min-w-[40px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -92,7 +92,7 @@ export const SearchView: React.FC<SearchViewProps> = ({ onSelect }) => {
           {recent.length > 0 ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between max-w-2xl">
-                <h2 className="text-sm font-semibold text-[#8b959d]">Recent Searches</h2>
+                <h2 className="text-sm font-semibold text-[var(--text-muted)]">Recent Searches</h2>
                 <button
                   type="button"
                   onClick={() => {
@@ -108,21 +108,21 @@ export const SearchView: React.FC<SearchViewProps> = ({ onSelect }) => {
                 {recent.map((term) => (
                   <div
                     key={term}
-                    className="inline-flex items-center rounded-xl bg-[#151a1e] border border-white/[0.07] overflow-hidden"
+                    className="inline-flex items-center rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] overflow-hidden"
                   >
                     <button
                       type="button"
                       onClick={() => setQuery(term)}
-                      className="inline-flex items-center gap-2 min-h-[40px] pl-3 pr-2 text-sm text-[#e9edf0] hover:text-[#00b7ba] cursor-pointer"
+                      className="inline-flex items-center gap-2 min-h-[40px] pl-3 pr-2 text-sm text-[var(--text-primary)] hover:text-[#00b7ba] cursor-pointer"
                     >
-                      <Clock className="w-3.5 h-3.5 text-[#8b959d]" />
+                      <Clock className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                       {term}
                     </button>
                     <button
                       type="button"
                       aria-label={`Remove ${term}`}
                       onClick={() => setRecent(removeRecentSearch(term))}
-                      className="min-h-[40px] px-2 text-[#8b959d] hover:text-[#e9edf0] cursor-pointer"
+                      className="min-h-[40px] px-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -131,16 +131,16 @@ export const SearchView: React.FC<SearchViewProps> = ({ onSelect }) => {
               </div>
             </div>
           ) : (
-            <div className="p-8 rounded-2xl bg-[#151a1e] border border-white/[0.06] max-w-2xl">
-              <p className="text-sm text-[#8b959d]">
+            <div className="p-8 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] max-w-2xl">
+              <p className="text-sm text-[var(--text-muted)]">
                 Type a movie, series, or anime title to search directly across IMWBD.
               </p>
             </div>
           )}
         </div>
       ) : error ? (
-        <div className="p-8 rounded-2xl bg-[#151a1e] border border-white/[0.06] text-center space-y-3">
-          <p className="text-sm text-[#e9edf0]">{error}</p>
+        <div className="p-8 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center space-y-3">
+          <p className="text-sm text-[var(--text-primary)]">{error}</p>
         </div>
       ) : loading ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
@@ -149,15 +149,15 @@ export const SearchView: React.FC<SearchViewProps> = ({ onSelect }) => {
           ))}
         </div>
       ) : results.length === 0 ? (
-        <div className="p-10 rounded-2xl bg-[#151a1e] border border-white/[0.06] text-center">
-          <p className="text-base font-semibold text-[#e9edf0]">
+        <div className="p-10 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center">
+          <p className="text-base font-semibold text-[var(--text-primary)]">
             No matches for &ldquo;{debouncedQuery}&rdquo;
           </p>
-          <p className="text-sm text-[#8b959d] mt-1">Check spelling or try a shorter title.</p>
+          <p className="text-sm text-[var(--text-muted)] mt-1">Check spelling or try a shorter title.</p>
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="text-xs text-[#8b959d] tabular-nums">
+          <p className="text-xs text-[var(--text-muted)] tabular-nums">
             Showing {results.length} results for &ldquo;{debouncedQuery}&rdquo;
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">

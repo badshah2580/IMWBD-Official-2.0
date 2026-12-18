@@ -248,15 +248,18 @@ async function httpGet(url: string, timeoutMs = 9000): Promise<HttpResponse> {
 
 async function tryPrimaryApi<T>(endpoint: string): Promise<T | null> {
   try {
-    const res = await httpGet(`${API_V1}${endpoint}`, 4500);
+    const res = await httpGet(`${API_V1}${endpoint}`, 5500);
     if (res.status < 200 || res.status >= 300) return null;
+    let parsed: unknown = null;
     if (typeof res.data === 'object' && res.data !== null) {
-      return res.data as T;
+      parsed = res.data;
+    } else if (typeof res.data === 'string' && res.data.trim().startsWith('{')) {
+      parsed = JSON.parse(res.data);
     }
-    if (typeof res.data === 'string' && res.data.trim().startsWith('{')) {
-      return JSON.parse(res.data) as T;
+    if (!parsed || typeof parsed !== 'object' || 'code' in (parsed as Record<string, unknown>)) {
+      return null;
     }
-    return null;
+    return parsed as T;
   } catch {
     return null;
   }
@@ -744,6 +747,32 @@ export async function nativeGetList(query: Record<string, string>): Promise<List
   return { page, pages, total, items };
 }
 
+function normalizePrimaryDetail(primary: ItemDetail): ItemDetail {
+  const servers = (primary.servers || [])
+    .map((s) => ({
+      name: decodeEntities(s.name || 'Server').trim() || 'Server',
+      url: sanitizeUrl(decodeEntities(s.url || '')),
+    }))
+    .filter((s) => Boolean(s.url));
+  const rawLinks = (primary.links || [])
+    .map((l) => ({
+      ...l,
+      label: decodeEntities(l.label || 'Download').trim() || 'Download',
+      url: sanitizeUrl(decodeEntities(l.url || '')),
+      quality: decodeEntities(l.quality || ''),
+      lang: decodeEntities(l.lang || ''),
+      size: decodeEntities(l.size || ''),
+    }))
+    .filter((l) => Boolean(l.url));
+  const links = sortLinksLikeTheme(rawLinks, primary.type === 'tvshows');
+  return {
+    ...primary,
+    servers,
+    links,
+    soon: servers.length === 0 && links.length === 0,
+  };
+}
+
 export async function nativeGetItemDetail(
   id: number,
   typeHint?: string,
@@ -751,7 +780,7 @@ export async function nativeGetItemDetail(
 ): Promise<ItemDetail> {
   if (id > 0) {
     const primary = await tryPrimaryApi<ItemDetail>(`/item/${id}`);
-    if (primary) return primary;
+    if (primary) return normalizePrimaryDetail(primary);
   }
 
   let targetSlug = '';
@@ -786,6 +815,11 @@ export async function nativeGetItemDetail(
 
   if (!wpPost) {
     throw new Error('Title not found.');
+  }
+
+  if (wpPost.id > 0 && (!id || id <= 0)) {
+    const primary = await tryPrimaryApi<ItemDetail>(`/item/${wpPost.id}`);
+    if (primary) return normalizePrimaryDetail(primary);
   }
 
   const baseCard = wpPostToCard(wpPost);
@@ -854,11 +888,12 @@ export async function nativeGetItemDetail(
 
         const watchIdx = html.indexOf('id="tp-watch"');
         if (watchIdx !== -1) {
-          const watchChunk = html.slice(watchIdx, watchIdx + 6000);
+          const castIdx = html.indexOf('id="tp-cast"', watchIdx);
+          const watchChunk = html.slice(watchIdx, castIdx !== -1 ? castIdx : watchIdx + 12000);
           const btnRegex = /<button[^>]+data-src="([^"]+)"[^>]*>([\s\S]*?)<\/button>/gi;
           let bm: RegExpExecArray | null;
           while ((bm = btnRegex.exec(watchChunk)) !== null) {
-            const src = sanitizeUrl(bm[1]);
+            const src = sanitizeUrl(decodeEntities(bm[1]));
             const name = stripTags(bm[2]) || `Server ${servers.length + 1}`;
             if (src && !servers.some((s) => s.url === src)) servers.push({ name, url: src });
           }
@@ -867,7 +902,7 @@ export async function nativeGetItemDetail(
         const iframeRegex = /<iframe[^>]+src="([^"]+)"/gi;
         let ifMatch: RegExpExecArray | null;
         while ((ifMatch = iframeRegex.exec(html)) !== null) {
-          const src = sanitizeUrl(ifMatch[1]);
+          const src = sanitizeUrl(decodeEntities(ifMatch[1]));
           if (!src) continue;
           if (/youtube\.com\/embed\/([a-zA-Z0-9_-]+)/i.test(src)) {
             trailerEmbed = src;
@@ -926,10 +961,10 @@ export async function nativeGetItemDetail(
           }
         }
 
-        const linksIdx = html.indexOf('class="lt"');
-        if (linksIdx !== -1) {
-          const tableEnd = html.indexOf('</table>', linksIdx);
-          const tableChunk = html.slice(linksIdx, tableEnd !== -1 ? tableEnd : linksIdx + 24000);
+        const tableRegex = /<table[^>]*class="[^"]*\blt\b[^"]*"[^>]*>([\s\S]*?)<\/table>/gi;
+        let tm: RegExpExecArray | null;
+        while ((tm = tableRegex.exec(html)) !== null) {
+          const tableChunk = tm[1];
           const rowRegex = /<tr([^>]*)>([\s\S]*?)<\/tr>/gi;
           let rm: RegExpExecArray | null;
           let activeQh = '';
@@ -940,7 +975,8 @@ export async function nativeGetItemDetail(
               activeQh = stripTags(rowHtml);
               continue;
             }
-            const href = sanitizeUrl(rowHtml.match(/<a[^>]+href="([^"]+)"/i)?.[1] || '');
+            const rawHref = rowHtml.match(/<a[^>]+href="([^"]+)"/i)?.[1] || '';
+            const href = sanitizeUrl(decodeEntities(rawHref));
             if (!href) continue;
             const label = stripTags(rowHtml.match(/<a[^>]*>([\s\S]*?)<\/a>/i)?.[1] || 'Download');
             const tds = Array.from(rowHtml.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)).map((m) =>

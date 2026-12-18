@@ -1,23 +1,54 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @layer base {
-  :root {
+  :root,
+  html[data-theme="dark"] {
+    color-scheme: dark;
     --bg-canvas: #0e1215;
     --bg-surface-1: #151a1e;
     --bg-surface-2: #1b2127;
     --bg-surface-3: #232a31;
+    --bg-header: rgba(14, 18, 21, 0.92);
+    --bg-mobile-header: rgba(17, 21, 25, 0.95);
+    --bg-nav-bottom: rgba(21, 26, 30, 0.95);
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    --border-strong: rgba(255, 255, 255, 0.1);
     --accent: #00b7ba;
     --gold: #f5b50a;
     --text-primary: #e9edf0;
     --text-muted: #8b959d;
+    --hero-fade-from: #0e1215;
+    --hero-fade-via: rgba(14, 18, 21, 0.8);
+    --hero-fade-to: rgba(14, 18, 21, 0.5);
+  }
+
+  html[data-theme="light"] {
+    color-scheme: light;
+    --bg-canvas: #f2f4f7;
+    --bg-surface-1: #ffffff;
+    --bg-surface-2: #f2f5f8;
+    --bg-surface-3: #e5e9ee;
+    --bg-header: rgba(255, 255, 255, 0.94);
+    --bg-mobile-header: rgba(255, 255, 255, 0.96);
+    --bg-nav-bottom: rgba(255, 255, 255, 0.96);
+    --border-subtle: #dfe4ea;
+    --border-strong: #cdd5df;
+    --accent: #00b7ba;
+    --gold: #c98a00;
+    --text-primary: #161b20;
+    --text-muted: #5b6671;
+    --hero-fade-from: #ffffff;
+    --hero-fade-via: rgba(255, 255, 255, 0.84);
+    --hero-fade-to: rgba(255, 255, 255, 0.58);
   }
 
   html {
-    background-color: #0e1215;
-    color: #e9edf0;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     font-family: "Plus Jakarta Sans", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   h1, h2, h3, .font-display {

@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import {
   ArrowLeft,
   Bookmark,
@@ -8,9 +9,10 @@ import {
   ChevronUp,
   Copy,
   Download,
-  ExternalLink,
   Film,
+  Maximize,
   MessageSquare,
+  Minimize,
   Play,
   Send,
   Share2,
@@ -19,7 +21,7 @@ import {
   Youtube,
 } from 'lucide-react';
 import { getComments, getItemDetail, postComment } from '../lib/api.ts';
-import { isInWatchlist, recordHistory, toggleWatchlist } from '../lib/storage.ts';
+import { getHistory, isInWatchlist, recordHistory, toggleWatchlist } from '../lib/storage.ts';
 import type {
   AuthUser,
   CardItem,
@@ -27,6 +29,7 @@ import type {
   DownloadLink,
   ItemDetail,
   PersonInfo,
+  ServerSource,
 } from '../types/imwbd.ts';
 import { HorizontalRow } from './HorizontalRow.tsx';
 import { PlayerOverlay } from './PlayerOverlay.tsx';
@@ -41,6 +44,7 @@ interface DetailsViewProps {
   onBrowseGenre: (slug: string) => void;
   onBrowseCollection: (slug: string) => void;
   onWatchlistChange?: () => void;
+  onRegisterOverlayBack?: (handler: (() => boolean) | null) => void;
 }
 
 function groupLinks(
@@ -82,6 +86,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
   onBrowseGenre,
   onBrowseCollection,
   onWatchlistChange,
+  onRegisterOverlayBack,
 }) => {
   const [detail, setDetail] = useState<ItemDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -93,6 +98,13 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
   const [lightboxShot, setLightboxShot] = useState<string | null>(null);
   const [shareNotice, setShareNotice] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
+
+  // Inline top player state (auto-plays on content page open)
+  const [activeServer, setActiveServer] = useState<ServerSource | undefined>(undefined);
+  const [isInlineFullscreen, setIsInlineFullscreen] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState(1);
+  const inlinePlayerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   // Comments state
   const [comments, setComments] = useState<CommentItem[]>([]);
@@ -111,10 +123,79 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
     }
   }, [authUser]);
 
+  const pushOverlayHistory = () => {
+    if (Capacitor.isNativePlatform()) return;
+    try {
+      if (!window.history.state?.imwbdOverlay) {
+        window.history.pushState({ ...(window.history.state || {}), imwbdOverlay: true }, '');
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  const openPlayerOverlay = () => {
+    pushOverlayHistory();
+    setShowPlayer(true);
+  };
+
+  const openTrailerModal = () => {
+    pushOverlayHistory();
+    setShowTrailer(true);
+  };
+
+  const openLightbox = (shot: string) => {
+    pushOverlayHistory();
+    setLightboxShot(shot);
+  };
+
+  const closeActiveOverlay = (mode: 'player' | 'trailer' | 'lightbox') => {
+    if (!Capacitor.isNativePlatform() && window.history.state?.imwbdOverlay) {
+      window.history.back();
+      return;
+    }
+    if (mode === 'player') setShowPlayer(false);
+    else if (mode === 'trailer') setShowTrailer(false);
+    else setLightboxShot(null);
+  };
+
+  useEffect(() => {
+    if (!onRegisterOverlayBack) return;
+    onRegisterOverlayBack(() => {
+      if (showPlayer) {
+        setShowPlayer(false);
+        return true;
+      }
+      if (showTrailer) {
+        setShowTrailer(false);
+        return true;
+      }
+      if (lightboxShot) {
+        setLightboxShot(null);
+        return true;
+      }
+      return false;
+    });
+    return () => onRegisterOverlayBack(null);
+  }, [onRegisterOverlayBack, showPlayer, showTrailer, lightboxShot]);
+
+  useEffect(() => {
+    const onFsChange = () => {
+      setIsInlineFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError('');
+    setDetail(null);
+    setActiveServer(undefined);
+    setShowPlayer(false);
+    setShowTrailer(false);
+    setLightboxShot(null);
     setPlotExpanded(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -123,7 +204,12 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
         if (cancelled) return;
         setDetail(res);
         setSaved(isInWatchlist(res.id));
-        recordHistory(res);
+        const savedHist = getHistory().find((h) => h.id === res.id);
+        const initialSrv =
+          res.servers.find((s) => s.name === (preferredServer || savedHist?.lastServer)) ||
+          res.servers[0];
+        setActiveServer(initialSrv);
+        recordHistory(res, initialSrv ? { lastServer: initialSrv.name } : undefined);
         if (res.id > 0) {
           setCommentsLoading(true);
           getComments(res.id)
@@ -147,11 +233,68 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [card.id, card.type, card.web_url]);
+  }, [card.id, card.type, card.web_url, preferredServer]);
 
   const item: ItemDetail | null = detail;
   const heroBg = item?.backdrop || item?.poster || card.backdrop || card.poster;
   const posterImg = item?.poster || card.poster;
+  const savedHistory = item ? getHistory().find((h) => h.id === item.id) : undefined;
+  const isDirectVideo = Boolean(
+    activeServer?.url && /\.(mp4|m3u8|webm)(\?.*)?$/i.test(activeServer.url),
+  );
+
+  useEffect(() => {
+    if (item && activeServer) {
+      recordHistory(item, { lastServer: activeServer.name });
+    }
+  }, [item, activeServer]);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !isDirectVideo || !activeServer?.url) return;
+    v.playbackRate = playbackRate;
+    const playPromise = v.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        v.muted = true;
+        v.play().catch(() => {});
+      });
+    }
+  }, [isDirectVideo, activeServer?.url, playbackRate]);
+
+  const getAutoplayEmbedUrl = (rawUrl: string): string => {
+    try {
+      const parsed = new URL(rawUrl);
+      if (/youtube\.com|youtu\.be|vimeo\.com/i.test(parsed.hostname)) {
+        parsed.searchParams.set('autoplay', '1');
+        return parsed.toString();
+      }
+    } catch {
+      // keep rawUrl if not parseable
+    }
+    return rawUrl;
+  };
+
+  const toggleInlineFullscreen = async () => {
+    const el = inlinePlayerRef.current;
+    if (!el) {
+      openPlayerOverlay();
+      return;
+    }
+    try {
+      if (!document.fullscreenElement) {
+        if (el.requestFullscreen) {
+          await el.requestFullscreen();
+        } else {
+          openPlayerOverlay();
+        }
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      openPlayerOverlay();
+    }
+  };
 
   const groupedLinks = useMemo(() => {
     if (!item) return [];
@@ -175,7 +318,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
     onWatchlistChange?.();
   };
 
-  const shareUrl = item?.web_url || card.web_url || window.location.href;
+  const shareUrl = window.location.href;
   const shareTitle = item?.title || card.title;
 
   const handleCopyLink = async () => {
@@ -258,7 +401,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 min-h-[44px] px-3 -ml-3 rounded-xl text-sm font-medium text-[#e9edf0] hover:text-[#00b7ba] hover:bg-[#151a1e] cursor-pointer"
+          className="inline-flex items-center gap-2 min-h-[44px] px-3 -ml-3 rounded-xl text-sm font-medium text-[var(--text-primary)] hover:text-[#00b7ba] hover:bg-[var(--bg-surface-1)] cursor-pointer"
         >
           <ArrowLeft className="w-5 h-5" />
           Back
@@ -270,7 +413,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
             type="button"
             onClick={handleCopyLink}
             aria-label="Copy link"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-[#151a1e] border border-white/[0.08] text-[#e9edf0] hover:border-[#00b7ba] cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer"
           >
             {copiedLink ? <Check className="w-4 h-4 text-[#00b7ba]" /> : <Copy className="w-4 h-4" />}
           </button>
@@ -278,7 +421,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
             type="button"
             onClick={handleShare}
             aria-label="Share title"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-[#151a1e] border border-white/[0.08] text-[#e9edf0] hover:border-[#00b7ba] cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer"
           >
             <Share2 className="w-4 h-4" />
           </button>
@@ -289,7 +432,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
             className={`inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
               saved
                 ? 'bg-[#00b7ba]/15 border-[#00b7ba] text-[#00b7ba]'
-                : 'bg-[#151a1e] border-white/[0.08] text-[#e9edf0] hover:border-[#00b7ba]'
+                : 'bg-[var(--bg-surface-1)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]'
             }`}
           >
             {saved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
@@ -298,8 +441,127 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
         </div>
       </div>
 
+      {/* Inline Auto-Playing Streaming Player at Top of Content Page */}
+      {loading ? (
+        <section className="rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-strong)]">
+          <div className="relative aspect-video bg-[#0b0f12] flex flex-col items-center justify-center gap-3 overflow-hidden">
+            {heroBg && (
+              <img
+                src={heroBg}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 w-full h-full object-cover opacity-20 blur-sm"
+              />
+            )}
+            <div className="relative z-10 flex flex-col items-center gap-2.5">
+              <div className="w-11 h-11 rounded-full border-2 border-[#00b7ba] border-t-transparent animate-spin" />
+              <p className="text-xs sm:text-sm font-medium text-[#e9edf0]">
+                Loading stream…
+              </p>
+            </div>
+          </div>
+        </section>
+      ) : item && item.servers.length > 0 && activeServer ? (
+        <section
+          ref={inlinePlayerRef}
+          className="rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-strong)] flex flex-col"
+        >
+          <div className="relative aspect-video bg-black w-full">
+            {isDirectVideo ? (
+              <video
+                ref={videoRef}
+                key={activeServer.url}
+                src={activeServer.url}
+                controls
+                autoPlay
+                playsInline
+                onLoadedMetadata={(e) => {
+                  const v = e.currentTarget;
+                  if (savedHistory?.positionSec && savedHistory.positionSec > 5) {
+                    v.currentTime = savedHistory.positionSec;
+                  }
+                }}
+                onTimeUpdate={(e) => {
+                  const sec = Math.floor(e.currentTarget.currentTime);
+                  if (sec > 0 && sec % 10 === 0) {
+                    recordHistory(item, { positionSec: sec, lastServer: activeServer.name });
+                  }
+                }}
+                className="w-full h-full object-contain"
+              />
+            ) : (
+              <iframe
+                key={activeServer.url}
+                src={getAutoplayEmbedUrl(activeServer.url)}
+                title={`${item.title} — ${activeServer.name}`}
+                allow="autoplay *; encrypted-media *; picture-in-picture; fullscreen *"
+                allowFullScreen
+                sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
+                referrerPolicy="strict-origin-when-cross-origin"
+                className="w-full h-full border-0"
+              />
+            )}
+          </div>
+
+          <div className="px-3.5 sm:px-4 py-2.5 bg-[var(--bg-surface-1)] border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0">
+              <span className="text-xs font-medium text-[var(--text-muted)] shrink-0">Servers:</span>
+              {item.servers.map((srv) => {
+                const selected = activeServer.url === srv.url;
+                return (
+                  <button
+                    key={`${srv.name}-${srv.url}`}
+                    type="button"
+                    onClick={() => setActiveServer(srv)}
+                    className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      selected
+                        ? 'bg-[#00b7ba] text-[#04171a]'
+                        : 'bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-[#00b7ba]/50'
+                    }`}
+                  >
+                    {srv.name}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {isDirectVideo && (
+                <div className="flex items-center gap-1">
+                  {[1, 1.25, 1.5, 2].map((rate) => (
+                    <button
+                      key={rate}
+                      type="button"
+                      onClick={() => setPlaybackRate(rate)}
+                      className={`min-h-[32px] px-2 rounded-lg text-[11px] font-medium tabular-nums cursor-pointer ${
+                        playbackRate === rate
+                          ? 'bg-[#00b7ba] text-[#04171a]'
+                          : 'bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {rate}x
+                    </button>
+                  ))}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={toggleInlineFullscreen}
+                aria-label={isInlineFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer"
+              >
+                {isInlineFullscreen ? <Minimize className="w-3.5 h-3.5" /> : <Maximize className="w-3.5 h-3.5" />}
+                <span className="hidden sm:inline">
+                  {isInlineFullscreen ? 'Exit' : 'Fullscreen'}
+                </span>
+              </button>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       {/* Hero Section */}
-      <section className="relative rounded-2xl overflow-hidden bg-[#151a1e] border border-white/[0.06]">
+      <section className="relative rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)]">
         {heroBg && (
           <div className="absolute inset-0">
             <img
@@ -308,12 +570,12 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover opacity-25 blur-sm scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0e1215] via-[#0e1215]/80 to-[#0e1215]/50" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[var(--hero-fade-from)] via-[var(--hero-fade-via)] to-[var(--hero-fade-to)]" />
           </div>
         )}
 
         <div className="relative p-5 sm:p-8 flex flex-col md:flex-row gap-6 md:gap-8 items-start">
-          <div className="w-36 sm:w-48 md:w-56 shrink-0 aspect-[2/3] rounded-xl overflow-hidden bg-[#1b2127] border border-white/[0.1] mx-auto md:mx-0">
+          <div className="w-36 sm:w-48 md:w-56 shrink-0 aspect-[2/3] rounded-xl overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border-strong)] mx-auto md:mx-0">
             {posterImg ? (
               <img
                 src={posterImg}
@@ -330,7 +592,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
 
           <div className="flex-1 min-w-0 space-y-4">
             <div>
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-[#8b959d] tabular-nums mb-2">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-[var(--text-muted)] tabular-nums mb-2">
                 <span>{(item?.type || card.type) === 'tvshows' ? 'TV Series' : 'Movie'}</span>
                 {(item?.year || card.year) && (
                   <>
@@ -355,8 +617,8 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                 {(item?.rating || card.rating) && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1 text-[#f5b50a] font-semibold">
-                      <Star className="w-3.5 h-3.5 fill-[#f5b50a]" />
+                    <span className="inline-flex items-center gap-1 text-[var(--gold)] font-semibold">
+                      <Star className="w-3.5 h-3.5 fill-current" />
                       {item?.rating || card.rating}/10
                     </span>
                   </>
@@ -364,14 +626,14 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
               </div>
 
               <h1
-                className="text-xl sm:text-3xl font-bold text-[#e9edf0] leading-snug"
+                className="text-xl sm:text-3xl font-bold text-[var(--text-primary)] leading-snug"
                 style={{ textWrap: 'balance' }}
               >
                 {item?.title || card.title}
               </h1>
 
               {item?.original && item.original !== item.title && (
-                <p className="text-sm text-[#8b959d] mt-1">Original title: {item.original}</p>
+                <p className="text-sm text-[var(--text-muted)] mt-1">Original title: {item.original}</p>
               )}
             </div>
 
@@ -382,19 +644,19 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
               (item?.categories && item.categories.length > 0)) && (
               <div className="space-y-1.5 text-sm">
                 {item.language && (
-                  <p className="text-[#8b959d]">
-                    Language: <span className="text-[#e9edf0]">{item.language}</span>
+                  <p className="text-[var(--text-muted)]">
+                    Language: <span className="text-[var(--text-primary)]">{item.language}</span>
                   </p>
                 )}
                 {item.director && (
-                  <p className="text-[#8b959d]">
+                  <p className="text-[var(--text-muted)]">
                     {item.type === 'tvshows' ? 'Creator' : 'Director'}:{' '}
-                    <span className="text-[#e9edf0]">{item.director}</span>
+                    <span className="text-[var(--text-primary)]">{item.director}</span>
                   </p>
                 )}
                 {item.genres.length > 0 && (
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                    <span className="text-[#8b959d]">Genres:</span>
+                    <span className="text-[var(--text-muted)]">Genres:</span>
                     {item.genres.map((g, i) => (
                       <React.Fragment key={g.slug}>
                         <button
@@ -405,7 +667,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                           {g.name}
                         </button>
                         {i < item.genres.length - 1 && (
-                          <span className="text-[#8b959d]" aria-hidden="true">
+                          <span className="text-[var(--text-muted)]" aria-hidden="true">
                             ·
                           </span>
                         )}
@@ -415,18 +677,18 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                 )}
                 {item.categories.length > 0 && (
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                    <span className="text-[#8b959d]">Categories:</span>
+                    <span className="text-[var(--text-muted)]">Categories:</span>
                     {item.categories.map((c, i) => (
                       <React.Fragment key={c.slug}>
                         <button
                           type="button"
                           onClick={() => onBrowseCollection(c.slug)}
-                          className="text-[#e9edf0] hover:text-[#00b7ba] hover:underline cursor-pointer"
+                          className="text-[var(--text-primary)] hover:text-[#00b7ba] hover:underline cursor-pointer"
                         >
                           {c.name}
                         </button>
                         {i < item.categories.length - 1 && (
-                          <span className="text-[#8b959d]" aria-hidden="true">
+                          <span className="text-[var(--text-muted)]" aria-hidden="true">
                             ·
                           </span>
                         )}
@@ -441,7 +703,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
             {item?.plot && (
               <div className="max-w-2xl">
                 <p
-                  className={`text-sm sm:text-base text-[#e9edf0]/90 leading-relaxed ${
+                  className={`text-sm sm:text-base text-[var(--text-primary)]/90 leading-relaxed ${
                     plotExpanded ? '' : 'line-clamp-3'
                   }`}
                 >
@@ -473,11 +735,11 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                 {item.servers.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setShowPlayer(true)}
+                    onClick={openPlayerOverlay}
                     className="inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
                   >
                     <Play className="w-4 h-4 fill-current" />
-                    Watch Now
+                    Fullscreen Player
                   </button>
                 )}
 
@@ -487,7 +749,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                     className={`inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap ${
                       item.servers.length === 0
                         ? 'bg-[#00b7ba] text-[#04171a] hover:bg-[#19c8cb]'
-                        : 'bg-[#1b2127] border border-white/[0.1] text-[#e9edf0] hover:border-[#00b7ba]'
+                        : 'bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]'
                     }`}
                   >
                     <Download className="w-4 h-4" />
@@ -496,35 +758,20 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                 )}
 
                 {item.servers.length === 0 && item.links.length === 0 && (
-                  <span className="inline-flex items-center min-h-[44px] px-4 py-2 rounded-xl bg-[#232a31] text-[#f5b50a] text-sm font-semibold">
+                  <span className="inline-flex items-center min-h-[44px] px-4 py-2 rounded-xl bg-[var(--bg-surface-3)] text-[var(--gold)] text-sm font-semibold">
                     Coming Soon
                   </span>
                 )}
 
-                {(item.trailer_embed || item.trailer) && (
+                {item.trailer_embed && (
                   <button
                     type="button"
-                    onClick={() => {
-                      if (item.trailer_embed) setShowTrailer(true);
-                      else if (item.trailer) openExternalUrl(item.trailer);
-                    }}
-                    className="inline-flex items-center gap-2 min-h-[46px] px-4 py-2.5 rounded-xl bg-[#1b2127] border border-white/[0.1] text-sm font-medium text-[#e9edf0] hover:border-[#00b7ba] cursor-pointer whitespace-nowrap"
+                    onClick={openTrailerModal}
+                    className="inline-flex items-center gap-2 min-h-[46px] px-4 py-2.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm font-medium text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer whitespace-nowrap"
                   >
-                    <Youtube className="w-4 h-4 text-[#f5b50a]" />
+                    <Youtube className="w-4 h-4 text-[var(--gold)]" />
                     Trailer
                   </button>
-                )}
-
-                {item.web_url && (
-                  <a
-                    href={item.web_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 min-h-[46px] px-4 py-2.5 rounded-xl bg-[#1b2127] border border-white/[0.08] text-sm font-medium text-[#8b959d] hover:text-[#e9edf0] whitespace-nowrap"
-                  >
-                    Open on Website
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
                 )}
               </div>
             )}
@@ -532,42 +779,36 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
         </div>
       </section>
 
-      {loading && (
-        <div className="p-8 rounded-2xl bg-[#151a1e] border border-white/[0.06] text-center">
-          <p className="text-sm text-[#8b959d]">Loading streams, screenshots, and download links…</p>
-        </div>
-      )}
-
       {error && !loading && (
-        <div className="p-6 rounded-2xl bg-[#151a1e] border border-white/[0.06] text-center space-y-2">
-          <p className="text-sm text-[#e9edf0]">{error}</p>
+        <div className="p-6 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center space-y-2">
+          <p className="text-sm text-[var(--text-primary)]">{error}</p>
         </div>
       )}
 
       {/* Download Links (Quality grouped for TV series, Season grouped otherwise) */}
       {item && groupedLinks.length > 0 && (
         <section id="downloads-section" className="space-y-4">
-          <h2 className="text-lg sm:text-xl font-bold text-[#e9edf0]">Download Links</h2>
+          <h2 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">Download Links</h2>
           <div className="space-y-4">
             {groupedLinks.map(({ group, items }) => (
               <div
                 key={group}
-                className="rounded-2xl bg-[#151a1e] border border-white/[0.06] overflow-hidden"
+                className="rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] overflow-hidden"
               >
                 {groupedLinks.length > 1 && (
-                  <div className="px-4 py-2.5 bg-[#1b2127] border-b border-white/[0.06] text-xs font-semibold text-[#00b7ba]">
+                  <div className="px-4 py-2.5 bg-[var(--bg-surface-2)] border-b border-[var(--border-subtle)] text-xs font-semibold text-[#00b7ba]">
                     {group}
                   </div>
                 )}
-                <div className="divide-y divide-white/[0.06]">
+                <div className="divide-y divide-[var(--border-subtle)]">
                   {items.map((link, idx) => (
                     <div
                       key={`${link.url}-${idx}`}
-                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-[#1b2127]/60 transition-colors"
+                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-[var(--bg-surface-2)] transition-colors"
                     >
                       <div className="min-w-0 space-y-0.5">
-                        <p className="text-sm font-semibold text-[#e9edf0]">{link.label}</p>
-                        <div className="flex items-center gap-2 text-xs text-[#8b959d] tabular-nums">
+                        <p className="text-sm font-semibold text-[var(--text-primary)]">{link.label}</p>
+                        <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] tabular-nums">
                           {link.quality && <span className="text-[#00b7ba]">{link.quality}</span>}
                           {link.quality && link.lang && <span aria-hidden="true">·</span>}
                           {link.lang && <span>{link.lang}</span>}
@@ -595,14 +836,14 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
       {/* Screenshots */}
       {item && item.screenshots.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-lg sm:text-xl font-bold text-[#e9edf0]">Screenshots</h2>
+          <h2 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">Screenshots</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {item.screenshots.map((shot, idx) => (
               <button
                 key={`${shot}-${idx}`}
                 type="button"
-                onClick={() => setLightboxShot(shot)}
-                className="aspect-video rounded-xl overflow-hidden bg-[#151a1e] border border-white/[0.06] hover:border-[#00b7ba] transition-colors cursor-pointer"
+                onClick={() => openLightbox(shot)}
+                className="aspect-video rounded-xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] hover:border-[#00b7ba] transition-colors cursor-pointer"
               >
                 <img
                   src={shot}
@@ -622,16 +863,16 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
         <section className="space-y-5">
           {directors.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-lg sm:text-xl font-bold text-[#e9edf0]">
+              <h2 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
                 {item.type === 'tvshows' ? 'Creator' : 'Director'}
               </h2>
               <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
                 {directors.map((person, idx) => (
                   <div
                     key={`${person.name}-${idx}`}
-                    className="w-28 shrink-0 rounded-xl bg-[#151a1e] border border-white/[0.06] p-2.5 text-center space-y-2"
+                    className="w-28 shrink-0 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] p-2.5 text-center space-y-2"
                   >
-                    <div className="w-16 h-16 mx-auto rounded-full overflow-hidden bg-[#232a31] flex items-center justify-center">
+                    <div className="w-16 h-16 mx-auto rounded-full overflow-hidden bg-[var(--bg-surface-3)] flex items-center justify-center">
                       {person.photo ? (
                         <img
                           src={person.photo}
@@ -647,9 +888,9 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                       )}
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-[#e9edf0] line-clamp-1">{person.name}</p>
+                      <p className="text-xs font-semibold text-[var(--text-primary)] line-clamp-1">{person.name}</p>
                       {person.role && (
-                        <p className="text-[11px] text-[#8b959d] line-clamp-1">{person.role}</p>
+                        <p className="text-[11px] text-[var(--text-muted)] line-clamp-1">{person.role}</p>
                       )}
                     </div>
                   </div>
@@ -660,14 +901,14 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
 
           {castMembers.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-lg sm:text-xl font-bold text-[#e9edf0]">Cast</h2>
+              <h2 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">Cast</h2>
               <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
                 {castMembers.map((person, idx) => (
                   <div
                     key={`${person.name}-${idx}`}
-                    className="w-28 shrink-0 rounded-xl bg-[#151a1e] border border-white/[0.06] p-2.5 text-center space-y-2"
+                    className="w-28 shrink-0 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] p-2.5 text-center space-y-2"
                   >
-                    <div className="w-16 h-16 mx-auto rounded-full overflow-hidden bg-[#232a31] flex items-center justify-center">
+                    <div className="w-16 h-16 mx-auto rounded-full overflow-hidden bg-[var(--bg-surface-3)] flex items-center justify-center">
                       {person.photo ? (
                         <img
                           src={person.photo}
@@ -683,9 +924,9 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                       )}
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-[#e9edf0] line-clamp-1">{person.name}</p>
+                      <p className="text-xs font-semibold text-[var(--text-primary)] line-clamp-1">{person.name}</p>
                       {person.role && (
-                        <p className="text-[11px] text-[#8b959d] line-clamp-1">{person.role}</p>
+                        <p className="text-[11px] text-[var(--text-muted)] line-clamp-1">{person.role}</p>
                       )}
                     </div>
                   </div>
@@ -696,49 +937,6 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
         </section>
       )}
 
-      {/* Share Strip */}
-      {item?.web_url && (
-        <section className="p-4 rounded-2xl bg-[#151a1e] border border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#e9edf0]">
-            <Share2 className="w-4 h-4 text-[#00b7ba]" />
-            Share this title
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="min-h-[38px] px-3.5 rounded-xl bg-[#1b2127] border border-white/[0.08] text-xs font-medium text-[#e9edf0] hover:border-[#00b7ba] cursor-pointer"
-            >
-              {copiedLink ? 'Link Copied' : 'Copy Link'}
-            </button>
-            <a
-              href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center min-h-[38px] px-3.5 rounded-xl bg-[#3b5998] text-white text-xs font-semibold"
-            >
-              Facebook
-            </a>
-            <a
-              href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareTitle)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center min-h-[38px] px-3.5 rounded-xl bg-[#14171a] border border-white/[0.12] text-white text-xs font-semibold"
-            >
-              X
-            </a>
-            <a
-              href={`https://pinterest.com/pin/create/button/?url=${encodeURIComponent(shareUrl)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center min-h-[38px] px-3.5 rounded-xl bg-[#cb2027] text-white text-xs font-semibold"
-            >
-              Pinterest
-            </a>
-          </div>
-        </section>
-      )}
-
       {/* Related Titles */}
       {item && item.related.length > 0 && (
         <HorizontalRow title="Similar Titles" items={item.related} onSelect={onSelectCard} />
@@ -746,9 +944,9 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
 
       {/* Comments Section */}
       {item && item.id > 0 && (
-        <section className="p-5 rounded-2xl bg-[#151a1e] border border-white/[0.06] space-y-5">
+        <section className="p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="inline-flex items-center gap-2 text-lg font-bold text-[#e9edf0]">
+            <h2 className="inline-flex items-center gap-2 text-lg font-bold text-[var(--text-primary)]">
               <MessageSquare className="w-5 h-5 text-[#00b7ba]" />
               Comments ({comments.length})
             </h2>
@@ -765,7 +963,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                   value={cAuthor}
                   onChange={(e) => setCAuthor(e.target.value)}
                   placeholder="Your name"
-                  className="min-h-[42px] px-3.5 rounded-xl bg-[#1b2127] border border-white/[0.08] text-sm text-[#e9edf0] placeholder:text-[#8b959d] focus:outline-none focus:border-[#00b7ba]"
+                  className="min-h-[42px] px-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
                 />
                 <input
                   type="email"
@@ -773,7 +971,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                   value={cEmail}
                   onChange={(e) => setCEmail(e.target.value)}
                   placeholder="Your email"
-                  className="min-h-[42px] px-3.5 rounded-xl bg-[#1b2127] border border-white/[0.08] text-sm text-[#e9edf0] placeholder:text-[#8b959d] focus:outline-none focus:border-[#00b7ba]"
+                  className="min-h-[42px] px-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
                 />
               </div>
             )}
@@ -789,9 +987,9 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                   ? `Comment as ${authUser.name}…`
                   : 'Leave a comment or report a broken link…'
               }
-              className="w-full p-3.5 rounded-xl bg-[#1b2127] border border-white/[0.08] text-sm text-[#e9edf0] placeholder:text-[#8b959d] focus:outline-none focus:border-[#00b7ba]"
+              className="w-full p-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
             />
-            {cError && <p className="text-xs text-[#f5b50a]">{cError}</p>}
+            {cError && <p className="text-xs text-[var(--gold)]">{cError}</p>}
             {cNotice && <p className="text-xs text-[#00b7ba]">{cNotice}</p>}
             <button
               type="submit"
@@ -804,18 +1002,18 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
           </form>
 
           {commentsLoading ? (
-            <p className="text-xs text-[#8b959d]">Loading comments…</p>
+            <p className="text-xs text-[var(--text-muted)]">Loading comments…</p>
           ) : comments.length === 0 ? (
-            <p className="text-sm text-[#8b959d]">No comments yet. Be the first to share your thoughts.</p>
+            <p className="text-sm text-[var(--text-muted)]">No comments yet. Be the first to share your thoughts.</p>
           ) : (
-            <div className="divide-y divide-white/[0.06]">
+            <div className="divide-y divide-[var(--border-subtle)]">
               {comments.map((cm) => (
                 <div key={cm.id} className="py-3.5 space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-[#e9edf0]">{cm.author}</span>
-                    {cm.date && <span className="text-xs text-[#8b959d]">{cm.date}</span>}
+                    <span className="text-sm font-semibold text-[var(--text-primary)]">{cm.author}</span>
+                    {cm.date && <span className="text-xs text-[var(--text-muted)]">{cm.date}</span>}
                   </div>
-                  <p className="text-sm text-[#e9edf0]/90 leading-relaxed">{cm.content}</p>
+                  <p className="text-sm text-[var(--text-primary)]/90 leading-relaxed">{cm.content}</p>
                 </div>
               ))}
             </div>
@@ -827,8 +1025,8 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
       {showPlayer && item && (
         <PlayerOverlay
           item={item}
-          initialServer={preferredServer}
-          onClose={() => setShowPlayer(false)}
+          initialServer={activeServer?.name || preferredServer}
+          onClose={() => closeActiveOverlay('player')}
         />
       )}
 
@@ -836,40 +1034,28 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
       {showTrailer && item?.trailer_embed && (
         <div
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setShowTrailer(false)}
+          onClick={() => closeActiveOverlay('trailer')}
         >
           <div
-            className="w-full max-w-4xl rounded-2xl bg-[#151a1e] border border-white/[0.1] overflow-hidden"
+            className="w-full max-w-4xl rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
-              <p className="text-sm font-semibold text-[#e9edf0] truncate">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-subtle)]">
+              <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
                 Trailer — {item.title}
               </p>
-              <div className="flex items-center gap-2">
-                {item.trailer && (
-                  <a
-                    href={item.trailer}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-[#00b7ba] hover:underline px-2 py-1"
-                  >
-                    Open in YouTube
-                  </a>
-                )}
-                <button
-                  type="button"
-                  aria-label="Close trailer"
-                  onClick={() => setShowTrailer(false)}
-                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#8b959d] hover:text-[#e9edf0] cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+              <button
+                type="button"
+                aria-label="Close trailer"
+                onClick={() => closeActiveOverlay('trailer')}
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
             <div className="aspect-video bg-black">
               <iframe
-                src={item.trailer_embed}
+                src={getAutoplayEmbedUrl(item.trailer_embed)}
                 title="Trailer"
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                 allowFullScreen
@@ -884,12 +1070,12 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
       {lightboxShot && (
         <div
           className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
-          onClick={() => setLightboxShot(null)}
+          onClick={() => closeActiveOverlay('lightbox')}
         >
           <button
             type="button"
             aria-label="Close screenshot"
-            onClick={() => setLightboxShot(null)}
+            onClick={() => closeActiveOverlay('lightbox')}
             className="absolute top-4 right-4 min-h-[44px] min-w-[44px] rounded-full bg-[#151a1e] text-[#e9edf0] flex items-center justify-center cursor-pointer"
           >
             <X className="w-5 h-5" />

@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import {
   Bookmark,
   Film,
@@ -26,7 +27,7 @@ import { SearchView } from './components/SearchView.tsx';
 import { SettingsView } from './components/SettingsView.tsx';
 import { getConfig, getHome, getTaxonomies } from './lib/api.ts';
 import { logoutAccount, type AuthSession } from './lib/auth.ts';
-import { getHistory, getSettings } from './lib/storage.ts';
+import { applyTheme, getHistory, getSettings } from './lib/storage.ts';
 import type {
   AppSettings,
   CardItem,
@@ -36,11 +37,27 @@ import type {
   TaxonomiesResponse,
 } from './types/imwbd.ts';
 
+declare global {
+  interface Window {
+    __imwbdHandleBack?: () => boolean;
+  }
+}
+
 type NavTab = 'home' | 'all' | 'movies' | 'tvshows' | 'anime' | 'search' | 'library' | 'settings';
+
+interface NavHistoryState {
+  imwbd: true;
+  activeTab: NavTab;
+  cardStack: CardItem[];
+  genreFilter: string;
+  collectionFilter: string;
+  letterFilter: string;
+}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('home');
-  const [selectedCard, setSelectedCard] = useState<CardItem | null>(null);
+  const [cardStack, setCardStack] = useState<CardItem[]>([]);
+  const selectedCard = cardStack.length > 0 ? cardStack[cardStack.length - 1] : null;
   const [genreFilter, setGenreFilter] = useState('');
   const [collectionFilter, setCollectionFilter] = useState('');
   const [letterFilter, setLetterFilter] = useState('');
@@ -59,6 +76,120 @@ export default function App() {
 
   const [history, setHistory] = useState<HistoryEntry[]>(() => getHistory());
   const [settings, setSettings] = useState<AppSettings>(() => getSettings());
+
+  useEffect(() => {
+    applyTheme(settings.theme);
+  }, [settings.theme]);
+
+  const overlayBackHandlerRef = useRef<(() => boolean) | null>(null);
+  const navStateRef = useRef({
+    activeTab,
+    cardStack,
+    genreFilter,
+    collectionFilter,
+    letterFilter,
+    showAuthModal,
+  });
+  navStateRef.current = {
+    activeTab,
+    cardStack,
+    genreFilter,
+    collectionFilter,
+    letterFilter,
+    showAuthModal,
+  };
+
+  const pushNavHistory = useCallback((next: Omit<NavHistoryState, 'imwbd'>) => {
+    try {
+      window.history.pushState({ imwbd: true, ...next } satisfies NavHistoryState, '');
+    } catch {
+      // ignore if history API restricted
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      if (!window.history.state?.imwbd) {
+        window.history.replaceState(
+          {
+            imwbd: true,
+            activeTab: 'home',
+            cardStack: [],
+            genreFilter: '',
+            collectionFilter: '',
+            letterFilter: '',
+          } satisfies NavHistoryState,
+          '',
+        );
+      }
+    } catch {
+      // ignore
+    }
+
+    const onPopState = (event: PopStateEvent) => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      if (navStateRef.current.showAuthModal) {
+        setShowAuthModal(false);
+      }
+      if (overlayBackHandlerRef.current && overlayBackHandlerRef.current()) {
+        return;
+      }
+      const st = event.state as NavHistoryState | null;
+      if (st?.imwbd) {
+        setActiveTab(st.activeTab || 'home');
+        setCardStack(Array.isArray(st.cardStack) ? st.cardStack : []);
+        setGenreFilter(st.genreFilter || '');
+        setCollectionFilter(st.collectionFilter || '');
+        setLetterFilter(st.letterFilter || '');
+        setHistory(getHistory());
+      } else {
+        setCardStack([]);
+        setActiveTab('home');
+        setGenreFilter('');
+        setCollectionFilter('');
+        setLetterFilter('');
+      }
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    window.__imwbdHandleBack = () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+        return true;
+      }
+      if (navStateRef.current.showAuthModal) {
+        setShowAuthModal(false);
+        return true;
+      }
+      if (overlayBackHandlerRef.current && overlayBackHandlerRef.current()) {
+        return true;
+      }
+      if (navStateRef.current.cardStack.length > 0) {
+        setCardStack((prev) => prev.slice(0, -1));
+        setHistory(getHistory());
+        return true;
+      }
+      if (navStateRef.current.activeTab !== 'home') {
+        setActiveTab('home');
+        setGenreFilter('');
+        setCollectionFilter('');
+        setLetterFilter('');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return true;
+      }
+      return false;
+    };
+
+    return () => {
+      delete window.__imwbdHandleBack;
+    };
+  }, []);
 
   const loadInitial = useCallback(async (forceRefresh = false) => {
     if (forceRefresh) setRefreshing(true);
@@ -91,25 +222,64 @@ export default function App() {
   };
 
   const handleSelectCard = (item: CardItem) => {
-    setSelectedCard(item);
+    const nextStack = [...cardStack, item];
+    setCardStack(nextStack);
+    pushNavHistory({
+      activeTab,
+      cardStack: nextStack,
+      genreFilter,
+      collectionFilter,
+      letterFilter,
+    });
+  };
+
+  const handleBackFromCard = () => {
+    if (!Capacitor.isNativePlatform() && window.history.state?.imwbd && (window.history.state?.cardStack?.length || 0) > 0) {
+      window.history.back();
+      return;
+    }
+    setCardStack((prev) => prev.slice(0, -1));
+    refreshHistoryState();
   };
 
   const handleTabChange = (tab: NavTab) => {
-    setSelectedCard(null);
+    let nextGenre = genreFilter;
+    let nextCol = collectionFilter;
+    let nextLetter = letterFilter;
     if (tab !== 'all' && tab !== 'movies') {
-      setGenreFilter('');
-      setCollectionFilter('');
-      setLetterFilter('');
+      nextGenre = '';
+      nextCol = '';
+      nextLetter = '';
     } else if (tab === 'movies') {
-      setCollectionFilter('');
-      setLetterFilter('');
+      nextCol = '';
+      nextLetter = '';
     }
+    if (tab !== activeTab || cardStack.length > 0 || nextGenre !== genreFilter || nextCol !== collectionFilter) {
+      pushNavHistory({
+        activeTab: tab,
+        cardStack: [],
+        genreFilter: nextGenre,
+        collectionFilter: nextCol,
+        letterFilter: nextLetter,
+      });
+    }
+    setCardStack([]);
+    setGenreFilter(nextGenre);
+    setCollectionFilter(nextCol);
+    setLetterFilter(nextLetter);
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleBrowseGenre = (slug: string) => {
-    setSelectedCard(null);
+    pushNavHistory({
+      activeTab: 'all',
+      cardStack: [],
+      genreFilter: slug,
+      collectionFilter: '',
+      letterFilter: '',
+    });
+    setCardStack([]);
     setCollectionFilter('');
     setLetterFilter('');
     setGenreFilter(slug);
@@ -118,7 +288,14 @@ export default function App() {
   };
 
   const handleBrowseCollection = (slug: string) => {
-    setSelectedCard(null);
+    pushNavHistory({
+      activeTab: 'all',
+      cardStack: [],
+      genreFilter: '',
+      collectionFilter: slug,
+      letterFilter: '',
+    });
+    setCardStack([]);
     setGenreFilter('');
     setLetterFilter('');
     setCollectionFilter(slug);
@@ -145,6 +322,7 @@ export default function App() {
     language: '',
     soon: false,
     date: '',
+    web_url: h.web_url,
   }));
 
   const mobileTabs: Array<{ id: NavTab; label: string; icon: React.ReactNode }> = [
@@ -160,9 +338,9 @@ export default function App() {
   const featuredCollections = (taxonomies?.categories || []).slice(0, 14);
 
   return (
-    <div className="min-h-screen bg-[#0e1215] text-[#e9edf0] flex flex-col">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col transition-colors duration-200">
       {/* Desktop Top Navigation (Centered Logo) */}
-      <header className="hidden md:block sticky top-0 z-40 bg-[#0e1215]/92 backdrop-blur-md border-b border-white/[0.06]">
+      <header className="hidden md:block sticky top-0 z-40 bg-[var(--bg-header)] backdrop-blur-md border-b border-[var(--border-subtle)]">
         <div className="max-w-7xl mx-auto px-5 lg:px-6 h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
           {/* Left: Primary navigation links */}
           <nav className="flex items-center gap-3.5 lg:gap-5 text-sm font-medium min-w-0 justify-self-start">
@@ -184,7 +362,7 @@ export default function App() {
                   className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 ${
                     isActive
                       ? 'text-[#00b7ba] border-[#00b7ba]'
-                      : 'text-[#8b959d] border-transparent hover:text-[#e9edf0]'
+                      : 'text-[var(--text-muted)] border-transparent hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {tabId === 'all' ? (
@@ -225,7 +403,7 @@ export default function App() {
               className={`inline-flex items-center gap-1.5 min-h-[40px] px-2.5 xl:px-3 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 !selectedCard && activeTab === 'library'
                   ? 'bg-[#00b7ba]/15 border-[#00b7ba]/50 text-[#00b7ba]'
-                  : 'bg-[#151a1e] border-white/[0.08] text-[#e9edf0] hover:border-[#00b7ba]/60'
+                  : 'bg-[var(--bg-surface-1)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]/60'
               }`}
             >
               <Bookmark className="w-4 h-4 text-[#00b7ba]" />
@@ -240,7 +418,7 @@ export default function App() {
               className={`inline-flex items-center gap-1.5 min-h-[40px] px-2.5 xl:px-3 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 !selectedCard && activeTab === 'settings'
                   ? 'bg-[#00b7ba]/15 border-[#00b7ba]/50 text-[#00b7ba]'
-                  : 'bg-[#151a1e] border-white/[0.08] text-[#e9edf0] hover:border-[#00b7ba]/60'
+                  : 'bg-[var(--bg-surface-1)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]/60'
               }`}
             >
               <Settings className="w-4 h-4 text-[#00b7ba]" />
@@ -255,7 +433,7 @@ export default function App() {
               className={`inline-flex items-center gap-1.5 min-h-[40px] px-2.5 lg:px-3.5 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 !selectedCard && activeTab === 'search'
                   ? 'bg-[#00b7ba]/15 border-[#00b7ba]/50 text-[#00b7ba]'
-                  : 'bg-[#151a1e] border-white/[0.08] text-[#e9edf0] hover:border-[#00b7ba]/60'
+                  : 'bg-[var(--bg-surface-1)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]/60'
               }`}
             >
               <Search className="w-4 h-4 text-[#00b7ba]" />
@@ -266,7 +444,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => handleTabChange('settings')}
-                className="inline-flex items-center gap-2 min-h-[40px] px-3 rounded-xl bg-[#151a1e] border border-[#00b7ba]/40 text-xs font-semibold text-[#e9edf0] hover:border-[#00b7ba] whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-1)] border border-[#00b7ba]/40 text-xs font-semibold text-[var(--text-primary)] hover:border-[#00b7ba] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span className="w-5 h-5 rounded-full bg-[#00b7ba] text-[#04171a] flex items-center justify-center text-[10px] font-bold">
                   {authSession.user.name.slice(0, 1).toUpperCase()}
@@ -293,7 +471,7 @@ export default function App() {
       </header>
 
       {/* Mobile Compact Header (Centered Logo) */}
-      <header className="md:hidden sticky top-0 z-40 h-14 bg-[#111519]/95 border-b border-white/[0.08] px-2 grid grid-cols-[1fr_auto_1fr] items-center">
+      <header className="md:hidden sticky top-0 z-40 h-14 bg-[var(--bg-mobile-header)] backdrop-blur-md border-b border-[var(--border-subtle)] px-2 grid grid-cols-[1fr_auto_1fr] items-center">
         {/* Left Controls */}
         <div className="flex items-center gap-0.5 justify-self-start">
           <button
@@ -301,7 +479,7 @@ export default function App() {
             aria-label="A–Z & Genres"
             onClick={() => handleTabChange('all')}
             className={`min-h-[44px] min-w-[40px] flex items-center justify-center rounded-xl cursor-pointer ${
-              activeTab === 'all' && !selectedCard ? 'text-[#00b7ba]' : 'text-[#e9edf0]'
+              activeTab === 'all' && !selectedCard ? 'text-[#00b7ba]' : 'text-[var(--text-primary)]'
             }`}
           >
             <LayoutGrid className="w-5 h-5" />
@@ -311,7 +489,7 @@ export default function App() {
             aria-label="My List"
             onClick={() => handleTabChange('library')}
             className={`min-h-[44px] min-w-[40px] flex items-center justify-center rounded-xl cursor-pointer ${
-              activeTab === 'library' && !selectedCard ? 'text-[#00b7ba]' : 'text-[#e9edf0]'
+              activeTab === 'library' && !selectedCard ? 'text-[#00b7ba]' : 'text-[var(--text-primary)]'
             }`}
           >
             <Bookmark className="w-5 h-5" />
@@ -340,7 +518,7 @@ export default function App() {
               type="button"
               aria-label="Account"
               onClick={() => handleTabChange('settings')}
-              className="min-h-[34px] px-2.5 rounded-lg bg-[#151a1e] border border-[#00b7ba]/40 text-[11px] font-semibold text-[#00b7ba] flex items-center gap-1 cursor-pointer"
+              className="min-h-[34px] px-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[#00b7ba]/40 text-[11px] font-semibold text-[#00b7ba] flex items-center gap-1 cursor-pointer"
             >
               <span>{authSession.user.role === 'admin' ? 'Admin' : 'User'}</span>
             </button>
@@ -358,7 +536,7 @@ export default function App() {
             aria-label="Settings"
             onClick={() => handleTabChange('settings')}
             className={`min-h-[44px] min-w-[40px] flex items-center justify-center rounded-xl cursor-pointer ${
-              activeTab === 'settings' && !selectedCard ? 'text-[#00b7ba]' : 'text-[#e9edf0]'
+              activeTab === 'settings' && !selectedCard ? 'text-[#00b7ba]' : 'text-[var(--text-primary)]'
             }`}
           >
             <Settings className="w-5 h-5" />
@@ -369,25 +547,13 @@ export default function App() {
       {/* Main Content */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 pb-24 md:pb-10">
         {config?.notice?.text && !noticeDismissed && (
-          <div className="mb-5 p-3.5 rounded-xl bg-[#151a1e] border border-[#00b7ba]/30 flex items-center justify-between gap-3">
-            <p className="text-xs sm:text-sm text-[#e9edf0]">
-              {config.notice.text}{' '}
-              {config.notice.link && (
-                <a
-                  href={config.notice.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#00b7ba] font-semibold hover:underline ml-1"
-                >
-                  Learn more
-                </a>
-              )}
-            </p>
+          <div className="mb-5 p-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[#00b7ba]/30 flex items-center justify-between gap-3">
+            <p className="text-xs sm:text-sm text-[var(--text-primary)]">{config.notice.text}</p>
             <button
               type="button"
               aria-label="Dismiss notice"
               onClick={() => setNoticeDismissed(true)}
-              className="min-h-[36px] min-w-[36px] flex items-center justify-center text-[#8b959d] hover:text-[#e9edf0] cursor-pointer"
+              className="min-h-[36px] min-w-[36px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -400,19 +566,19 @@ export default function App() {
             preferredServer={settings.preferredServer}
             authUser={authSession?.user || null}
             authToken={authSession?.token || null}
-            onBack={() => {
-              setSelectedCard(null);
-              refreshHistoryState();
-            }}
+            onBack={handleBackFromCard}
             onSelectCard={handleSelectCard}
             onBrowseGenre={handleBrowseGenre}
             onBrowseCollection={handleBrowseCollection}
             onWatchlistChange={refreshHistoryState}
+            onRegisterOverlayBack={(handler) => {
+              overlayBackHandlerRef.current = handler;
+            }}
           />
         ) : activeTab === 'home' ? (
           <div className="space-y-8">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs sm:text-sm text-[#8b959d]">
+              <p className="text-xs sm:text-sm text-[var(--text-muted)]">
                 Dual Audio, Hindi Dubbed Movies, Series &amp; Anime
               </p>
               <div className="flex items-center gap-2">
@@ -420,7 +586,7 @@ export default function App() {
                   type="button"
                   onClick={() => loadInitial(true)}
                   disabled={refreshing}
-                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-[#151a1e] border border-white/[0.08] text-xs font-medium text-[#8b959d] hover:text-[#e9edf0] hover:border-[#00b7ba]/50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[#00b7ba]/50 cursor-pointer"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#00b7ba]' : ''}`} />
                   Refresh
@@ -430,7 +596,7 @@ export default function App() {
 
             {homeLoading ? (
               <div className="space-y-8">
-                <div className="w-full aspect-[16/10] sm:aspect-[16/8] lg:aspect-[21/8] rounded-2xl bg-[#151a1e] animate-pulse" />
+                <div className="w-full aspect-[16/10] sm:aspect-[16/8] lg:aspect-[21/8] rounded-2xl bg-[var(--bg-surface-1)] animate-pulse" />
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
                   {Array.from({ length: 6 }).map((_, i) => (
                     <PosterCardSkeleton key={i} />
@@ -438,11 +604,11 @@ export default function App() {
                 </div>
               </div>
             ) : homeError ? (
-              <div className="p-10 rounded-2xl bg-[#151a1e] border border-white/[0.06] text-center space-y-4">
-                <p className="text-base font-semibold text-[#e9edf0]">
+              <div className="p-10 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center space-y-4">
+                <p className="text-base font-semibold text-[var(--text-primary)]">
                   Could not load the catalog
                 </p>
-                <p className="text-sm text-[#8b959d]">{homeError}</p>
+                <p className="text-sm text-[var(--text-muted)]">{homeError}</p>
                 <button
                   type="button"
                   onClick={() => loadInitial(true)}
@@ -459,7 +625,7 @@ export default function App() {
                 {featuredCollections.length > 0 && (
                   <section className="space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <h2 className="text-sm font-semibold text-[#8b959d]">
+                      <h2 className="text-sm font-semibold text-[var(--text-muted)]">
                         Browse Categories &amp; Collections
                       </h2>
                       <button
@@ -476,7 +642,7 @@ export default function App() {
                           key={cat.id}
                           type="button"
                           onClick={() => handleBrowseCollection(cat.slug)}
-                          className="min-h-[38px] px-3.5 rounded-xl bg-[#151a1e] border border-white/[0.07] text-xs font-medium text-[#e9edf0] hover:border-[#00b7ba] hover:text-[#00b7ba] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                          className="min-h-[38px] px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)] hover:border-[#00b7ba] hover:text-[#00b7ba] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                         >
                           {cat.name}
                         </button>
@@ -527,7 +693,7 @@ export default function App() {
                 {homeData.updates && homeData.updates.length > 0 && (
                   <section className="space-y-4">
                     <div className="flex items-center justify-between gap-2">
-                      <h2 className="text-lg sm:text-xl font-bold text-[#e9edf0]">
+                      <h2 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
                         Latest Updates
                       </h2>
                       <button
@@ -544,9 +710,9 @@ export default function App() {
                           key={`${upd.id}-${upd.web_url || idx}`}
                           type="button"
                           onClick={() => handleSelectCard(upd)}
-                          className="flex items-center gap-3 p-2.5 rounded-xl bg-[#151a1e] border border-white/[0.06] hover:border-[#00b7ba]/60 text-left transition-colors cursor-pointer"
+                          className="flex items-center gap-3 p-2.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/60 text-left transition-colors cursor-pointer"
                         >
-                          <div className="w-12 h-16 rounded-lg overflow-hidden bg-[#1b2127] shrink-0">
+                          <div className="w-12 h-16 rounded-lg overflow-hidden bg-[var(--bg-surface-2)] shrink-0">
                             {upd.poster ? (
                               <img
                                 src={upd.poster}
@@ -562,16 +728,16 @@ export default function App() {
                             )}
                           </div>
                           <div className="min-w-0 flex-1 space-y-1">
-                            <p className="text-xs sm:text-sm font-semibold text-[#e9edf0] line-clamp-2">
+                            <p className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] line-clamp-2">
                               {upd.title}
                             </p>
-                            <div className="flex items-center gap-2 text-[11px] text-[#8b959d] tabular-nums">
+                            <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)] tabular-nums">
                               <span>{upd.type === 'tvshows' ? 'Series' : 'Movie'}</span>
                               {upd.rating && (
                                 <>
                                   <span aria-hidden="true">·</span>
-                                  <span className="inline-flex items-center gap-1 text-[#f5b50a] font-semibold">
-                                    <Star className="w-3 h-3 fill-[#f5b50a]" />
+                                  <span className="inline-flex items-center gap-1 text-[var(--gold)] font-semibold">
+                                    <Star className="w-3 h-3 fill-current" />
                                     {upd.rating}
                                   </span>
                                 </>
@@ -585,7 +751,7 @@ export default function App() {
                 )}
 
                 {/* Compact App Footer */}
-                <footer className="pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#8b959d]">
+                <footer className="pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
                   <div className="space-y-2 max-w-xl">
                     <img
                       src="/logo.svg"
@@ -593,7 +759,7 @@ export default function App() {
                       className="h-7 w-auto object-contain select-none"
                       draggable={false}
                     />
-                    <p className="font-semibold text-[#e9edf0]">
+                    <p className="font-semibold text-[var(--text-primary)]">
                       © {new Date().getFullYear()} IMWBD Official
                     </p>
                     {config?.footer_notice && (
@@ -604,7 +770,7 @@ export default function App() {
                     {config?.footer_email && (
                       <a
                         href={`mailto:${config.footer_email}`}
-                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-xl bg-[#151a1e] border border-white/[0.08] text-[#e9edf0] hover:border-[#00b7ba]"
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]"
                       >
                         <Mail className="w-3.5 h-3.5 text-[#00b7ba]" />
                         Contact / Report
@@ -613,7 +779,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => handleTabChange('settings')}
-                      className="min-h-[38px] px-3.5 rounded-xl bg-[#151a1e] border border-white/[0.08] text-[#e9edf0] hover:border-[#00b7ba] cursor-pointer"
+                      className="min-h-[38px] px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer"
                     >
                       Settings
                     </button>
@@ -654,7 +820,7 @@ export default function App() {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Primary navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#151a1e]/95 backdrop-blur-md border-t border-white/[0.08] pb-safe"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--bg-nav-bottom)] backdrop-blur-md border-t border-[var(--border-subtle)] pb-safe"
       >
         <div
           className={`grid h-16 items-center ${
@@ -669,7 +835,7 @@ export default function App() {
                 type="button"
                 onClick={() => handleTabChange(tab.id)}
                 className={`flex flex-col items-center justify-center min-h-[48px] transition-colors cursor-pointer ${
-                  isActive ? 'text-[#00b7ba]' : 'text-[#8b959d] hover:text-[#e9edf0]'
+                  isActive ? 'text-[#00b7ba]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {tab.icon}

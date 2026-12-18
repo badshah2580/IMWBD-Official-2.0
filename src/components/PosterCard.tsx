@@ -20,7 +20,7 @@ export const PosterCard: React.FC<PosterCardProps> = ({ item, onSelect, compact 
       onClick={() => onSelect(item)}
       className="group text-left flex flex-col w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b7ba] active:scale-[0.98] transition-transform duration-150"
     >
-      <div className="relative w-full aspect-[2/3] rounded-xl overflow-hidden bg-[#151a1e] border border-white/[0.06] group-hover:border-[#00b7ba]/50 transition-colors duration-200">
+      <div className="relative w-full aspect-[2/3] rounded-xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] group-hover:border-[#00b7ba]/50 transition-colors duration-200">
         {!showFallback ? (
           <img
             src={item.poster}
@@ -31,13 +31,13 @@ export const PosterCard: React.FC<PosterCardProps> = ({ item, onSelect, compact 
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-[#1b2127] via-[#151a1e] to-[#0e1215]">
+          <div className="w-full h-full flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-[var(--bg-surface-2)] via-[var(--bg-surface-1)] to-[var(--bg-canvas)]">
             {item.type === 'tvshows' ? (
               <Tv className="w-8 h-8 text-[#00b7ba]/60 mb-2" />
             ) : (
               <Film className="w-8 h-8 text-[#00b7ba]/60 mb-2" />
             )}
-            <span className="text-xs font-medium text-[#8b959d] line-clamp-3">{item.title}</span>
+            <span className="text-xs font-medium text-[var(--text-muted)] line-clamp-3">{item.title}</span>
           </div>
         )}
 
@@ -64,11 +64,11 @@ export const PosterCard: React.FC<PosterCardProps> = ({ item, onSelect, compact 
         <h3
           className={`${
             compact ? 'text-xs' : 'text-[13px]'
-          } font-semibold text-[#e9edf0] leading-snug line-clamp-2 group-hover:text-[#00b7ba] transition-colors duration-150`}
+          } font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 group-hover:text-[#00b7ba] transition-colors duration-150`}
         >
           {item.title}
         </h3>
-        <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#8b959d] tabular-nums truncate">
+        <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] tabular-nums truncate">
           {item.year && <span>{item.year}</span>}
           {item.year && <span aria-hidden="true">·</span>}
           <span>{typeLabel}</span>
@@ -86,8 +86,8 @@ export const PosterCard: React.FC<PosterCardProps> = ({ item, onSelect, compact 
 
 export const PosterCardSkeleton: React.FC = () => (
   <div className="flex flex-col w-full animate-pulse">
-    <div className="w-full aspect-[2/3] rounded-xl bg-[#151a1e] border border-white/[0.04]" />
-    <div className="mt-2 h-3.5 w-4/5 rounded bg-[#1b2127]" />
-    <div className="mt-1.5 h-3 w-1/2 rounded bg-[#151a1e]" />
+    <div className="w-full aspect-[2/3] rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)]" />
+    <div className="mt-2 h-3.5 w-4/5 rounded bg-[var(--bg-surface-2)]" />
+    <div className="mt-1.5 h-3 w-1/2 rounded bg-[var(--bg-surface-1)]" />
   </div>
 );

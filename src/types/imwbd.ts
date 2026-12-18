@@ -176,6 +176,7 @@ export interface WatchlistItem {
   year: string;
   rating: string;
   quality: string;
+  web_url?: string;
   addedAt: number;
 }
 
@@ -187,12 +188,16 @@ export interface HistoryEntry {
   year: string;
   rating: string;
   quality: string;
+  web_url?: string;
   viewedAt: number;
   lastServer?: string;
   positionSec?: number;
 }
 
+export type ThemeMode = 'dark' | 'light';
+
 export interface AppSettings {
   preferredServer: string;
   newTitleAlerts: boolean;
+  theme: ThemeMode;
 }

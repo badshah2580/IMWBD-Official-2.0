@@ -950,12 +950,12 @@ async function getItemDetail(idOrSlug: string, typeHint?: string): Promise<ItemD
         // Parse #tp-watch .srv button[data-src] for exact server names & URLs
         const watchIdx = html.indexOf('id="tp-watch"');
         if (watchIdx !== -1) {
-          const watchEnd = html.indexOf('</div>\n\t<?php', watchIdx);
-          const watchChunk = html.slice(watchIdx, watchEnd !== -1 ? watchEnd : watchIdx + 6000);
+          const castIdx = html.indexOf('id="tp-cast"', watchIdx);
+          const watchChunk = html.slice(watchIdx, castIdx !== -1 ? castIdx : watchIdx + 12000);
           const btnRegex = /<button[^>]+data-src="([^"]+)"[^>]*>([\s\S]*?)<\/button>/gi;
           let bm: RegExpExecArray | null;
           while ((bm = btnRegex.exec(watchChunk)) !== null) {
-            const src = sanitizeUrl(bm[1]);
+            const src = sanitizeUrl(decodeEntities(bm[1]));
             const name = stripTags(bm[2]) || `Server ${servers.length + 1}`;
             if (src && !servers.some((s) => s.url === src)) {
               servers.push({ name, url: src });
@@ -967,7 +967,7 @@ async function getItemDetail(idOrSlug: string, typeHint?: string): Promise<ItemD
         const iframeRegex = /<iframe[^>]+src="([^"]+)"/gi;
         let ifMatch: RegExpExecArray | null;
         while ((ifMatch = iframeRegex.exec(html)) !== null) {
-          const src = sanitizeUrl(ifMatch[1]);
+          const src = sanitizeUrl(decodeEntities(ifMatch[1]));
           if (!src) continue;
           if (/youtube\.com\/embed\/([a-zA-Z0-9_-]+)/i.test(src)) {
             trailerEmbed = src;
@@ -1027,11 +1027,11 @@ async function getItemDetail(idOrSlug: string, typeHint?: string): Promise<ItemD
           }
         }
 
-        // Parse download links inside table.lt (preserving .qh quality header rows)
-        const linksIdx = html.indexOf('class="lt"');
-        if (linksIdx !== -1) {
-          const tableEnd = html.indexOf('</table>', linksIdx);
-          const tableChunk = html.slice(linksIdx, tableEnd !== -1 ? tableEnd : linksIdx + 24000);
+        // Parse all download link tables inside table.lt (preserving .qh quality header rows)
+        const tableRegex = /<table[^>]*class="[^"]*\blt\b[^"]*"[^>]*>([\s\S]*?)<\/table>/gi;
+        let tm: RegExpExecArray | null;
+        while ((tm = tableRegex.exec(html)) !== null) {
+          const tableChunk = tm[1];
           const rowRegex = /<tr([^>]*)>([\s\S]*?)<\/tr>/gi;
           let rm: RegExpExecArray | null;
           let activeQh = '';
@@ -1042,7 +1042,8 @@ async function getItemDetail(idOrSlug: string, typeHint?: string): Promise<ItemD
               activeQh = stripTags(rowHtml);
               continue;
             }
-            const href = sanitizeUrl(rowHtml.match(/<a[^>]+href="([^"]+)"/i)?.[1] || '');
+            const rawHref = rowHtml.match(/<a[^>]+href="([^"]+)"/i)?.[1] || '';
+            const href = sanitizeUrl(decodeEntities(rawHref));
             if (!href) continue;
             const label = stripTags(rowHtml.match(/<a[^>]*>([\s\S]*?)<\/a>/i)?.[1] || 'Download');
             const tds = Array.from(rowHtml.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)).map((m) =>

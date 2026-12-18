@@ -5,8 +5,10 @@ import {
   LogIn,
   LogOut,
   Mail,
+  Moon,
   Send,
   Star,
+  Sun,
   Trash2,
   User,
 } from 'lucide-react';
@@ -100,9 +102,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     <div className="max-w-3xl space-y-6 pb-8">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#e9edf0]">Account &amp; Settings</h1>
-          <p className="text-sm text-[#8b959d] mt-1">
-            Sign in, playback preferences, ratings, and site links
+          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">Account &amp; Settings</h1>
+          <p className="text-sm text-[var(--text-muted)] mt-1">
+            Sign in, appearance, playback preferences, ratings, and app info
           </p>
         </div>
         {feedback && (
@@ -114,7 +116,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
 
       {/* Account & Role Card (View-Only — No Admin Dashboard Access) */}
-      <section className="p-5 rounded-2xl bg-[#151a1e] border border-white/[0.06]">
+      <section className="p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)]">
         {authUser ? (
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
@@ -123,16 +125,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-base font-bold text-[#e9edf0] truncate">{authUser.name}</p>
+                  <p className="text-base font-bold text-[var(--text-primary)] truncate">{authUser.name}</p>
                   <span
                     className={`text-xs font-semibold ${
-                      authUser.role === 'admin' ? 'text-[#00b7ba]' : 'text-[#8b959d]'
+                      authUser.role === 'admin' ? 'text-[#00b7ba]' : 'text-[var(--text-muted)]'
                     }`}
                   >
                     · {authUser.role === 'admin' ? 'Admin' : 'User'}
                   </span>
                 </div>
-                <p className="text-xs text-[#8b959d] truncate">{authUser.email}</p>
+                <p className="text-xs text-[var(--text-muted)] truncate">{authUser.email}</p>
                 {authUser.role === 'admin' && (
                   <p className="text-[11px] text-[#00b7ba]">
                     WordPress Admin email verified (view-only app mode — admin panel stays hidden)
@@ -144,7 +146,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl bg-[#1b2127] border border-white/[0.08] text-xs font-semibold text-[#e9edf0] hover:border-[#f5b50a] cursor-pointer"
+              className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--gold)] cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               Sign Out
@@ -153,12 +155,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#1b2127] border border-white/[0.08] flex items-center justify-center text-[#8b959d]">
+              <div className="w-11 h-11 rounded-2xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-muted)]">
                 <User className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base font-semibold text-[#e9edf0]">Sign In / Account</h2>
-                <p className="text-xs text-[#8b959d]">
+                <h2 className="text-base font-semibold text-[var(--text-primary)]">Sign In / Account</h2>
+                <p className="text-xs text-[var(--text-muted)]">
                   Sign in with your WordPress email or create an IMWBD User account.
                 </p>
               </div>
@@ -175,30 +177,71 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         )}
       </section>
 
-      {/* Playback & Cache */}
-      <section className="rounded-2xl bg-[#151a1e] border border-white/[0.06] divide-y divide-white/[0.06]">
+      {/* Appearance, Playback & Cache */}
+      <section className="rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
         <div className="p-5 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-sm font-semibold text-[#e9edf0]">Preferred Stream Server</h2>
-            <p className="text-xs text-[#8b959d] mt-0.5">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">Appearance</h2>
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
+              Switch between Dark and Light mode
+            </p>
+          </div>
+          <div
+            role="group"
+            aria-label="Switch light / dark mode"
+            className="inline-flex items-center p-1 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)]"
+          >
+            <button
+              type="button"
+              aria-pressed={settings.theme === 'dark'}
+              onClick={() => updateSettings({ theme: 'dark' })}
+              className={`inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                settings.theme === 'dark'
+                  ? 'bg-[#00b7ba] text-[#04171a]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Moon className="w-3.5 h-3.5" />
+              Dark
+            </button>
+            <button
+              type="button"
+              aria-pressed={settings.theme === 'light'}
+              onClick={() => updateSettings({ theme: 'light' })}
+              className={`inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                settings.theme === 'light'
+                  ? 'bg-[#00b7ba] text-[#04171a]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Sun className="w-3.5 h-3.5" />
+              Light
+            </button>
+          </div>
+        </div>
+
+        <div className="p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">Preferred Stream Server</h2>
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
               Default server selected first when opening a title
             </p>
           </div>
           <select
             value={settings.preferredServer}
             onChange={(e) => updateSettings({ preferredServer: e.target.value })}
-            className="min-h-[42px] px-3 rounded-xl bg-[#1b2127] border border-white/[0.08] text-sm text-[#e9edf0] focus:outline-none focus:border-[#00b7ba]"
+            className="min-h-[42px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#00b7ba]"
           >
-            <option value="Server 1">Server 1</option>
-            <option value="Server 2">Server 2</option>
-            <option value="Server 3">Server 3</option>
+            <option value="Server 1" className="bg-[var(--bg-surface-1)] text-[var(--text-primary)]">Server 1</option>
+            <option value="Server 2" className="bg-[var(--bg-surface-1)] text-[var(--text-primary)]">Server 2</option>
+            <option value="Server 3" className="bg-[var(--bg-surface-1)] text-[var(--text-primary)]">Server 3</option>
           </select>
         </div>
 
         <div className="p-5 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-sm font-semibold text-[#e9edf0]">Clear Watch History &amp; Cache</h2>
-            <p className="text-xs text-[#8b959d] mt-0.5">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">Clear Watch History &amp; Cache</h2>
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
               Removes recently watched titles and refreshes catalog data
             </p>
           </div>
@@ -211,7 +254,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onDataCleared();
                 showToast('History and cache cleared');
               }}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-[#1b2127] border border-white/[0.08] text-xs font-medium text-[#e9edf0] hover:border-[#00b7ba] cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Clear History
@@ -223,7 +266,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onDataCleared();
                 showToast('My List cleared');
               }}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-[#1b2127] border border-white/[0.08] text-xs font-medium text-[#8b959d] hover:text-[#e9edf0] cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               Clear List
             </button>
@@ -232,14 +275,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </section>
 
       {/* Community Ratings & Reviews */}
-      <section className="p-5 rounded-2xl bg-[#151a1e] border border-white/[0.06] space-y-4">
+      <section className="p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-[#e9edf0]">Ratings &amp; Feedback</h2>
+          <h2 className="text-base font-bold text-[var(--text-primary)]">Ratings &amp; Feedback</h2>
           {appInfo && appInfo.stats.count > 0 && (
-            <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#f5b50a] tabular-nums">
-              <Star className="w-4 h-4 fill-[#f5b50a]" />
+            <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--gold)] tabular-nums">
+              <Star className="w-4 h-4 fill-current" />
               {appInfo.stats.avg.toFixed(1)}
-              <span className="text-xs text-[#8b959d] font-normal">
+              <span className="text-xs text-[var(--text-muted)] font-normal">
                 ({appInfo.stats.count} ratings)
               </span>
             </div>
@@ -253,23 +296,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               const pct = Math.round((cnt / appInfo.stats.count) * 100);
               return (
                 <div key={star} className="flex items-center gap-2.5 text-xs tabular-nums">
-                  <span className="w-7 text-[#8b959d]">{star} ★</span>
-                  <div className="flex-1 h-2 rounded-full bg-[#1b2127] overflow-hidden">
+                  <span className="w-7 text-[var(--text-muted)]">{star} ★</span>
+                  <div className="flex-1 h-2 rounded-full bg-[var(--bg-surface-2)] overflow-hidden">
                     <div
                       className="h-full bg-[#00b7ba] rounded-full"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <span className="w-6 text-right text-[#8b959d]">{cnt}</span>
+                  <span className="w-6 text-right text-[var(--text-muted)]">{cnt}</span>
                 </div>
               );
             })}
           </div>
         )}
 
-        <form onSubmit={handleReviewSubmit} className="p-4 rounded-xl bg-[#0e1215] border border-white/[0.06] space-y-3">
+        <form onSubmit={handleReviewSubmit} className="p-4 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#e9edf0]">Rate your experience</span>
+            <span className="text-xs font-semibold text-[var(--text-primary)]">Rate your experience</span>
             <div className="flex items-center gap-1">
               {[1, 2, 3, 4, 5].map((v) => (
                 <button
@@ -281,7 +324,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 >
                   <Star
                     className={`w-5 h-5 ${
-                      v <= ratingVal ? 'text-[#f5b50a] fill-[#f5b50a]' : 'text-[#8b959d]'
+                      v <= ratingVal ? 'text-[var(--gold)] fill-current' : 'text-[var(--text-muted)]'
                     }`}
                   />
                 </button>
@@ -296,7 +339,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               value={revName}
               onChange={(e) => setRevName(e.target.value)}
               placeholder="Your name"
-              className="w-full min-h-[40px] px-3 rounded-xl bg-[#151a1e] border border-white/[0.08] text-sm text-[#e9edf0] placeholder:text-[#8b959d] focus:outline-none focus:border-[#00b7ba]"
+              className="w-full min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
             />
           )}
           <textarea
@@ -305,9 +348,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             value={revText}
             onChange={(e) => setRevText(e.target.value)}
             placeholder="Share your experience (optional)…"
-            className="w-full p-3 rounded-xl bg-[#151a1e] border border-white/[0.08] text-sm text-[#e9edf0] placeholder:text-[#8b959d] focus:outline-none focus:border-[#00b7ba]"
+            className="w-full p-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
           />
-          {revError && <p className="text-xs text-[#f5b50a]">{revError}</p>}
+          {revError && <p className="text-xs text-[var(--gold)]">{revError}</p>}
           {revMessage && <p className="text-xs text-[#00b7ba]">{revMessage}</p>}
           <button
             type="submit"
@@ -321,7 +364,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         {sortedReviews.length > 0 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#8b959d]">User Reviews</span>
+              <span className="text-xs font-semibold text-[var(--text-muted)]">User Reviews</span>
               <div className="flex items-center gap-1">
                 {(
                   [
@@ -337,7 +380,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${
                       reviewSort === s
                         ? 'bg-[#00b7ba] text-[#04171a]'
-                        : 'bg-[#1b2127] text-[#8b959d] hover:text-[#e9edf0]'
+                        : 'bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {label}
@@ -345,17 +388,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 ))}
               </div>
             </div>
-            <div className="divide-y divide-white/[0.06]">
+            <div className="divide-y divide-[var(--border-subtle)]">
               {sortedReviews.slice(0, 6).map((rv, idx) => (
                 <div key={`${rv.name}-${idx}`} className="py-2.5 space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#e9edf0]">{rv.name}</span>
-                    <span className="text-[11px] text-[#f5b50a]">
+                    <span className="text-xs font-semibold text-[var(--text-primary)]">{rv.name}</span>
+                    <span className="text-[11px] text-[var(--gold)]">
                       {'★'.repeat(rv.rating)}
-                      <span className="text-[#8b959d] ml-1.5">{rv.date}</span>
+                      <span className="text-[var(--text-muted)] ml-1.5">{rv.date}</span>
                     </span>
                   </div>
-                  {rv.text && <p className="text-xs text-[#8b959d] leading-relaxed">{rv.text}</p>}
+                  {rv.text && <p className="text-xs text-[var(--text-muted)] leading-relaxed">{rv.text}</p>}
                 </div>
               ))}
             </div>
@@ -364,9 +407,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </section>
 
       {/* Site Links, Contact & Notice */}
-      <section className="p-5 rounded-2xl bg-[#151a1e] border border-white/[0.06] space-y-4">
+      <section className="p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span className="text-[#8b959d]">Contact or Report</span>
+          <span className="text-[var(--text-muted)]">Contact or Report</span>
           {config?.footer_email && (
             <a
               href={`mailto:${config.footer_email}`}
@@ -378,44 +421,36 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           )}
         </div>
 
-        <div className="flex flex-wrap gap-3 pt-1">
-          <a
-            href={config?.url || 'https://imwbd.zhlaundry.com/'}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl bg-[#1b2127] border border-white/[0.08] text-xs font-medium text-[#e9edf0] hover:border-[#00b7ba]"
-          >
-            IMWBD Website
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+        {(appInfo?.telegram || config?.telegram || appInfo?.facebook || config?.facebook) && (
+          <div className="flex flex-wrap gap-3 pt-1">
+            {(appInfo?.telegram || config?.telegram) && (
+              <a
+                href={appInfo?.telegram || config?.telegram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[#00b7ba]"
+              >
+                <Send className="w-3.5 h-3.5 text-[#00b7ba]" />
+                Telegram
+              </a>
+            )}
 
-          {(appInfo?.telegram || config?.telegram) && (
-            <a
-              href={appInfo?.telegram || config?.telegram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl bg-[#1b2127] border border-white/[0.08] text-xs font-medium text-[#e9edf0] hover:border-[#00b7ba]"
-            >
-              <Send className="w-3.5 h-3.5 text-[#00b7ba]" />
-              Telegram
-            </a>
-          )}
-
-          {(appInfo?.facebook || config?.facebook) && (
-            <a
-              href={appInfo?.facebook || config?.facebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl bg-[#1b2127] border border-white/[0.08] text-xs font-medium text-[#e9edf0] hover:border-[#00b7ba]"
-            >
-              Facebook
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          )}
-        </div>
+            {(appInfo?.facebook || config?.facebook) && (
+              <a
+                href={appInfo?.facebook || config?.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[#00b7ba]"
+              >
+                Facebook
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            )}
+          </div>
+        )}
 
         {config?.footer_notice && (
-          <p className="text-xs text-[#8b959d] leading-relaxed pt-2 border-t border-white/[0.06]">
+          <p className="text-xs text-[var(--text-muted)] leading-relaxed pt-2 border-t border-[var(--border-subtle)]">
             {config.footer_notice}
           </p>
         )}
