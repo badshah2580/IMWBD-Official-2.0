@@ -99,9 +99,15 @@ export interface PersonInfo {
   group: 'director' | 'cast';
 }
 
+export interface PlayerConfig {
+  sandbox?: string;
+  referrer?: string;
+}
+
 export interface ServerSource {
   name: string;
   url: string;
+  direct_url?: string;
 }
 
 export interface DownloadLink {
@@ -111,6 +117,27 @@ export interface DownloadLink {
   lang: string;
   size: string;
   qualityGroup?: string;
+  season?: number | null;
+  episode?: number | null;
+  episode_to?: number | null;
+  zip?: boolean;
+}
+
+export interface EpisodeItem {
+  episode: number;
+  code: string;
+  name: string;
+  overview: string;
+  air_date: string;
+  still: string;
+  servers: ServerSource[];
+  links: DownloadLink[];
+}
+
+export interface SeasonItem {
+  season: number;
+  name?: string;
+  episodes: EpisodeItem[];
 }
 
 export interface ItemDetail extends CardItem {
@@ -128,6 +155,10 @@ export interface ItemDetail extends CardItem {
   people: PersonInfo[];
   servers: ServerSource[];
   links: DownloadLink[];
+  season?: number | null;
+  seasons?: SeasonItem[];
+  packs?: DownloadLink[];
+  player?: PlayerConfig;
   web_url: string;
   related: CardItem[];
 }

@@ -19,6 +19,7 @@ import type {
   TaxonomiesResponse,
   TaxonomyTerm,
 } from '../types/imwbd.ts';
+import { normalizePrimaryDetail, sortLinksLikeTheme } from './detailNormalize.ts';
 
 const SITE_BASE = 'https://imwbd.zhlaundry.com';
 const API_V1 = `${SITE_BASE}/wp-json/imwbd/v1`;
@@ -128,60 +129,6 @@ function deriveBadgeLabel(q: string): string {
   if (/\bdual\s*audio\b/i.test(raw) && /\borg\b/i.test(raw)) return 'Dual Audio ORG';
   if (/\bdual\s*audio\b/i.test(raw)) return 'Dual Audio';
   return raw;
-}
-
-function qualityRank(link: Pick<DownloadLink, 'quality' | 'label'>): number {
-  const t = `${link.quality || ''} ${link.label || ''}`.toLowerCase();
-  const resMatch = t.match(/(\d{3,4})\s?p/);
-  if (resMatch) return parseInt(resMatch[1], 10);
-  if (/\b(4k|uhd)\b/.test(t)) return 2160;
-  if (/\b(2k|qhd)\b/.test(t)) return 1440;
-  if (/\b(fhd|full\s?hd)\b/.test(t)) return 1080;
-  if (/\bhd\b/.test(t)) return 720;
-  return 0;
-}
-
-function qualityLabel(rank: number): string {
-  if (rank >= 2160) return '4K 2160p';
-  return rank > 0 ? `${rank}p` : 'Other';
-}
-
-function sortLinksLikeTheme(links: DownloadLink[], byQuality: boolean): DownloadLink[] {
-  const rows = links.map((l, idx) => {
-    const lab = l.label || '';
-    let sn = 0;
-    let en = 0;
-    const seMatch = lab.match(/S(\d+)\s?E(\d+)/i);
-    const sOnly = lab.match(/S(\d+)\b/i);
-    if (seMatch) {
-      sn = parseInt(seMatch[1], 10);
-      en = parseInt(seMatch[2], 10);
-    } else if (sOnly) {
-      sn = parseInt(sOnly[1], 10);
-    }
-    const szMatch = (l.size || '').match(/(\d+(?:\.\d+)?)\s?(GB|MB)/i);
-    const sz = szMatch
-      ? parseFloat(szMatch[1]) * (szMatch[2].toUpperCase() === 'GB' ? 1024 : 1)
-      : 0;
-    const rk = qualityRank(l);
-    return { sn, en, rk, sz, idx, link: { ...l, qualityGroup: l.qualityGroup || qualityLabel(rk) } };
-  });
-
-  rows.sort((a, b) => {
-    if (byQuality) {
-      if (a.rk !== b.rk) return b.rk - a.rk;
-      if (a.sn !== b.sn) return a.sn - b.sn;
-      if (a.en !== b.en) return a.en - b.en;
-      return a.idx - b.idx;
-    }
-    if (a.sn !== b.sn) return a.sn - b.sn;
-    if (a.en !== b.en) return a.en - b.en;
-    if (a.rk !== b.rk) return b.rk - a.rk;
-    if (a.sz !== b.sz) return b.sz - a.sz;
-    return a.idx - b.idx;
-  });
-
-  return rows.map((r) => r.link);
 }
 
 function extractTitleMeta(rawTitle: string): {
@@ -745,32 +692,6 @@ export async function nativeGetList(query: Record<string, string>): Promise<List
   }
 
   return { page, pages, total, items };
-}
-
-function normalizePrimaryDetail(primary: ItemDetail): ItemDetail {
-  const servers = (primary.servers || [])
-    .map((s) => ({
-      name: decodeEntities(s.name || 'Server').trim() || 'Server',
-      url: sanitizeUrl(decodeEntities(s.url || '')),
-    }))
-    .filter((s) => Boolean(s.url));
-  const rawLinks = (primary.links || [])
-    .map((l) => ({
-      ...l,
-      label: decodeEntities(l.label || 'Download').trim() || 'Download',
-      url: sanitizeUrl(decodeEntities(l.url || '')),
-      quality: decodeEntities(l.quality || ''),
-      lang: decodeEntities(l.lang || ''),
-      size: decodeEntities(l.size || ''),
-    }))
-    .filter((l) => Boolean(l.url));
-  const links = sortLinksLikeTheme(rawLinks, primary.type === 'tvshows');
-  return {
-    ...primary,
-    servers,
-    links,
-    soon: servers.length === 0 && links.length === 0,
-  };
 }
 
 export async function nativeGetItemDetail(

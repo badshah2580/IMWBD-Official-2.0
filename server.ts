@@ -20,6 +20,7 @@ import type {
   TaxonomiesResponse,
   TaxonomyTerm,
 } from './src/types/imwbd.ts';
+import { normalizePrimaryDetail } from './src/lib/detailNormalize.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -845,8 +846,9 @@ async function getItemDetail(idOrSlug: string, typeHint?: string): Promise<ItemD
   if (/^\d+$/.test(idOrSlug)) {
     const primary = await tryPrimaryApi<ItemDetail>(`/item/${idOrSlug}`);
     if (primary) {
-      setCached(cacheKey, primary);
-      return primary;
+      const normalized = normalizePrimaryDetail(primary);
+      setCached(cacheKey, normalized);
+      return normalized;
     }
   }
 
@@ -879,6 +881,15 @@ async function getItemDetail(idOrSlug: string, typeHint?: string): Promise<ItemD
   }
 
   if (!wpPost) return null;
+
+  if (wpPost.id > 0 && !/^\d+$/.test(idOrSlug)) {
+    const primary = await tryPrimaryApi<ItemDetail>(`/item/${wpPost.id}`);
+    if (primary) {
+      const normalized = normalizePrimaryDetail(primary);
+      setCached(cacheKey, normalized);
+      return normalized;
+    }
+  }
 
   const baseCard = wpPostToCard(wpPost);
   const terms = wpPost._embedded?.['wp:term']?.flat() || [];
@@ -1286,7 +1297,13 @@ async function startServer() {
 
       let targetId = rawId;
       if ((rawId === '0' || !rawId) && webUrl) {
-        if (!isSafeHttpUrl(webUrl) || !webUrl.startsWith(SITE_BASE)) {
+        let sameOrigin = false;
+        try {
+          sameOrigin = isSafeHttpUrl(webUrl) && new URL(webUrl).origin === new URL(SITE_BASE).origin;
+        } catch {
+          sameOrigin = false;
+        }
+        if (!sameOrigin) {
           return res.status(400).json({ error: 'Invalid item URL.' });
         }
         const resolved = await resolveIdBySlugUrl(webUrl);

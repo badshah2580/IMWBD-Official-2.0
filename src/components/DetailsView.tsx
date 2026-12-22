@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Bookmark,
   BookmarkCheck,
+  Calendar,
   Check,
   ChevronDown,
   ChevronUp,
@@ -13,20 +14,24 @@ import {
   Maximize,
   MessageSquare,
   Minimize,
+  Package,
   Play,
   Send,
   Share2,
   Star,
+  Tv,
   X,
   Youtube,
 } from 'lucide-react';
 import { getComments, getItemDetail, postComment } from '../lib/api.ts';
+import { sanitizeIframeReferrer, sanitizeIframeSandbox } from '../lib/detailNormalize.ts';
 import { getHistory, isInWatchlist, recordHistory, toggleWatchlist } from '../lib/storage.ts';
 import type {
   AuthUser,
   CardItem,
   CommentItem,
   DownloadLink,
+  EpisodeItem,
   ItemDetail,
   PersonInfo,
   ServerSource,
@@ -101,6 +106,8 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
 
   // Inline top player state (auto-plays on content page open)
   const [activeServer, setActiveServer] = useState<ServerSource | undefined>(undefined);
+  const [activeSeason, setActiveSeason] = useState<number>(1);
+  const [expandedOverview, setExpandedOverview] = useState<Record<string, boolean>>({});
   const [isInlineFullscreen, setIsInlineFullscreen] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
   const inlinePlayerRef = useRef<HTMLDivElement>(null);
@@ -204,10 +211,16 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
         if (cancelled) return;
         setDetail(res);
         setSaved(isInWatchlist(res.id));
+        const defaultSeasonNum =
+          res.seasons?.[0]?.season ?? res.season ?? 1;
+        setActiveSeason(defaultSeasonNum);
+        setExpandedOverview({});
         const savedHist = getHistory().find((h) => h.id === res.id);
+        const firstEpServer = res.seasons?.[0]?.episodes.find((ep) => ep.servers.length > 0)?.servers[0];
+        const candidateServers = res.servers.length > 0 ? res.servers : firstEpServer ? [firstEpServer] : [];
         const initialSrv =
-          res.servers.find((s) => s.name === (preferredServer || savedHist?.lastServer)) ||
-          res.servers[0];
+          candidateServers.find((s) => s.name === (preferredServer || savedHist?.lastServer)) ||
+          candidateServers[0];
         setActiveServer(initialSrv);
         recordHistory(res, initialSrv ? { lastServer: initialSrv.name } : undefined);
         if (res.id > 0) {
@@ -239,8 +252,12 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
   const heroBg = item?.backdrop || item?.poster || card.backdrop || card.poster;
   const posterImg = item?.poster || card.poster;
   const savedHistory = item ? getHistory().find((h) => h.id === item.id) : undefined;
+  const playerSandbox = sanitizeIframeSandbox(item?.player?.sandbox);
+  const playerReferrer = sanitizeIframeReferrer(item?.player?.referrer);
   const isDirectVideo = Boolean(
-    activeServer?.url && /\.(mp4|m3u8|webm)(\?.*)?$/i.test(activeServer.url),
+    activeServer?.url &&
+      !/[?&]imwbd_play=/i.test(activeServer.url) &&
+      /\.(mp4|m3u8|webm)(\?.*)?$/i.test(activeServer.url),
   );
 
   useEffect(() => {
@@ -296,10 +313,97 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
     }
   };
 
-  const groupedLinks = useMemo(() => {
-    if (!item) return [];
-    return groupLinks(item.links, item.type === 'tvshows');
+  const { allServers, packLinks, remainingLinks, totalDownloadCount } = useMemo(() => {
+    if (!item) {
+      return {
+        allServers: [] as ServerSource[],
+        packLinks: [] as DownloadLink[],
+        remainingLinks: [] as DownloadLink[],
+        totalDownloadCount: 0,
+      };
+    }
+
+    const seenSrv = new Set<string>();
+    const mergedServers: ServerSource[] = [];
+    const addSrv = (s: ServerSource) => {
+      if (!s.url || seenSrv.has(s.url)) return;
+      seenSrv.add(s.url);
+      mergedServers.push(s);
+    };
+    for (const s of item.servers) addSrv(s);
+    for (const season of item.seasons || []) {
+      for (const ep of season.episodes) {
+        for (const s of ep.servers) addSrv(s);
+      }
+    }
+
+    const isPackLink = (l: DownloadLink) =>
+      Boolean(
+        l.zip ||
+          (typeof l.episode === 'number' &&
+            typeof l.episode_to === 'number' &&
+            l.episode_to > l.episode) ||
+          /\bzip\b/i.test(l.label),
+      );
+
+    const seenPackUrls = new Set<string>();
+    const packs: DownloadLink[] = [];
+    for (const p of item.packs || []) {
+      if (!seenPackUrls.has(p.url)) {
+        seenPackUrls.add(p.url);
+        packs.push({ ...p, zip: true });
+      }
+    }
+    for (const l of item.links) {
+      if (isPackLink(l) && !seenPackUrls.has(l.url)) {
+        seenPackUrls.add(l.url);
+        packs.push({ ...l, zip: true });
+      }
+    }
+
+    const epLinkUrls = new Set<string>();
+    for (const season of item.seasons || []) {
+      for (const ep of season.episodes) {
+        for (const l of ep.links) epLinkUrls.add(l.url);
+      }
+    }
+
+    const restLinks = item.links.filter(
+      (l) => !seenPackUrls.has(l.url) && !epLinkUrls.has(l.url),
+    );
+    const uniqueDlUrls = new Set<string>();
+    for (const p of packs) uniqueDlUrls.add(p.url);
+    for (const l of restLinks) uniqueDlUrls.add(l.url);
+    for (const u of epLinkUrls) uniqueDlUrls.add(u);
+
+    return {
+      allServers: mergedServers,
+      packLinks: packs,
+      remainingLinks: restLinks,
+      totalDownloadCount: uniqueDlUrls.size,
+    };
   }, [item]);
+
+  const currentSeason = useMemo(() => {
+    const seasons = item?.seasons || [];
+    if (seasons.length === 0) return null;
+    return seasons.find((s) => s.season === activeSeason) || seasons[0];
+  }, [item, activeSeason]);
+
+  const groupedLinks = useMemo(() => {
+    if (!item || remainingLinks.length === 0) return [];
+    return groupLinks(remainingLinks, item.type === 'tvshows');
+  }, [item, remainingLinks]);
+
+  const playServerInInlinePlayer = (srv: ServerSource) => {
+    setActiveServer(srv);
+    if (item) {
+      recordHistory(item, { lastServer: srv.name });
+    }
+    window.setTimeout(() => {
+      inlinePlayerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 30);
+  };
 
   const { directors, castMembers } = useMemo(() => {
     const dirs: PersonInfo[] = [];
@@ -461,10 +565,10 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
             </div>
           </div>
         </section>
-      ) : item && item.servers.length > 0 && activeServer ? (
+      ) : item && allServers.length > 0 && activeServer ? (
         <section
           ref={inlinePlayerRef}
-          className="rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-strong)] flex flex-col"
+          className="rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-strong)] flex flex-col scroll-mt-20"
         >
           <div className="relative aspect-video bg-black w-full">
             {isDirectVideo ? (
@@ -496,8 +600,8 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                 title={`${item.title} — ${activeServer.name}`}
                 allow="autoplay *; encrypted-media *; picture-in-picture; fullscreen *"
                 allowFullScreen
-                sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
-                referrerPolicy="strict-origin-when-cross-origin"
+                sandbox={playerSandbox}
+                referrerPolicy={playerReferrer}
                 className="w-full h-full border-0"
               />
             )}
@@ -506,7 +610,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
           <div className="px-3.5 sm:px-4 py-2.5 bg-[var(--bg-surface-1)] border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0">
               <span className="text-xs font-medium text-[var(--text-muted)] shrink-0">Servers:</span>
-              {item.servers.map((srv) => {
+              {allServers.map((srv) => {
                 const selected = activeServer.url === srv.url;
                 return (
                   <button
@@ -594,6 +698,12 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
             <div>
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-[var(--text-muted)] tabular-nums mb-2">
                 <span>{(item?.type || card.type) === 'tvshows' ? 'TV Series' : 'Movie'}</span>
+                {typeof item?.season === 'number' && item.season > 0 && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-[#00b7ba] font-semibold">Season {item.season}</span>
+                  </>
+                )}
                 {(item?.year || card.year) && (
                   <>
                     <span aria-hidden="true">·</span>
@@ -732,7 +842,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
             {/* Primary Actions */}
             {!loading && item && (
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                {item.servers.length > 0 && (
+                {allServers.length > 0 && (
                   <button
                     type="button"
                     onClick={openPlayerOverlay}
@@ -743,21 +853,27 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                   </button>
                 )}
 
-                {item.links.length > 0 && (
+                {totalDownloadCount > 0 && (
                   <a
-                    href="#downloads-section"
+                    href={
+                      currentSeason
+                        ? '#episodes-section'
+                        : packLinks.length > 0
+                          ? '#packs-section'
+                          : '#downloads-section'
+                    }
                     className={`inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap ${
-                      item.servers.length === 0
+                      allServers.length === 0
                         ? 'bg-[#00b7ba] text-[#04171a] hover:bg-[#19c8cb]'
                         : 'bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]'
                     }`}
                   >
                     <Download className="w-4 h-4" />
-                    Download ({item.links.length})
+                    Download ({totalDownloadCount})
                   </a>
                 )}
 
-                {item.servers.length === 0 && item.links.length === 0 && (
+                {allServers.length === 0 && totalDownloadCount === 0 && (
                   <span className="inline-flex items-center min-h-[44px] px-4 py-2 rounded-xl bg-[var(--bg-surface-3)] text-[var(--gold)] text-sm font-semibold">
                     Coming Soon
                   </span>
@@ -785,10 +901,272 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
         </div>
       )}
 
+      {/* Seasons & Episodes (v2.2.103 API) */}
+      {item && item.seasons && item.seasons.length > 0 && currentSeason && (
+        <section id="episodes-section" className="space-y-4 scroll-mt-20">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="inline-flex items-center gap-2 text-lg sm:text-xl font-bold text-[var(--text-primary)]">
+              <Tv className="w-5 h-5 text-[#00b7ba]" />
+              <span>
+                Episodes
+                {item.seasons.length === 1 ? ` — Season ${currentSeason.season}` : ''}
+              </span>
+              <span className="text-xs font-medium text-[var(--text-muted)] tabular-nums">
+                ({currentSeason.episodes.length})
+              </span>
+            </h2>
+
+            {item.seasons.length > 1 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                {item.seasons.map((s) => {
+                  const selected = s.season === currentSeason.season;
+                  return (
+                    <button
+                      key={`season-${s.season}`}
+                      type="button"
+                      onClick={() => setActiveSeason(s.season)}
+                      className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                        selected
+                          ? 'bg-[#00b7ba] text-[#04171a]'
+                          : 'bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]'
+                      }`}
+                    >
+                      {s.name || `Season ${s.season}`}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-3">
+            {currentSeason.episodes.map((ep: EpisodeItem) => {
+              const epKey = `${currentSeason.season}-${ep.episode}`;
+              const isPlayingEp = Boolean(
+                activeServer && ep.servers.some((srv) => srv.url === activeServer.url),
+              );
+              const overviewOpen = Boolean(expandedOverview[epKey]);
+              const fallbackAnchor =
+                packLinks.length > 0
+                  ? '#packs-section'
+                  : groupedLinks.length > 0
+                    ? '#downloads-section'
+                    : '';
+
+              return (
+                <article
+                  key={epKey}
+                  className={`rounded-2xl bg-[var(--bg-surface-1)] border overflow-hidden transition-colors ${
+                    isPlayingEp
+                      ? 'border-[#00b7ba]'
+                      : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+                  }`}
+                >
+                  <div className="p-3.5 sm:p-4 flex flex-col sm:flex-row gap-3.5 sm:gap-4">
+                    {/* Still thumbnail */}
+                    <button
+                      type="button"
+                      disabled={ep.servers.length === 0}
+                      onClick={() => ep.servers[0] && playServerInInlinePlayer(ep.servers[0])}
+                      className={`relative w-full sm:w-44 md:w-48 aspect-video shrink-0 rounded-xl overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] flex items-center justify-center ${
+                        ep.servers.length > 0 ? 'cursor-pointer group' : 'cursor-default'
+                      }`}
+                    >
+                      {ep.still ? (
+                        <img
+                          src={ep.still}
+                          alt={`${ep.code} — ${ep.name}`}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-sm font-bold text-[#00b7ba]/80 tabular-nums">
+                          {ep.code}
+                        </span>
+                      )}
+                      {ep.servers.length > 0 && (
+                        <div className="absolute inset-0 bg-black/35 group-hover:bg-black/50 flex items-center justify-center transition-colors">
+                          <span className="w-10 h-10 rounded-full bg-[#00b7ba] text-[#04171a] flex items-center justify-center shadow-md">
+                            <Play className="w-4 h-4 fill-current ml-0.5" />
+                          </span>
+                        </div>
+                      )}
+                    </button>
+
+                    {/* Episode info & actions */}
+                    <div className="flex-1 min-w-0 flex flex-col justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums">
+                          <span className="font-bold text-[#00b7ba]">{ep.code}</span>
+                          {ep.air_date && (
+                            <>
+                              <span className="text-[var(--text-muted)]" aria-hidden="true">
+                                ·
+                              </span>
+                              <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
+                                <Calendar className="w-3 h-3" />
+                                {ep.air_date}
+                              </span>
+                            </>
+                          )}
+                          {isPlayingEp && (
+                            <span className="text-[11px] font-semibold text-[#00b7ba]">
+                              · Playing
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="text-sm sm:text-base font-bold text-[var(--text-primary)] leading-snug">
+                          {ep.name}
+                        </h3>
+                        {ep.overview && (
+                          <div>
+                            <p
+                              className={`text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed ${
+                                overviewOpen ? '' : 'line-clamp-2'
+                              }`}
+                            >
+                              {ep.overview}
+                            </p>
+                            {ep.overview.length > 130 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedOverview((prev) => ({
+                                    ...prev,
+                                    [epKey]: !prev[epKey],
+                                  }))
+                                }
+                                className="mt-0.5 text-[11px] font-medium text-[#00b7ba] hover:underline cursor-pointer"
+                              >
+                                {overviewOpen ? 'Show less' : 'Read more'}
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Stream & Download buttons for this episode */}
+                      <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                        {ep.servers.map((srv, sIdx) => {
+                          const selected = activeServer?.url === srv.url;
+                          const shortLabel =
+                            srv.name.includes('·')
+                              ? srv.name.split('·').slice(1).join('·').trim()
+                              : srv.name || `Server ${sIdx + 1}`;
+                          return (
+                            <button
+                              key={`${epKey}-srv-${sIdx}`}
+                              type="button"
+                              onClick={() => playServerInInlinePlayer(srv)}
+                              className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                                selected
+                                  ? 'bg-[#00b7ba] text-[#04171a]'
+                                  : 'bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]'
+                              }`}
+                            >
+                              <Play className="w-3.5 h-3.5 fill-current" />
+                              {ep.servers.length === 1 ? 'Watch' : shortLabel}
+                            </button>
+                          );
+                        })}
+
+                        {ep.links.length > 0 ? (
+                          ep.links.map((link, lIdx) => {
+                            const q =
+                              link.quality && !/^all$/i.test(link.quality.trim())
+                                ? link.quality.trim()
+                                : '';
+                            const meta = [q, link.size].filter(Boolean).join(' · ');
+                            const label = meta ? `Download (${meta})` : 'Download';
+                            return (
+                              <button
+                                key={`${epKey}-dl-${lIdx}`}
+                                type="button"
+                                onClick={() => handleDownloadTap(link)}
+                                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-[#00b7ba]/15 border border-[#00b7ba]/40 text-xs font-semibold text-[#00b7ba] hover:bg-[#00b7ba] hover:text-[#04171a] transition-colors cursor-pointer"
+                              >
+                                <Download className="w-3.5 h-3.5" />
+                                <span>{label}</span>
+                              </button>
+                            );
+                          })
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                            <span>No download link yet</span>
+                            {fallbackAnchor && (
+                              <a
+                                href={fallbackAnchor}
+                                className="text-[#00b7ba] font-medium hover:underline"
+                              >
+                                (View ZIP / links)
+                              </a>
+                            )}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Season / Range ZIP Packs (v2.2.102 & v2.2.103 API) */}
+      {item && packLinks.length > 0 && (
+        <section id="packs-section" className="space-y-3 scroll-mt-20">
+          <h2 className="inline-flex items-center gap-2 text-lg sm:text-xl font-bold text-[var(--text-primary)]">
+            <Package className="w-5 h-5 text-[#00b7ba]" />
+            <span>Season &amp; ZIP Packs</span>
+            <span className="text-xs font-medium text-[var(--text-muted)] tabular-nums">
+              ({packLinks.length})
+            </span>
+          </h2>
+          <div className="rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] overflow-hidden">
+            {packLinks.map((pack, idx) => (
+              <div
+                key={`pack-${pack.url}-${idx}`}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 hover:bg-[var(--bg-surface-2)] transition-colors"
+              >
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-semibold text-[var(--text-primary)]">{pack.label}</p>
+                    <span className="text-[10px] font-bold uppercase tracking-wide text-[#00b7ba] bg-[#00b7ba]/12 px-1.5 py-0.5 rounded">
+                      ZIP
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] tabular-nums">
+                    {pack.quality && <span className="text-[#00b7ba]">{pack.quality}</span>}
+                    {pack.quality && pack.lang && <span aria-hidden="true">·</span>}
+                    {pack.lang && <span>{pack.lang}</span>}
+                    {(pack.quality || pack.lang) && pack.size && <span aria-hidden="true">·</span>}
+                    {pack.size && <span>{pack.size}</span>}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDownloadTap(pack)}
+                  className="inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs sm:text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.98] transition-all cursor-pointer shrink-0"
+                >
+                  <Download className="w-4 h-4" />
+                  Download ZIP
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Download Links (Quality grouped for TV series, Season grouped otherwise) */}
       {item && groupedLinks.length > 0 && (
-        <section id="downloads-section" className="space-y-4">
-          <h2 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">Download Links</h2>
+        <section id="downloads-section" className="space-y-4 scroll-mt-20">
+          <h2 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
+            {packLinks.length > 0 || (item.seasons && item.seasons.length > 0)
+              ? 'More Download Links'
+              : 'Download Links'}
+          </h2>
           <div className="space-y-4">
             {groupedLinks.map(({ group, items }) => (
               <div
@@ -1025,7 +1403,9 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
       {showPlayer && item && (
         <PlayerOverlay
           item={item}
+          servers={allServers}
           initialServer={activeServer?.name || preferredServer}
+          initialServerUrl={activeServer?.url}
           onClose={() => closeActiveOverlay('player')}
         />
       )}

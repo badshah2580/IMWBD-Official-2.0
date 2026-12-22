@@ -6,23 +6,32 @@ import {
   Play,
 } from 'lucide-react';
 import type { ItemDetail, ServerSource } from '../types/imwbd.ts';
+import { sanitizeIframeReferrer, sanitizeIframeSandbox } from '../lib/detailNormalize.ts';
 import { getHistory, recordHistory } from '../lib/storage.ts';
 
 interface PlayerOverlayProps {
   item: ItemDetail;
+  servers?: ServerSource[];
   initialServer?: string;
+  initialServerUrl?: string;
   onClose: () => void;
 }
 
 export const PlayerOverlay: React.FC<PlayerOverlayProps> = ({
   item,
+  servers: serversProp,
   initialServer,
+  initialServerUrl,
   onClose,
 }) => {
-  const servers: ServerSource[] = item.servers;
+  const servers: ServerSource[] =
+    serversProp && serversProp.length > 0 ? serversProp : item.servers;
   const savedHistory = getHistory().find((h) => h.id === item.id);
 
   const defaultServer =
+    (initialServerUrl
+      ? servers.find((s) => s.url === initialServerUrl)
+      : undefined) ||
     servers.find((s) => s.name === (initialServer || savedHistory?.lastServer)) ||
     servers[0];
 
@@ -33,8 +42,13 @@ export const PlayerOverlay: React.FC<PlayerOverlayProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
+  const playerSandbox = sanitizeIframeSandbox(item.player?.sandbox);
+  const playerReferrer = sanitizeIframeReferrer(item.player?.referrer);
+
   const isDirectVideo = Boolean(
-    activeServer?.url && /\.(mp4|m3u8|webm)(\?.*)?$/i.test(activeServer.url),
+    activeServer?.url &&
+      !/[?&]imwbd_play=/i.test(activeServer.url) &&
+      /\.(mp4|m3u8|webm)(\?.*)?$/i.test(activeServer.url),
   );
 
   useEffect(() => {
@@ -151,8 +165,8 @@ export const PlayerOverlay: React.FC<PlayerOverlayProps> = ({
             title={`${item.title} — ${activeServer.name}`}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
-            sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
-            referrerPolicy="strict-origin-when-cross-origin"
+            sandbox={playerSandbox}
+            referrerPolicy={playerReferrer}
             className="w-full h-full border-0"
           />
         )}
