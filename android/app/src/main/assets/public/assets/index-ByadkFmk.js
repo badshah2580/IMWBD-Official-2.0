@@ -16005,6 +16005,8 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 	const [copiedLink, setCopiedLink] = import_react.useState(false);
 	const [activeServer, setActiveServer] = import_react.useState(void 0);
 	const [activeSeason, setActiveSeason] = import_react.useState(1);
+	const [selectedEpisodeNum, setSelectedEpisodeNum] = import_react.useState(null);
+	const [episodeSortOrder, setEpisodeSortOrder] = import_react.useState("oldest");
 	const [expandedOverview, setExpandedOverview] = import_react.useState({});
 	const [isInlineFullscreen, setIsInlineFullscreen] = import_react.useState(false);
 	const [playbackRate, setPlaybackRate] = import_react.useState(1);
@@ -16103,14 +16105,18 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 			if (cancelled) return;
 			setDetail(res);
 			setSaved(isInWatchlist(res.id));
-			const defaultSeasonNum = res.seasons?.[0]?.season ?? res.season ?? 1;
+			const defaultSeason = res.seasons?.[0];
+			const defaultSeasonNum = defaultSeason?.season ?? res.season ?? 1;
 			setActiveSeason(defaultSeasonNum);
+			setEpisodeSortOrder("oldest");
 			setExpandedOverview({});
 			const savedHist = getHistory().find((h) => h.id === res.id);
-			const firstEpServer = res.seasons?.[0]?.episodes.find((ep) => ep.servers.length > 0)?.servers[0];
+			const firstEpServer = defaultSeason?.episodes.find((ep) => ep.servers.length > 0)?.servers[0];
 			const candidateServers = res.servers.length > 0 ? res.servers : firstEpServer ? [firstEpServer] : [];
 			const initialSrv = candidateServers.find((s) => s.name === (preferredServer || savedHist?.lastServer)) || candidateServers[0];
 			setActiveServer(initialSrv);
+			const matchedEp = initialSrv && defaultSeason ? defaultSeason.episodes.find((ep) => ep.servers.some((srv) => srv.url === initialSrv.url)) : void 0;
+			setSelectedEpisodeNum(matchedEp?.episode ?? defaultSeason?.episodes?.[0]?.episode ?? null);
 			recordHistory(res, initialSrv ? { lastServer: initialSrv.name } : void 0);
 			if (res.id > 0) {
 				setCommentsLoading(true);
@@ -16236,6 +16242,20 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 		if (seasons.length === 0) return null;
 		return seasons.find((s) => s.season === activeSeason) || seasons[0];
 	}, [item, activeSeason]);
+	const sortedEpisodes = import_react.useMemo(() => {
+		if (!currentSeason) return [];
+		const copy = [...currentSeason.episodes];
+		copy.sort((a, b) => episodeSortOrder === "oldest" ? a.episode - b.episode : b.episode - a.episode);
+		return copy;
+	}, [currentSeason, episodeSortOrder]);
+	const activeEpisode = import_react.useMemo(() => {
+		if (sortedEpisodes.length === 0) return null;
+		if (selectedEpisodeNum !== null) {
+			const found = sortedEpisodes.find((ep) => ep.episode === selectedEpisodeNum);
+			if (found) return found;
+		}
+		return sortedEpisodes[0];
+	}, [sortedEpisodes, selectedEpisodeNum]);
 	const groupedLinks = import_react.useMemo(() => {
 		if (!item || remainingLinks.length === 0) return [];
 		return groupLinks(remainingLinks, item.type === "tvshows");
@@ -16370,99 +16390,269 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 					]
 				})]
 			}),
-			loading ? /* @__PURE__ */ import_jsx_runtime.jsx("section", {
-				className: "rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-strong)]",
-				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "relative aspect-video bg-[#0b0f12] flex flex-col items-center justify-center gap-3 overflow-hidden",
-					children: [heroBg && /* @__PURE__ */ import_jsx_runtime.jsx("img", {
-						src: heroBg,
-						alt: "",
-						referrerPolicy: "no-referrer",
-						className: "absolute inset-0 w-full h-full object-cover opacity-20 blur-sm"
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "relative z-10 flex flex-col items-center gap-2.5",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "w-11 h-11 rounded-full border-2 border-[#00b7ba] border-t-transparent animate-spin" }), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs sm:text-sm font-medium text-[#e9edf0]",
-							children: "Loading stream…"
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "space-y-3",
+				children: [loading ? /* @__PURE__ */ import_jsx_runtime.jsx("section", {
+					className: "rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-strong)]",
+					children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "relative aspect-video bg-[#0b0f12] flex flex-col items-center justify-center gap-3 overflow-hidden",
+						children: [heroBg && /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+							src: heroBg,
+							alt: "",
+							referrerPolicy: "no-referrer",
+							className: "absolute inset-0 w-full h-full object-cover opacity-20 blur-sm"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "relative z-10 flex flex-col items-center gap-2.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "w-11 h-11 rounded-full border-2 border-[#00b7ba] border-t-transparent animate-spin" }), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs sm:text-sm font-medium text-[#e9edf0]",
+								children: "Loading stream…"
+							})]
 						})]
-					})]
-				})
-			}) : item && allServers.length > 0 && activeServer ? /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-				ref: inlinePlayerRef,
-				className: "rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-strong)] flex flex-col scroll-mt-20",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "relative aspect-video bg-black w-full",
-					children: isDirectVideo ? /* @__PURE__ */ import_jsx_runtime.jsx("video", {
-						ref: videoRef,
-						src: activeServer.url,
-						controls: true,
-						autoPlay: true,
-						playsInline: true,
-						onLoadedMetadata: (e) => {
-							const v = e.currentTarget;
-							if (savedHistory?.positionSec && savedHistory.positionSec > 5) v.currentTime = savedHistory.positionSec;
-						},
-						onTimeUpdate: (e) => {
-							const sec = Math.floor(e.currentTarget.currentTime);
-							if (sec > 0 && sec % 10 === 0) recordHistory(item, {
-								positionSec: sec,
-								lastServer: activeServer.name
-							});
-						},
-						className: "w-full h-full object-contain"
-					}, activeServer.url) : /* @__PURE__ */ import_jsx_runtime.jsx("iframe", {
-						src: getAutoplayEmbedUrl(activeServer.url),
-						title: `${item.title} — ${activeServer.name}`,
-						allow: "autoplay *; encrypted-media *; picture-in-picture; fullscreen *",
-						allowFullScreen: true,
-						sandbox: playerSandbox,
-						referrerPolicy: playerReferrer,
-						className: "w-full h-full border-0"
-					}, activeServer.url)
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "px-3.5 sm:px-4 py-2.5 bg-[var(--bg-surface-1)] border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2.5",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "text-xs font-medium text-[var(--text-muted)] shrink-0",
-							children: "Servers:"
-						}), allServers.map((srv) => {
-							const selected = activeServer.url === srv.url;
-							return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => setActiveServer(srv),
-								className: `min-h-[36px] px-3 py-1 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${selected ? "bg-[#00b7ba] text-[#04171a]" : "bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-[#00b7ba]/50"}`,
-								children: srv.name
-							}, `${srv.name}-${srv.url}`);
-						})]
+					})
+				}) : item && allServers.length > 0 && activeServer ? /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+					ref: inlinePlayerRef,
+					className: "rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-strong)] flex flex-col scroll-mt-20",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "relative aspect-video bg-black w-full",
+						children: isDirectVideo ? /* @__PURE__ */ import_jsx_runtime.jsx("video", {
+							ref: videoRef,
+							src: activeServer.url,
+							controls: true,
+							autoPlay: true,
+							playsInline: true,
+							onLoadedMetadata: (e) => {
+								const v = e.currentTarget;
+								if (savedHistory?.positionSec && savedHistory.positionSec > 5) v.currentTime = savedHistory.positionSec;
+							},
+							onTimeUpdate: (e) => {
+								const sec = Math.floor(e.currentTarget.currentTime);
+								if (sec > 0 && sec % 10 === 0) recordHistory(item, {
+									positionSec: sec,
+									lastServer: activeServer.name
+								});
+							},
+							className: "w-full h-full object-contain"
+						}, activeServer.url) : /* @__PURE__ */ import_jsx_runtime.jsx("iframe", {
+							src: getAutoplayEmbedUrl(activeServer.url),
+							title: `${item.title} — ${activeServer.name}`,
+							allow: "autoplay *; encrypted-media *; picture-in-picture; fullscreen *",
+							allowFullScreen: true,
+							sandbox: playerSandbox,
+							referrerPolicy: playerReferrer,
+							className: "w-full h-full border-0"
+						}, activeServer.url)
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center gap-2 shrink-0",
-						children: [isDirectVideo && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "flex items-center gap-1",
-							children: [
-								1,
-								1.25,
-								1.5,
-								2
-							].map((rate) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						className: "px-3.5 sm:px-4 py-2.5 bg-[var(--bg-surface-1)] border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-xs font-medium text-[var(--text-muted)] shrink-0",
+								children: "Servers:"
+							}), allServers.map((srv) => {
+								const selected = activeServer.url === srv.url;
+								return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setActiveServer(srv),
+									className: `min-h-[36px] px-3 py-1 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${selected ? "bg-[#00b7ba] text-[#04171a]" : "bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-[#00b7ba]/50"}`,
+									children: srv.name
+								}, `${srv.name}-${srv.url}`);
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2 shrink-0",
+							children: [isDirectVideo && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "flex items-center gap-1",
+								children: [
+									1,
+									1.25,
+									1.5,
+									2
+								].map((rate) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => setPlaybackRate(rate),
+									className: `min-h-[32px] px-2 rounded-lg text-[11px] font-medium tabular-nums cursor-pointer ${playbackRate === rate ? "bg-[#00b7ba] text-[#04171a]" : "bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`,
+									children: [rate, "x"]
+								}, rate))
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
-								onClick: () => setPlaybackRate(rate),
-								className: `min-h-[32px] px-2 rounded-lg text-[11px] font-medium tabular-nums cursor-pointer ${playbackRate === rate ? "bg-[#00b7ba] text-[#04171a]" : "bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`,
-								children: [rate, "x"]
-							}, rate))
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: toggleInlineFullscreen,
-							"aria-label": isInlineFullscreen ? "Exit fullscreen" : "Fullscreen",
-							className: "inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
-							children: [isInlineFullscreen ? /* @__PURE__ */ import_jsx_runtime.jsx(Minimize, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Maximize, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "hidden sm:inline",
-								children: isInlineFullscreen ? "Exit" : "Fullscreen"
+								onClick: toggleInlineFullscreen,
+								"aria-label": isInlineFullscreen ? "Exit fullscreen" : "Fullscreen",
+								className: "inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
+								children: [isInlineFullscreen ? /* @__PURE__ */ import_jsx_runtime.jsx(Minimize, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Maximize, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "hidden sm:inline",
+									children: isInlineFullscreen ? "Exit" : "Fullscreen"
+								})]
 							})]
 						})]
 					})]
+				}) : null, item && item.seasons && item.seasons.length > 0 && currentSeason && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+					id: "episodes-section",
+					className: "space-y-4 scroll-mt-20",
+					children: [
+						item.seasons.length > 1 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "flex items-center gap-1.5 overflow-x-auto no-scrollbar",
+							children: item.seasons.map((s) => {
+								const selected = s.season === currentSeason.season;
+								return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => {
+										setActiveSeason(s.season);
+										setSelectedEpisodeNum(s.episodes[0]?.episode ?? null);
+									},
+									className: `min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${selected ? "bg-[#00b7ba] text-[#04171a]" : "bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]"}`,
+									children: s.name || `Season ${s.season}`
+								}, `season-${s.season}`);
+							})
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] p-4 sm:p-5 space-y-4",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]",
+										children: "Resources"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
+										className: "text-xl sm:text-2xl font-bold text-[var(--text-primary)] leading-tight tabular-nums",
+										children: [
+											sortedEpisodes.length,
+											" ",
+											sortedEpisodes.length === 1 ? "Episode" : "Episodes",
+											item.seasons.length > 1 ? ` · S${currentSeason.season}` : ""
+										]
+									})]
+								}), sortedEpisodes.length > 1 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setEpisodeSortOrder((prev) => prev === "oldest" ? "newest" : "oldest"),
+									className: "min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#00b7ba]/12 border border-[#00b7ba]/45 text-xs sm:text-sm font-semibold text-[#00b7ba] hover:bg-[#00b7ba]/20 transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+									children: episodeSortOrder === "oldest" ? "Oldest First" : "Newest First"
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3",
+								children: sortedEpisodes.map((ep, idx) => {
+									const isSelected = activeEpisode?.episode === ep.episode;
+									return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										"aria-pressed": isSelected,
+										onClick: () => setSelectedEpisodeNum(ep.episode),
+										className: `min-h-[48px] sm:min-h-[52px] px-2 rounded-xl text-sm font-bold tracking-wide tabular-nums transition-all cursor-pointer ${isSelected ? "bg-[#00b7ba] text-[#04171a] shadow-[0_0_20px_rgba(0,183,186,0.45)]" : "bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/60"}`,
+										children: ["EP ", ep.episode]
+									}, `ep-grid-${currentSeason.season}-${ep.episode}-${idx}`);
+								})
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "space-y-3",
+							children: (activeEpisode ? [activeEpisode] : []).map((ep) => {
+								const epKey = `${currentSeason.season}-${ep.episode}`;
+								const isPlayingEp = Boolean(activeServer && ep.servers.some((srv) => srv.url === activeServer.url));
+								const overviewOpen = Boolean(expandedOverview[epKey]);
+								const fallbackAnchor = packLinks.length > 0 ? "#packs-section" : groupedLinks.length > 0 ? "#downloads-section" : "";
+								return /* @__PURE__ */ import_jsx_runtime.jsx("article", {
+									className: `rounded-2xl bg-[var(--bg-surface-1)] border overflow-hidden transition-colors ${isPlayingEp ? "border-[#00b7ba]" : "border-[var(--border-subtle)] hover:border-[var(--border-strong)]"}`,
+									children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "p-3.5 sm:p-4 flex flex-col sm:flex-row gap-3.5 sm:gap-4",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											disabled: ep.servers.length === 0,
+											onClick: () => ep.servers[0] && playServerInInlinePlayer(ep.servers[0]),
+											className: `relative w-full sm:w-44 md:w-48 aspect-video shrink-0 rounded-xl overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] flex items-center justify-center ${ep.servers.length > 0 ? "cursor-pointer group" : "cursor-default"}`,
+											children: [ep.still ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+												src: ep.still,
+												alt: `${ep.code} — ${ep.name}`,
+												loading: "lazy",
+												referrerPolicy: "no-referrer",
+												className: "w-full h-full object-cover"
+											}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "text-sm font-bold text-[#00b7ba]/80 tabular-nums",
+												children: ep.code
+											}), ep.servers.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "absolute inset-0 bg-black/35 group-hover:bg-black/50 flex items-center justify-center transition-colors",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "w-10 h-10 rounded-full bg-[#00b7ba] text-[#04171a] flex items-center justify-center shadow-md",
+													children: /* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4 fill-current ml-0.5" })
+												})
+											})]
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex-1 min-w-0 flex flex-col justify-between gap-3",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1",
+												children: [
+													/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+														className: "flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums",
+														children: [
+															/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+																className: "font-bold text-[#00b7ba]",
+																children: ep.code
+															}),
+															ep.air_date && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+																className: "text-[var(--text-muted)]",
+																"aria-hidden": "true",
+																children: "·"
+															}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+																className: "inline-flex items-center gap-1 text-[var(--text-muted)]",
+																children: [/* @__PURE__ */ import_jsx_runtime.jsx(Calendar, { className: "w-3 h-3" }), ep.air_date]
+															})] }),
+															isPlayingEp && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+																className: "text-[11px] font-semibold text-[#00b7ba]",
+																children: "· Playing"
+															})
+														]
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+														className: "text-sm sm:text-base font-bold text-[var(--text-primary)] leading-snug",
+														children: ep.name
+													}),
+													ep.overview && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+														className: `text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed ${overviewOpen ? "" : "line-clamp-2"}`,
+														children: ep.overview
+													}), ep.overview.length > 130 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+														type: "button",
+														onClick: () => setExpandedOverview((prev) => ({
+															...prev,
+															[epKey]: !prev[epKey]
+														})),
+														className: "mt-0.5 text-[11px] font-medium text-[#00b7ba] hover:underline cursor-pointer",
+														children: overviewOpen ? "Show less" : "Read more"
+													})] })
+												]
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex flex-wrap items-center gap-2 pt-0.5",
+												children: [ep.servers.map((srv, sIdx) => {
+													const selected = activeServer?.url === srv.url;
+													const shortLabel = srv.name.includes("·") ? srv.name.split("·").slice(1).join("·").trim() : srv.name || `Server ${sIdx + 1}`;
+													return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+														type: "button",
+														onClick: () => playServerInInlinePlayer(srv),
+														className: `inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${selected ? "bg-[#00b7ba] text-[#04171a]" : "bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]"}`,
+														children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5 fill-current" }), ep.servers.length === 1 ? "Watch" : shortLabel]
+													}, `${epKey}-srv-${sIdx}`);
+												}), ep.links.length > 0 ? ep.links.map((link, lIdx) => {
+													const meta = [link.quality && !/^all$/i.test(link.quality.trim()) ? link.quality.trim() : "", link.size].filter(Boolean).join(" · ");
+													const label = meta ? `Download (${meta})` : "Download";
+													return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+														type: "button",
+														onClick: () => handleDownloadTap(link),
+														className: "inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-[#00b7ba]/15 border border-[#00b7ba]/40 text-xs font-semibold text-[#00b7ba] hover:bg-[#00b7ba] hover:text-[#04171a] transition-colors cursor-pointer",
+														children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: label })]
+													}, `${epKey}-dl-${lIdx}`);
+												}) : /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+													className: "inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "No download link yet" }), fallbackAnchor && /* @__PURE__ */ import_jsx_runtime.jsx("a", {
+														href: fallbackAnchor,
+														className: "text-[#00b7ba] font-medium hover:underline",
+														children: "(View ZIP / links)"
+													})]
+												})]
+											})]
+										})]
+									})
+								}, epKey);
+							})
+						})
+					]
 				})]
-			}) : null,
+			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 				className: "relative rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)]",
 				children: [heroBg && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -16648,147 +16838,6 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 					className: "text-sm text-[var(--text-primary)]",
 					children: error
 				})
-			}),
-			item && item.seasons && item.seasons.length > 0 && currentSeason && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-				id: "episodes-section",
-				className: "space-y-4 scroll-mt-20",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-wrap items-center justify-between gap-3",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-						className: "inline-flex items-center gap-2 text-lg sm:text-xl font-bold text-[var(--text-primary)]",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx(Tv, { className: "w-5 h-5 text-[#00b7ba]" }),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Episodes", item.seasons.length === 1 ? ` — Season ${currentSeason.season}` : ""] }),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-								className: "text-xs font-medium text-[var(--text-muted)] tabular-nums",
-								children: [
-									"(",
-									currentSeason.episodes.length,
-									")"
-								]
-							})
-						]
-					}), item.seasons.length > 1 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "flex items-center gap-1.5 overflow-x-auto no-scrollbar",
-						children: item.seasons.map((s) => {
-							const selected = s.season === currentSeason.season;
-							return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => setActiveSeason(s.season),
-								className: `min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${selected ? "bg-[#00b7ba] text-[#04171a]" : "bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]"}`,
-								children: s.name || `Season ${s.season}`
-							}, `season-${s.season}`);
-						})
-					})]
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "space-y-3",
-					children: currentSeason.episodes.map((ep) => {
-						const epKey = `${currentSeason.season}-${ep.episode}`;
-						const isPlayingEp = Boolean(activeServer && ep.servers.some((srv) => srv.url === activeServer.url));
-						const overviewOpen = Boolean(expandedOverview[epKey]);
-						const fallbackAnchor = packLinks.length > 0 ? "#packs-section" : groupedLinks.length > 0 ? "#downloads-section" : "";
-						return /* @__PURE__ */ import_jsx_runtime.jsx("article", {
-							className: `rounded-2xl bg-[var(--bg-surface-1)] border overflow-hidden transition-colors ${isPlayingEp ? "border-[#00b7ba]" : "border-[var(--border-subtle)] hover:border-[var(--border-strong)]"}`,
-							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "p-3.5 sm:p-4 flex flex-col sm:flex-row gap-3.5 sm:gap-4",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									disabled: ep.servers.length === 0,
-									onClick: () => ep.servers[0] && playServerInInlinePlayer(ep.servers[0]),
-									className: `relative w-full sm:w-44 md:w-48 aspect-video shrink-0 rounded-xl overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] flex items-center justify-center ${ep.servers.length > 0 ? "cursor-pointer group" : "cursor-default"}`,
-									children: [ep.still ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
-										src: ep.still,
-										alt: `${ep.code} — ${ep.name}`,
-										loading: "lazy",
-										referrerPolicy: "no-referrer",
-										className: "w-full h-full object-cover"
-									}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "text-sm font-bold text-[#00b7ba]/80 tabular-nums",
-										children: ep.code
-									}), ep.servers.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "absolute inset-0 bg-black/35 group-hover:bg-black/50 flex items-center justify-center transition-colors",
-										children: /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "w-10 h-10 rounded-full bg-[#00b7ba] text-[#04171a] flex items-center justify-center shadow-md",
-											children: /* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4 fill-current ml-0.5" })
-										})
-									})]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex-1 min-w-0 flex flex-col justify-between gap-3",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "space-y-1",
-										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-												className: "flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums",
-												children: [
-													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-														className: "font-bold text-[#00b7ba]",
-														children: ep.code
-													}),
-													ep.air_date && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-														className: "text-[var(--text-muted)]",
-														"aria-hidden": "true",
-														children: "·"
-													}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-														className: "inline-flex items-center gap-1 text-[var(--text-muted)]",
-														children: [/* @__PURE__ */ import_jsx_runtime.jsx(Calendar, { className: "w-3 h-3" }), ep.air_date]
-													})] }),
-													isPlayingEp && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-														className: "text-[11px] font-semibold text-[#00b7ba]",
-														children: "· Playing"
-													})
-												]
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-												className: "text-sm sm:text-base font-bold text-[var(--text-primary)] leading-snug",
-												children: ep.name
-											}),
-											ep.overview && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-												className: `text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed ${overviewOpen ? "" : "line-clamp-2"}`,
-												children: ep.overview
-											}), ep.overview.length > 130 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-												type: "button",
-												onClick: () => setExpandedOverview((prev) => ({
-													...prev,
-													[epKey]: !prev[epKey]
-												})),
-												className: "mt-0.5 text-[11px] font-medium text-[#00b7ba] hover:underline cursor-pointer",
-												children: overviewOpen ? "Show less" : "Read more"
-											})] })
-										]
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex flex-wrap items-center gap-2 pt-0.5",
-										children: [ep.servers.map((srv, sIdx) => {
-											const selected = activeServer?.url === srv.url;
-											const shortLabel = srv.name.includes("·") ? srv.name.split("·").slice(1).join("·").trim() : srv.name || `Server ${sIdx + 1}`;
-											return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-												type: "button",
-												onClick: () => playServerInInlinePlayer(srv),
-												className: `inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${selected ? "bg-[#00b7ba] text-[#04171a]" : "bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]"}`,
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5 fill-current" }), ep.servers.length === 1 ? "Watch" : shortLabel]
-											}, `${epKey}-srv-${sIdx}`);
-										}), ep.links.length > 0 ? ep.links.map((link, lIdx) => {
-											const meta = [link.quality && !/^all$/i.test(link.quality.trim()) ? link.quality.trim() : "", link.size].filter(Boolean).join(" · ");
-											const label = meta ? `Download (${meta})` : "Download";
-											return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-												type: "button",
-												onClick: () => handleDownloadTap(link),
-												className: "inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-[#00b7ba]/15 border border-[#00b7ba]/40 text-xs font-semibold text-[#00b7ba] hover:bg-[#00b7ba] hover:text-[#04171a] transition-colors cursor-pointer",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: label })]
-											}, `${epKey}-dl-${lIdx}`);
-										}) : /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "No download link yet" }), fallbackAnchor && /* @__PURE__ */ import_jsx_runtime.jsx("a", {
-												href: fallbackAnchor,
-												className: "text-[#00b7ba] font-medium hover:underline",
-												children: "(View ZIP / links)"
-											})]
-										})]
-									})]
-								})]
-							})
-						}, epKey);
-					})
-				})]
 			}),
 			item && packLinks.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 				id: "packs-section",
@@ -17970,6 +18019,7 @@ var SettingsView = ({ config, authUser, authToken, onOpenAuth, onLogout, onDataC
 	});
 };
 // src/App.tsx
+var isElectronDesktop = typeof window !== "undefined" && Boolean(window.imwbdDesktop?.isElectron || /\bElectron\//i.test(navigator.userAgent));
 function App() {
 	const [activeTab, setActiveTab] = import_react.useState("home");
 	const [cardStack, setCardStack] = import_react.useState([]);
@@ -18246,7 +18296,7 @@ function App() {
 			/* @__PURE__ */ import_jsx_runtime.jsx("header", {
 				className: "hidden md:block sticky top-0 z-40 bg-[var(--bg-header)] backdrop-blur-md border-b border-[var(--border-subtle)]",
 				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "max-w-7xl mx-auto px-5 lg:px-6 h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4",
+					className: `${isElectronDesktop ? "w-full px-5 lg:px-8" : "max-w-7xl mx-auto px-5 lg:px-6"} h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4`,
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsx("nav", {
 							className: "flex items-center gap-3.5 lg:gap-5 text-sm font-medium min-w-0 justify-self-start",
@@ -18403,7 +18453,7 @@ function App() {
 				]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("main", {
-				className: "flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 pb-24 md:pb-10",
+				className: `flex-1 w-full ${isElectronDesktop ? "px-4 sm:px-6 lg:px-8 pb-8" : "max-w-7xl mx-auto px-4 sm:px-6 pb-24 md:pb-10"} py-5 sm:py-7`,
 				children: [config?.notice?.text && !noticeDismissed && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "mb-5 p-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[#00b7ba]/30 flex items-center justify-between gap-3",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {

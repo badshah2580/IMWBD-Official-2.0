@@ -22,8 +22,10 @@ import type {
 } from './src/types/imwbd.ts';
 import { normalizePrimaryDetail } from './src/lib/detailNormalize.ts';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const resolvedDir =
+  typeof __dirname === 'string' && __dirname
+    ? __dirname
+    : path.dirname(fileURLToPath(import.meta.url));
 
 const SITE_BASE = 'https://imwbd.zhlaundry.com';
 const API_V1 = `${SITE_BASE}/wp-json/imwbd/v1`;
@@ -1475,7 +1477,9 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
+    const distDir = process.env.IMWBD_DIST_DIR
+      ? path.resolve(process.env.IMWBD_DIST_DIR)
+      : path.resolve(resolvedDir, 'dist');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
@@ -1483,8 +1487,13 @@ async function startServer() {
   }
 
   const port = Number(process.env.PORT || 3000);
-  app.listen(port, '0.0.0.0', () => {
-    console.log(`IMWBD server running at http://localhost:${port}`);
+  const host = process.env.HOST || '0.0.0.0';
+  const server = app.listen(port, host, () => {
+    const addr = server.address();
+    const actualPort = typeof addr === 'object' && addr ? addr.port : port;
+    console.log(
+      `IMWBD server running at http://${host === '0.0.0.0' ? 'localhost' : host}:${actualPort}`,
+    );
   });
 }
 

@@ -19,7 +19,6 @@ import {
   Send,
   Share2,
   Star,
-  Tv,
   X,
   Youtube,
 } from 'lucide-react';
@@ -107,6 +106,8 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
   // Inline top player state (auto-plays on content page open)
   const [activeServer, setActiveServer] = useState<ServerSource | undefined>(undefined);
   const [activeSeason, setActiveSeason] = useState<number>(1);
+  const [selectedEpisodeNum, setSelectedEpisodeNum] = useState<number | null>(null);
+  const [episodeSortOrder, setEpisodeSortOrder] = useState<'oldest' | 'newest'>('oldest');
   const [expandedOverview, setExpandedOverview] = useState<Record<string, boolean>>({});
   const [isInlineFullscreen, setIsInlineFullscreen] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
@@ -211,17 +212,27 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
         if (cancelled) return;
         setDetail(res);
         setSaved(isInWatchlist(res.id));
-        const defaultSeasonNum =
-          res.seasons?.[0]?.season ?? res.season ?? 1;
+        const defaultSeason = res.seasons?.[0];
+        const defaultSeasonNum = defaultSeason?.season ?? res.season ?? 1;
         setActiveSeason(defaultSeasonNum);
+        setEpisodeSortOrder('oldest');
         setExpandedOverview({});
         const savedHist = getHistory().find((h) => h.id === res.id);
-        const firstEpServer = res.seasons?.[0]?.episodes.find((ep) => ep.servers.length > 0)?.servers[0];
+        const firstEpServer = defaultSeason?.episodes.find((ep) => ep.servers.length > 0)?.servers[0];
         const candidateServers = res.servers.length > 0 ? res.servers : firstEpServer ? [firstEpServer] : [];
         const initialSrv =
           candidateServers.find((s) => s.name === (preferredServer || savedHist?.lastServer)) ||
           candidateServers[0];
         setActiveServer(initialSrv);
+        const matchedEp =
+          initialSrv && defaultSeason
+            ? defaultSeason.episodes.find((ep) =>
+                ep.servers.some((srv) => srv.url === initialSrv.url),
+              )
+            : undefined;
+        setSelectedEpisodeNum(
+          matchedEp?.episode ?? defaultSeason?.episodes?.[0]?.episode ?? null,
+        );
         recordHistory(res, initialSrv ? { lastServer: initialSrv.name } : undefined);
         if (res.id > 0) {
           setCommentsLoading(true);
@@ -390,6 +401,24 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
     return seasons.find((s) => s.season === activeSeason) || seasons[0];
   }, [item, activeSeason]);
 
+  const sortedEpisodes = useMemo(() => {
+    if (!currentSeason) return [] as EpisodeItem[];
+    const copy = [...currentSeason.episodes];
+    copy.sort((a, b) =>
+      episodeSortOrder === 'oldest' ? a.episode - b.episode : b.episode - a.episode,
+    );
+    return copy;
+  }, [currentSeason, episodeSortOrder]);
+
+  const activeEpisode = useMemo(() => {
+    if (sortedEpisodes.length === 0) return null;
+    if (selectedEpisodeNum !== null) {
+      const found = sortedEpisodes.find((ep) => ep.episode === selectedEpisodeNum);
+      if (found) return found;
+    }
+    return sortedEpisodes[0];
+  }, [sortedEpisodes, selectedEpisodeNum]);
+
   const groupedLinks = useMemo(() => {
     if (!item || remainingLinks.length === 0) return [];
     return groupLinks(remainingLinks, item.type === 'tvshows');
@@ -545,6 +574,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
         </div>
       </div>
 
+      <div className="space-y-3">
       {/* Inline Auto-Playing Streaming Player at Top of Content Page */}
       {loading ? (
         <section className="rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-strong)]">
@@ -663,6 +693,259 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
           </div>
         </section>
       ) : null}
+
+      {/* Seasons & Episodes (v2.2.103 API) — directly below player */}
+      {item && item.seasons && item.seasons.length > 0 && currentSeason && (
+        <section id="episodes-section" className="space-y-4 scroll-mt-20">
+          {item.seasons.length > 1 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              {item.seasons.map((s) => {
+                const selected = s.season === currentSeason.season;
+                return (
+                  <button
+                    key={`season-${s.season}`}
+                    type="button"
+                    onClick={() => {
+                      setActiveSeason(s.season);
+                      setSelectedEpisodeNum(s.episodes[0]?.episode ?? null);
+                    }}
+                    className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      selected
+                        ? 'bg-[#00b7ba] text-[#04171a]'
+                        : 'bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]'
+                    }`}
+                  >
+                    {s.name || `Season ${s.season}`}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Episode Selector Grid */}
+          <div className="rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] p-4 sm:p-5 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  Resources
+                </p>
+                <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] leading-tight tabular-nums">
+                  {sortedEpisodes.length} {sortedEpisodes.length === 1 ? 'Episode' : 'Episodes'}
+                  {item.seasons.length > 1 ? ` · S${currentSeason.season}` : ''}
+                </h2>
+              </div>
+
+              {sortedEpisodes.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setEpisodeSortOrder((prev) => (prev === 'oldest' ? 'newest' : 'oldest'))
+                  }
+                  className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#00b7ba]/12 border border-[#00b7ba]/45 text-xs sm:text-sm font-semibold text-[#00b7ba] hover:bg-[#00b7ba]/20 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {episodeSortOrder === 'oldest' ? 'Oldest First' : 'Newest First'}
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3">
+              {sortedEpisodes.map((ep: EpisodeItem, idx: number) => {
+                const isSelected = activeEpisode?.episode === ep.episode;
+                return (
+                  <button
+                    key={`ep-grid-${currentSeason.season}-${ep.episode}-${idx}`}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedEpisodeNum(ep.episode)}
+                    className={`min-h-[48px] sm:min-h-[52px] px-2 rounded-xl text-sm font-bold tracking-wide tabular-nums transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#00b7ba] text-[#04171a] shadow-[0_0_20px_rgba(0,183,186,0.45)]'
+                        : 'bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/60'
+                    }`}
+                  >
+                    EP {ep.episode}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Selected Episode Card */}
+          <div className="space-y-3">
+            {(activeEpisode ? [activeEpisode] : []).map((ep: EpisodeItem) => {
+              const epKey = `${currentSeason.season}-${ep.episode}`;
+              const isPlayingEp = Boolean(
+                activeServer && ep.servers.some((srv) => srv.url === activeServer.url),
+              );
+              const overviewOpen = Boolean(expandedOverview[epKey]);
+              const fallbackAnchor =
+                packLinks.length > 0
+                  ? '#packs-section'
+                  : groupedLinks.length > 0
+                    ? '#downloads-section'
+                    : '';
+
+              return (
+                <article
+                  key={epKey}
+                  className={`rounded-2xl bg-[var(--bg-surface-1)] border overflow-hidden transition-colors ${
+                    isPlayingEp
+                      ? 'border-[#00b7ba]'
+                      : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+                  }`}
+                >
+                  <div className="p-3.5 sm:p-4 flex flex-col sm:flex-row gap-3.5 sm:gap-4">
+                    {/* Still thumbnail */}
+                    <button
+                      type="button"
+                      disabled={ep.servers.length === 0}
+                      onClick={() => ep.servers[0] && playServerInInlinePlayer(ep.servers[0])}
+                      className={`relative w-full sm:w-44 md:w-48 aspect-video shrink-0 rounded-xl overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] flex items-center justify-center ${
+                        ep.servers.length > 0 ? 'cursor-pointer group' : 'cursor-default'
+                      }`}
+                    >
+                      {ep.still ? (
+                        <img
+                          src={ep.still}
+                          alt={`${ep.code} — ${ep.name}`}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-sm font-bold text-[#00b7ba]/80 tabular-nums">
+                          {ep.code}
+                        </span>
+                      )}
+                      {ep.servers.length > 0 && (
+                        <div className="absolute inset-0 bg-black/35 group-hover:bg-black/50 flex items-center justify-center transition-colors">
+                          <span className="w-10 h-10 rounded-full bg-[#00b7ba] text-[#04171a] flex items-center justify-center shadow-md">
+                            <Play className="w-4 h-4 fill-current ml-0.5" />
+                          </span>
+                        </div>
+                      )}
+                    </button>
+
+                    {/* Episode info & actions */}
+                    <div className="flex-1 min-w-0 flex flex-col justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums">
+                          <span className="font-bold text-[#00b7ba]">{ep.code}</span>
+                          {ep.air_date && (
+                            <>
+                              <span className="text-[var(--text-muted)]" aria-hidden="true">
+                                ·
+                              </span>
+                              <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
+                                <Calendar className="w-3 h-3" />
+                                {ep.air_date}
+                              </span>
+                            </>
+                          )}
+                          {isPlayingEp && (
+                            <span className="text-[11px] font-semibold text-[#00b7ba]">
+                              · Playing
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="text-sm sm:text-base font-bold text-[var(--text-primary)] leading-snug">
+                          {ep.name}
+                        </h3>
+                        {ep.overview && (
+                          <div>
+                            <p
+                              className={`text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed ${
+                                overviewOpen ? '' : 'line-clamp-2'
+                              }`}
+                            >
+                              {ep.overview}
+                            </p>
+                            {ep.overview.length > 130 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedOverview((prev) => ({
+                                    ...prev,
+                                    [epKey]: !prev[epKey],
+                                  }))
+                                }
+                                className="mt-0.5 text-[11px] font-medium text-[#00b7ba] hover:underline cursor-pointer"
+                              >
+                                {overviewOpen ? 'Show less' : 'Read more'}
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Stream & Download buttons for this episode */}
+                      <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                        {ep.servers.map((srv, sIdx) => {
+                          const selected = activeServer?.url === srv.url;
+                          const shortLabel =
+                            srv.name.includes('·')
+                              ? srv.name.split('·').slice(1).join('·').trim()
+                              : srv.name || `Server ${sIdx + 1}`;
+                          return (
+                            <button
+                              key={`${epKey}-srv-${sIdx}`}
+                              type="button"
+                              onClick={() => playServerInInlinePlayer(srv)}
+                              className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                                selected
+                                  ? 'bg-[#00b7ba] text-[#04171a]'
+                                  : 'bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]'
+                              }`}
+                            >
+                              <Play className="w-3.5 h-3.5 fill-current" />
+                              {ep.servers.length === 1 ? 'Watch' : shortLabel}
+                            </button>
+                          );
+                        })}
+
+                        {ep.links.length > 0 ? (
+                          ep.links.map((link, lIdx) => {
+                            const q =
+                              link.quality && !/^all$/i.test(link.quality.trim())
+                                ? link.quality.trim()
+                                : '';
+                            const meta = [q, link.size].filter(Boolean).join(' · ');
+                            const label = meta ? `Download (${meta})` : 'Download';
+                            return (
+                              <button
+                                key={`${epKey}-dl-${lIdx}`}
+                                type="button"
+                                onClick={() => handleDownloadTap(link)}
+                                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-[#00b7ba]/15 border border-[#00b7ba]/40 text-xs font-semibold text-[#00b7ba] hover:bg-[#00b7ba] hover:text-[#04171a] transition-colors cursor-pointer"
+                              >
+                                <Download className="w-3.5 h-3.5" />
+                                <span>{label}</span>
+                              </button>
+                            );
+                          })
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                            <span>No download link yet</span>
+                            {fallbackAnchor && (
+                              <a
+                                href={fallbackAnchor}
+                                className="text-[#00b7ba] font-medium hover:underline"
+                              >
+                                (View ZIP / links)
+                              </a>
+                            )}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+      </div>
 
       {/* Hero Section */}
       <section className="relative rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)]">
@@ -899,219 +1182,6 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
         <div className="p-6 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center space-y-2">
           <p className="text-sm text-[var(--text-primary)]">{error}</p>
         </div>
-      )}
-
-      {/* Seasons & Episodes (v2.2.103 API) */}
-      {item && item.seasons && item.seasons.length > 0 && currentSeason && (
-        <section id="episodes-section" className="space-y-4 scroll-mt-20">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="inline-flex items-center gap-2 text-lg sm:text-xl font-bold text-[var(--text-primary)]">
-              <Tv className="w-5 h-5 text-[#00b7ba]" />
-              <span>
-                Episodes
-                {item.seasons.length === 1 ? ` — Season ${currentSeason.season}` : ''}
-              </span>
-              <span className="text-xs font-medium text-[var(--text-muted)] tabular-nums">
-                ({currentSeason.episodes.length})
-              </span>
-            </h2>
-
-            {item.seasons.length > 1 && (
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                {item.seasons.map((s) => {
-                  const selected = s.season === currentSeason.season;
-                  return (
-                    <button
-                      key={`season-${s.season}`}
-                      type="button"
-                      onClick={() => setActiveSeason(s.season)}
-                      className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                        selected
-                          ? 'bg-[#00b7ba] text-[#04171a]'
-                          : 'bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]'
-                      }`}
-                    >
-                      {s.name || `Season ${s.season}`}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-3">
-            {currentSeason.episodes.map((ep: EpisodeItem) => {
-              const epKey = `${currentSeason.season}-${ep.episode}`;
-              const isPlayingEp = Boolean(
-                activeServer && ep.servers.some((srv) => srv.url === activeServer.url),
-              );
-              const overviewOpen = Boolean(expandedOverview[epKey]);
-              const fallbackAnchor =
-                packLinks.length > 0
-                  ? '#packs-section'
-                  : groupedLinks.length > 0
-                    ? '#downloads-section'
-                    : '';
-
-              return (
-                <article
-                  key={epKey}
-                  className={`rounded-2xl bg-[var(--bg-surface-1)] border overflow-hidden transition-colors ${
-                    isPlayingEp
-                      ? 'border-[#00b7ba]'
-                      : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
-                  }`}
-                >
-                  <div className="p-3.5 sm:p-4 flex flex-col sm:flex-row gap-3.5 sm:gap-4">
-                    {/* Still thumbnail */}
-                    <button
-                      type="button"
-                      disabled={ep.servers.length === 0}
-                      onClick={() => ep.servers[0] && playServerInInlinePlayer(ep.servers[0])}
-                      className={`relative w-full sm:w-44 md:w-48 aspect-video shrink-0 rounded-xl overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] flex items-center justify-center ${
-                        ep.servers.length > 0 ? 'cursor-pointer group' : 'cursor-default'
-                      }`}
-                    >
-                      {ep.still ? (
-                        <img
-                          src={ep.still}
-                          alt={`${ep.code} — ${ep.name}`}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <span className="text-sm font-bold text-[#00b7ba]/80 tabular-nums">
-                          {ep.code}
-                        </span>
-                      )}
-                      {ep.servers.length > 0 && (
-                        <div className="absolute inset-0 bg-black/35 group-hover:bg-black/50 flex items-center justify-center transition-colors">
-                          <span className="w-10 h-10 rounded-full bg-[#00b7ba] text-[#04171a] flex items-center justify-center shadow-md">
-                            <Play className="w-4 h-4 fill-current ml-0.5" />
-                          </span>
-                        </div>
-                      )}
-                    </button>
-
-                    {/* Episode info & actions */}
-                    <div className="flex-1 min-w-0 flex flex-col justify-between gap-3">
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums">
-                          <span className="font-bold text-[#00b7ba]">{ep.code}</span>
-                          {ep.air_date && (
-                            <>
-                              <span className="text-[var(--text-muted)]" aria-hidden="true">
-                                ·
-                              </span>
-                              <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
-                                <Calendar className="w-3 h-3" />
-                                {ep.air_date}
-                              </span>
-                            </>
-                          )}
-                          {isPlayingEp && (
-                            <span className="text-[11px] font-semibold text-[#00b7ba]">
-                              · Playing
-                            </span>
-                          )}
-                        </div>
-                        <h3 className="text-sm sm:text-base font-bold text-[var(--text-primary)] leading-snug">
-                          {ep.name}
-                        </h3>
-                        {ep.overview && (
-                          <div>
-                            <p
-                              className={`text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed ${
-                                overviewOpen ? '' : 'line-clamp-2'
-                              }`}
-                            >
-                              {ep.overview}
-                            </p>
-                            {ep.overview.length > 130 && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setExpandedOverview((prev) => ({
-                                    ...prev,
-                                    [epKey]: !prev[epKey],
-                                  }))
-                                }
-                                className="mt-0.5 text-[11px] font-medium text-[#00b7ba] hover:underline cursor-pointer"
-                              >
-                                {overviewOpen ? 'Show less' : 'Read more'}
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Stream & Download buttons for this episode */}
-                      <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                        {ep.servers.map((srv, sIdx) => {
-                          const selected = activeServer?.url === srv.url;
-                          const shortLabel =
-                            srv.name.includes('·')
-                              ? srv.name.split('·').slice(1).join('·').trim()
-                              : srv.name || `Server ${sIdx + 1}`;
-                          return (
-                            <button
-                              key={`${epKey}-srv-${sIdx}`}
-                              type="button"
-                              onClick={() => playServerInInlinePlayer(srv)}
-                              className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                                selected
-                                  ? 'bg-[#00b7ba] text-[#04171a]'
-                                  : 'bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]'
-                              }`}
-                            >
-                              <Play className="w-3.5 h-3.5 fill-current" />
-                              {ep.servers.length === 1 ? 'Watch' : shortLabel}
-                            </button>
-                          );
-                        })}
-
-                        {ep.links.length > 0 ? (
-                          ep.links.map((link, lIdx) => {
-                            const q =
-                              link.quality && !/^all$/i.test(link.quality.trim())
-                                ? link.quality.trim()
-                                : '';
-                            const meta = [q, link.size].filter(Boolean).join(' · ');
-                            const label = meta ? `Download (${meta})` : 'Download';
-                            return (
-                              <button
-                                key={`${epKey}-dl-${lIdx}`}
-                                type="button"
-                                onClick={() => handleDownloadTap(link)}
-                                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-[#00b7ba]/15 border border-[#00b7ba]/40 text-xs font-semibold text-[#00b7ba] hover:bg-[#00b7ba] hover:text-[#04171a] transition-colors cursor-pointer"
-                              >
-                                <Download className="w-3.5 h-3.5" />
-                                <span>{label}</span>
-                              </button>
-                            );
-                          })
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                            <span>No download link yet</span>
-                            {fallbackAnchor && (
-                              <a
-                                href={fallbackAnchor}
-                                className="text-[#00b7ba] font-medium hover:underline"
-                              >
-                                (View ZIP / links)
-                              </a>
-                            )}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
       )}
 
       {/* Season / Range ZIP Packs (v2.2.102 & v2.2.103 API) */}

@@ -40,8 +40,16 @@ import type {
 declare global {
   interface Window {
     __imwbdHandleBack?: () => boolean;
+    imwbdDesktop?: {
+      isElectron: boolean;
+      platform: string;
+    };
   }
 }
+
+const isElectronDesktop =
+  typeof window !== 'undefined' &&
+  Boolean(window.imwbdDesktop?.isElectron || /\bElectron\//i.test(navigator.userAgent));
 
 type NavTab = 'home' | 'all' | 'movies' | 'tvshows' | 'anime' | 'search' | 'library' | 'settings';
 
@@ -341,7 +349,11 @@ export default function App() {
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col transition-colors duration-200">
       {/* Desktop Top Navigation (Centered Logo) */}
       <header className="hidden md:block sticky top-0 z-40 bg-[var(--bg-header)] backdrop-blur-md border-b border-[var(--border-subtle)]">
-        <div className="max-w-7xl mx-auto px-5 lg:px-6 h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+        <div
+          className={`${
+            isElectronDesktop ? 'w-full px-5 lg:px-8' : 'max-w-7xl mx-auto px-5 lg:px-6'
+          } h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4`}
+        >
           {/* Left: Primary navigation links */}
           <nav className="flex items-center gap-3.5 lg:gap-5 text-sm font-medium min-w-0 justify-self-start">
             {(
@@ -545,7 +557,13 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 pb-24 md:pb-10">
+      <main
+        className={`flex-1 w-full ${
+          isElectronDesktop
+            ? 'px-4 sm:px-6 lg:px-8 pb-8'
+            : 'max-w-7xl mx-auto px-4 sm:px-6 pb-24 md:pb-10'
+        } py-5 sm:py-7`}
+      >
         {config?.notice?.text && !noticeDismissed && (
           <div className="mb-5 p-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[#00b7ba]/30 flex items-center justify-between gap-3">
             <p className="text-xs sm:text-sm text-[var(--text-primary)]">{config.notice.text}</p>

@@ -5,11 +5,15 @@ import { fileURLToPath } from 'node:url';
 import type { Request, Response } from 'express';
 import type { AuthUser, UserRole } from '../src/types/imwbd.ts';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const resolvedDir =
+  typeof __dirname === 'string' && __dirname
+    ? __dirname
+    : path.dirname(fileURLToPath(import.meta.url));
 
 const SITE_BASE = 'https://imwbd.zhlaundry.com';
-const DATA_DIR = path.resolve(__dirname, '..', '.data');
+const DATA_DIR = process.env.IMWBD_DATA_DIR
+  ? path.resolve(process.env.IMWBD_DATA_DIR)
+  : path.resolve(resolvedDir, '..', '.data');
 const USERS_FILE = path.resolve(DATA_DIR, 'users.json');
 
 const EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
