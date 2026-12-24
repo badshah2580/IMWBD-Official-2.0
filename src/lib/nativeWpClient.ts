@@ -1554,7 +1554,7 @@ export async function nativeCcUpload(file: File): Promise<{ id: number; url: str
 export async function nativeGetAppAds(): Promise<AppAdsConfig | null> {
   try {
     const res = await CapacitorHttp.request({
-      url: `${API_V1}/app-ads`,
+      url: `${API_V1}/app-ads?_t=${Date.now()}`,
       method: 'GET',
       connectTimeout: 8000,
       readTimeout: 8000,

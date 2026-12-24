@@ -89,7 +89,7 @@ async function writeAppAds(config: AppAdsConfig): Promise<void> {
 async function fetchWpAppAds(): Promise<AppAdsConfig | null> {
   try {
     const res = await fetchWithTimeout(
-      WP_APP_ADS_URL,
+      `${WP_APP_ADS_URL}?_t=${Date.now()}`,
       {
         method: 'GET',
         headers: {
