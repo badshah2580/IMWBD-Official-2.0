@@ -8,11 +8,14 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.graphics.Color;
+import android.graphics.Insets;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Message;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -20,6 +23,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowInsets;
 import android.webkit.CookieManager;
 import android.webkit.URLUtil;
 import android.webkit.WebChromeClient;
@@ -28,6 +32,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -42,9 +47,10 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.Locale;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -53,15 +59,36 @@ public class IMWBDDownloadsPlugin extends Plugin {
     private static final String PREFS_NAME = "imwbd_downloads_meta";
     private static final String FOLDER_NAME = "IMWBD Downloads";
     private static final long POLL_INTERVAL_MS = 800L;
+    private static final int MAX_TABS = 8;
     private static final Pattern DIRECT_FILE_PATTERN = Pattern.compile(
         "\\.(mp4|mkv|webm|avi|mov|zip|rar|7z|srt|ass)(\\?.*)?$",
         Pattern.CASE_INSENSITIVE
     );
 
+    private static class TabItem {
+        final WebView webView;
+        final String label;
+        int progress = 10;
+
+        TabItem(WebView webView, String label) {
+            this.webView = webView;
+            this.label = label;
+        }
+    }
+
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Map<Long, long[]> lastSamples = new HashMap<>(); // id -> [bytes, timeMs]
+    private final List<TabItem> tabs = new ArrayList<>();
+    private int activeTabIndex = -1;
+    private int nextTabNumber = 2;
+
     private Dialog viewerDialog;
-    private WebView viewerWebView;
+    private FrameLayout webContainer;
+    private HorizontalScrollView tabStripScroll;
+    private LinearLayout tabStripInner;
+    private ProgressBar viewerProgressBar;
+    private TextView tabCountBadge;
+    private String currentViewerTitle = "IMWBD Download";
     private boolean polling = false;
 
     private final Runnable pollRunnable = new Runnable() {
@@ -109,6 +136,16 @@ public class IMWBDDownloadsPlugin extends Plugin {
                 ctx.getResources().getDisplayMetrics()
             )
         );
+    }
+
+    private GradientDrawable roundedBg(Context ctx, int fillColor, int radiusDp, int strokeColor, int strokeDp) {
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(fillColor);
+        gd.setCornerRadius(dp(ctx, radiusDp));
+        if (strokeDp > 0) {
+            gd.setStroke(dp(ctx, strokeDp), strokeColor);
+        }
+        return gd;
     }
 
     private SharedPreferences getPrefs() {
@@ -312,19 +349,271 @@ public class IMWBDDownloadsPlugin extends Plugin {
         return hasActive;
     }
 
+    private void destroyWebView(WebView wv) {
+        if (wv == null) return;
+        try {
+            if (webContainer != null) {
+                webContainer.removeView(wv);
+            }
+            wv.stopLoading();
+            wv.loadUrl("about:blank");
+            wv.destroy();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void refreshTabStripUI() {
+        Activity act = getActivity();
+        if (act == null || tabStripInner == null || tabStripScroll == null) return;
+
+        int count = tabs.size();
+        if (tabCountBadge != null) {
+            tabCountBadge.setText(String.valueOf(count));
+            tabCountBadge.setVisibility(count > 1 ? View.VISIBLE : View.GONE);
+        }
+
+        // Only show the tab strip when more than one tab is open (e.g., popunder/ad opened)
+        tabStripScroll.setVisibility(count > 1 ? View.VISIBLE : View.GONE);
+        tabStripInner.removeAllViews();
+
+        for (int i = 0; i < count; i++) {
+            final int tabIdx = i;
+            TabItem tab = tabs.get(i);
+            boolean isActive = (i == activeTabIndex);
+
+            LinearLayout chip = new LinearLayout(act);
+            chip.setOrientation(LinearLayout.HORIZONTAL);
+            chip.setGravity(Gravity.CENTER_VERTICAL);
+            chip.setPadding(dp(act, 10), 0, dp(act, i == 0 ? 10 : 4), 0);
+            int bgColor = isActive ? Color.parseColor("#00b7ba") : Color.parseColor("#1b2127");
+            int strokeColor = isActive ? Color.parseColor("#00b7ba") : Color.parseColor("#2e3740");
+            chip.setBackground(roundedBg(act, bgColor, 8, strokeColor, 1));
+            LinearLayout.LayoutParams chipParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                dp(act, 30)
+            );
+            chipParams.setMargins(0, 0, dp(act, 6), 0);
+            chip.setLayoutParams(chipParams);
+
+            TextView labelView = new TextView(act);
+            labelView.setText(tab.label);
+            labelView.setTextColor(isActive ? Color.parseColor("#04171a") : Color.parseColor("#e9edf0"));
+            labelView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            labelView.setSingleLine(true);
+            labelView.setOnClickListener(v -> switchToTab(tabIdx));
+            chip.addView(labelView);
+
+            // Allow closing extra tabs directly (keep Tab 1 intact so user never loses short-link progress)
+            if (i > 0) {
+                TextView closeChip = new TextView(act);
+                closeChip.setText("×");
+                closeChip.setTextColor(isActive ? Color.parseColor("#04171a") : Color.parseColor("#9aa4ad"));
+                closeChip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+                closeChip.setGravity(Gravity.CENTER);
+                LinearLayout.LayoutParams closeParams = new LinearLayout.LayoutParams(dp(act, 24), dp(act, 28));
+                closeParams.setMargins(dp(act, 4), 0, 0, 0);
+                closeChip.setLayoutParams(closeParams);
+                closeChip.setOnClickListener(v -> closeTab(tabIdx));
+                chip.addView(closeChip);
+            }
+
+            tabStripInner.addView(chip);
+        }
+
+        final HorizontalScrollView scrollRef = tabStripScroll;
+        scrollRef.post(() -> {
+            if (viewerDialog != null && scrollRef.isAttachedToWindow()) {
+                scrollRef.fullScroll(View.FOCUS_RIGHT);
+            }
+        });
+    }
+
+    private void switchToTab(int index) {
+        if (index < 0 || index >= tabs.size()) return;
+        activeTabIndex = index;
+        for (int i = 0; i < tabs.size(); i++) {
+            WebView wv = tabs.get(i).webView;
+            wv.setVisibility(i == activeTabIndex ? View.VISIBLE : View.GONE);
+        }
+        TabItem active = tabs.get(activeTabIndex);
+        if (viewerProgressBar != null) {
+            viewerProgressBar.setProgress(active.progress);
+            viewerProgressBar.setVisibility(active.progress >= 100 ? View.GONE : View.VISIBLE);
+        }
+        refreshTabStripUI();
+    }
+
+    private void closeTab(int index) {
+        if (index < 0 || index >= tabs.size()) return;
+        if (tabs.size() <= 1) {
+            dismissViewer();
+            return;
+        }
+        TabItem removed = tabs.remove(index);
+        destroyWebView(removed.webView);
+
+        int nextActive;
+        if (activeTabIndex == index) {
+            nextActive = Math.max(0, index - 1);
+        } else if (activeTabIndex > index) {
+            nextActive = activeTabIndex - 1;
+        } else {
+            nextActive = activeTabIndex;
+        }
+        switchToTab(nextActive);
+    }
+
+    private void handleViewerBack() {
+        if (activeTabIndex < 0 || activeTabIndex >= tabs.size()) {
+            dismissViewer();
+            return;
+        }
+        WebView activeWv = tabs.get(activeTabIndex).webView;
+        if (activeWv.canGoBack()) {
+            activeWv.goBack();
+            return;
+        }
+        // Close popunder/ad tab and return immediately to previous tab WITHOUT reloading it
+        if (tabs.size() > 1) {
+            closeTab(activeTabIndex);
+            return;
+        }
+        dismissViewer();
+    }
+
+    private WebView createTabWebView(Activity activity, final String tabLabel) {
+        WebView wv = new WebView(activity);
+        WebSettings settings = wv.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setSupportMultipleWindows(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setLoadWithOverviewMode(true);
+        settings.setUseWideViewPort(true);
+        settings.setBuiltInZoomControls(true);
+        settings.setDisplayZoomControls(false);
+
+        CookieManager cm = CookieManager.getInstance();
+        cm.setAcceptCookie(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            cm.setAcceptThirdPartyCookies(wv, true);
+        }
+
+        final TabItem item = new TabItem(wv, tabLabel);
+
+        wv.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int newProgress) {
+                item.progress = newProgress;
+                int idx = tabs.indexOf(item);
+                if (idx == activeTabIndex && viewerProgressBar != null) {
+                    viewerProgressBar.setProgress(newProgress);
+                    viewerProgressBar.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
+                }
+            }
+
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                if (webContainer == null || resultMsg == null) return false;
+                // Cap open tabs to prevent runaway ad spam; reuse oldest extra tab if full
+                if (tabs.size() >= MAX_TABS) {
+                    closeTab(1);
+                }
+                String popupLabel = "Tab " + (nextTabNumber++);
+                WebView newWv = createTabWebView(activity, popupLabel);
+                int newIdx = tabs.size() - 1;
+                switchToTab(newIdx);
+
+                WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+                transport.setWebView(newWv);
+                resultMsg.sendToTarget();
+                return true;
+            }
+
+            @Override
+            public void onCloseWindow(WebView window) {
+                int idx = -1;
+                for (int i = 0; i < tabs.size(); i++) {
+                    if (tabs.get(i).webView == window) {
+                        idx = i;
+                        break;
+                    }
+                }
+                if (idx >= 0) {
+                    closeTab(idx);
+                }
+            }
+        });
+
+        wv.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                String nextUrl = request.getUrl().toString();
+                if (!isSafeHttpUrl(nextUrl)) {
+                    // Block intent://, market://, and unknown external schemes safely
+                    return true;
+                }
+                if (DIRECT_FILE_PATTERN.matcher(nextUrl).find()) {
+                    try {
+                        String cookies = CookieManager.getInstance().getCookie(nextUrl);
+                        enqueueDownload(
+                            nextUrl,
+                            currentViewerTitle,
+                            null,
+                            null,
+                            null,
+                            settings.getUserAgentString(),
+                            cookies
+                        );
+                        dismissViewer();
+                        notifyListeners("openDownloads", new JSObject());
+                    } catch (Exception ignored) {
+                    }
+                    return true;
+                }
+                return false;
+            }
+        });
+
+        wv.setDownloadListener((dlUrl, userAgent, contentDisposition, mimetype, contentLength) -> {
+            if (!isSafeHttpUrl(dlUrl)) return;
+            try {
+                String cookies = CookieManager.getInstance().getCookie(dlUrl);
+                enqueueDownload(dlUrl, currentViewerTitle, null, contentDisposition, mimetype, userAgent, cookies);
+                dismissViewer();
+                notifyListeners("openDownloads", new JSObject());
+            } catch (Exception ignored) {
+            }
+        });
+
+        tabs.add(item);
+        if (webContainer != null) {
+            webContainer.addView(wv, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            ));
+        }
+        return wv;
+    }
+
     private void dismissViewer() {
         Activity act = getActivity();
         if (act == null) return;
         act.runOnUiThread(() -> {
-            if (viewerWebView != null) {
-                try {
-                    viewerWebView.stopLoading();
-                    viewerWebView.loadUrl("about:blank");
-                    viewerWebView.destroy();
-                } catch (Exception ignored) {
-                }
-                viewerWebView = null;
+            for (TabItem tab : tabs) {
+                destroyWebView(tab.webView);
             }
+            tabs.clear();
+            activeTabIndex = -1;
+            nextTabNumber = 2;
+            webContainer = null;
+            tabStripScroll = null;
+            tabStripInner = null;
+            viewerProgressBar = null;
+            tabCountBadge = null;
+
             if (viewerDialog != null) {
                 try {
                     if (viewerDialog.isShowing()) {
@@ -354,6 +643,7 @@ public class IMWBDDownloadsPlugin extends Plugin {
 
         activity.runOnUiThread(() -> {
             dismissViewer();
+            currentViewerTitle = TextUtils.isEmpty(title) ? "IMWBD Download" : title.trim();
 
             Dialog dialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar);
             Window window = dialog.getWindow();
@@ -366,15 +656,31 @@ public class IMWBDDownloadsPlugin extends Plugin {
             LinearLayout root = new LinearLayout(activity);
             root.setOrientation(LinearLayout.VERTICAL);
             root.setBackgroundColor(Color.parseColor("#0e1215"));
+            root.setOnApplyWindowInsetsListener((v, insets) -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    Insets sys = insets.getInsets(WindowInsets.Type.systemBars());
+                    v.setPadding(sys.left, sys.top, sys.right, sys.bottom);
+                } else {
+                    v.setPadding(
+                        insets.getSystemWindowInsetLeft(),
+                        insets.getSystemWindowInsetTop(),
+                        insets.getSystemWindowInsetRight(),
+                        insets.getSystemWindowInsetBottom()
+                    );
+                }
+                return insets;
+            });
 
-            // Minimal top bar with Back, plain title (NO URL / address bar), and Close button
+            // Minimal top bar with Back, plain title (NO URL / address bar), tab count badge, and Close
             LinearLayout topBar = new LinearLayout(activity);
             topBar.setOrientation(LinearLayout.HORIZONTAL);
             topBar.setGravity(Gravity.CENTER_VERTICAL);
             topBar.setBackgroundColor(Color.parseColor("#151a1e"));
-            int barHeight = dp(activity, 52);
-            topBar.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barHeight));
-            topBar.setPadding(dp(activity, 8), 0, dp(activity, 8), 0);
+            topBar.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(activity, 52)
+            ));
+            topBar.setPadding(dp(activity, 6), 0, dp(activity, 6), 0);
 
             TextView backBtn = new TextView(activity);
             backBtn.setText("←");
@@ -384,14 +690,31 @@ public class IMWBDDownloadsPlugin extends Plugin {
             backBtn.setLayoutParams(new LinearLayout.LayoutParams(dp(activity, 44), dp(activity, 44)));
 
             TextView titleView = new TextView(activity);
-            titleView.setText(TextUtils.isEmpty(title) ? "IMWBD Download" : title);
+            titleView.setText(currentViewerTitle);
             titleView.setTextColor(Color.parseColor("#e9edf0"));
             titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
             titleView.setSingleLine(true);
             titleView.setEllipsize(TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            titleParams.setMargins(dp(activity, 8), 0, dp(activity, 8), 0);
+            titleParams.setMargins(dp(activity, 6), 0, dp(activity, 6), 0);
             titleView.setLayoutParams(titleParams);
+
+            TextView badge = new TextView(activity);
+            badge.setText("1");
+            badge.setTextColor(Color.parseColor("#00b7ba"));
+            badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            badge.setGravity(Gravity.CENTER);
+            badge.setBackground(roundedBg(activity, Color.parseColor("#1b2127"), 7, Color.parseColor("#00b7ba"), 1));
+            badge.setVisibility(View.GONE);
+            LinearLayout.LayoutParams badgeParams = new LinearLayout.LayoutParams(dp(activity, 28), dp(activity, 26));
+            badgeParams.setMargins(0, 0, dp(activity, 4), 0);
+            badge.setLayoutParams(badgeParams);
+            badge.setOnClickListener(v -> {
+                if (tabs.size() > 1) {
+                    // Quick-toggle back to Main tab (index 0) or last popup tab
+                    switchToTab(activeTabIndex == 0 ? tabs.size() - 1 : 0);
+                }
+            });
 
             TextView closeBtn = new TextView(activity);
             closeBtn.setText("✕");
@@ -402,7 +725,28 @@ public class IMWBDDownloadsPlugin extends Plugin {
 
             topBar.addView(backBtn);
             topBar.addView(titleView);
+            topBar.addView(badge);
             topBar.addView(closeBtn);
+
+            // Slim multi-tab strip (shown automatically when popunder/new tabs open — NO URLs shown!)
+            HorizontalScrollView stripScroll = new HorizontalScrollView(activity);
+            stripScroll.setHorizontalScrollBarEnabled(false);
+            stripScroll.setBackgroundColor(Color.parseColor("#111519"));
+            stripScroll.setVisibility(View.GONE);
+            stripScroll.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(activity, 40)
+            ));
+
+            LinearLayout stripInner = new LinearLayout(activity);
+            stripInner.setOrientation(LinearLayout.HORIZONTAL);
+            stripInner.setGravity(Gravity.CENTER_VERTICAL);
+            stripInner.setPadding(dp(activity, 10), 0, dp(activity, 10), 0);
+            stripInner.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            ));
+            stripScroll.addView(stripInner);
 
             ProgressBar progressBar = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
             progressBar.setMax(100);
@@ -412,103 +756,38 @@ public class IMWBDDownloadsPlugin extends Plugin {
                 progressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#00b7ba")));
             }
 
-            FrameLayout webContainer = new FrameLayout(activity);
-            webContainer.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-
-            WebView wv = new WebView(activity);
-            WebSettings settings = wv.getSettings();
-            settings.setJavaScriptEnabled(true);
-            settings.setDomStorageEnabled(true);
-            settings.setSupportMultipleWindows(false);
-            settings.setJavaScriptCanOpenWindowsAutomatically(false);
-            settings.setAllowFileAccess(false);
-            settings.setAllowContentAccess(false);
-            settings.setLoadWithOverviewMode(true);
-            settings.setUseWideViewPort(true);
-            settings.setBuiltInZoomControls(true);
-            settings.setDisplayZoomControls(false);
-
-            CookieManager cm = CookieManager.getInstance();
-            cm.setAcceptCookie(true);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                cm.setAcceptThirdPartyCookies(wv, true);
-            }
-
-            wv.setWebChromeClient(new WebChromeClient() {
-                @Override
-                public void onProgressChanged(WebView view, int newProgress) {
-                    progressBar.setProgress(newProgress);
-                    progressBar.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
-                }
-            });
-
-            wv.setWebViewClient(new WebViewClient() {
-                @Override
-                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                    String nextUrl = request.getUrl().toString();
-                    if (!isSafeHttpUrl(nextUrl)) {
-                        return true;
-                    }
-                    if (DIRECT_FILE_PATTERN.matcher(nextUrl).find()) {
-                        try {
-                            String cookies = CookieManager.getInstance().getCookie(nextUrl);
-                            enqueueDownload(nextUrl, title, null, null, null, settings.getUserAgentString(), cookies);
-                            dismissViewer();
-                            notifyListeners("openDownloads", new JSObject());
-                        } catch (Exception ignored) {
-                        }
-                        return true;
-                    }
-                    return false;
-                }
-            });
-
-            wv.setDownloadListener((dlUrl, userAgent, contentDisposition, mimetype, contentLength) -> {
-                if (!isSafeHttpUrl(dlUrl)) return;
-                try {
-                    String cookies = CookieManager.getInstance().getCookie(dlUrl);
-                    enqueueDownload(dlUrl, title, null, contentDisposition, mimetype, userAgent, cookies);
-                    dismissViewer();
-                    notifyListeners("openDownloads", new JSObject());
-                } catch (Exception ignored) {
-                }
-            });
-
-            webContainer.addView(wv, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-            ));
+            FrameLayout container = new FrameLayout(activity);
+            container.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
             root.addView(topBar);
+            root.addView(stripScroll);
             root.addView(progressBar);
-            root.addView(webContainer);
+            root.addView(container);
             dialog.setContentView(root);
 
-            backBtn.setOnClickListener(v -> {
-                if (wv.canGoBack()) {
-                    wv.goBack();
-                } else {
-                    dismissViewer();
-                }
-            });
+            webContainer = container;
+            tabStripScroll = stripScroll;
+            tabStripInner = stripInner;
+            viewerProgressBar = progressBar;
+            tabCountBadge = badge;
+            viewerDialog = dialog;
+
+            WebView mainWv = createTabWebView(activity, "Main");
+            switchToTab(0);
+
+            backBtn.setOnClickListener(v -> handleViewerBack());
             closeBtn.setOnClickListener(v -> dismissViewer());
 
             dialog.setOnKeyListener((d, keyCode, event) -> {
                 if (keyCode == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
-                    if (wv.canGoBack()) {
-                        wv.goBack();
-                    } else {
-                        dismissViewer();
-                    }
+                    handleViewerBack();
                     return true;
                 }
                 return false;
             });
 
-            viewerWebView = wv;
-            viewerDialog = dialog;
             dialog.show();
-            wv.loadUrl(url);
+            mainWv.loadUrl(url);
 
             JSObject ok = new JSObject();
             ok.put("ok", true);

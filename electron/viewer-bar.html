@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>IMWBD Download</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        background: #151a1e;
+        color: #e9edf0;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        user-select: none;
+      }
+      .bar {
+        height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .icon-btn {
+        height: 34px;
+        min-width: 34px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 9px;
+        background: #1b2127;
+        color: #e9edf0;
+        font-size: 16px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .icon-btn:hover {
+        border-color: #00b7ba;
+        color: #00b7ba;
+      }
+      .title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #e9edf0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 240px;
+        flex-shrink: 1;
+      }
+      .tabs {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .tab {
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 0 8px 0 10px;
+        border-radius: 8px;
+        border: 1px solid #2e3740;
+        background: #1b2127;
+        color: #e9edf0;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+      .tab.main {
+        padding-right: 10px;
+      }
+      .tab.active {
+        background: #00b7ba;
+        border-color: #00b7ba;
+        color: #04171a;
+      }
+      .tab-close {
+        width: 18px;
+        height: 18px;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font-size: 14px;
+        line-height: 1;
+        border-radius: 4px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .tab-close:hover {
+        background: rgba(0, 0, 0, 0.2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <button id="backBtn" class="icon-btn" type="button" title="Back">&#8592;</button>
+      <div id="titleEl" class="title">IMWBD Download</div>
+      <div id="tabsEl" class="tabs"></div>
+      <button id="closeAllBtn" class="icon-btn" type="button" title="Close">&#10005;</button>
+    </div>
+    <script>
+      const titleEl = document.getElementById('titleEl');
+      const tabsEl = document.getElementById('tabsEl');
+      document.getElementById('backBtn').addEventListener('click', () => window.viewerBar.back());
+      document.getElementById('closeAllBtn').addEventListener('click', () => window.viewerBar.closeAll());
+
+      window.viewerBar.onState((state) => {
+        titleEl.textContent = (state && state.title) || 'IMWBD Download';
+        tabsEl.textContent = '';
+        const list = (state && Array.isArray(state.tabs)) ? state.tabs : [];
+        const activeIndex = (state && typeof state.activeIndex === 'number') ? state.activeIndex : 0;
+
+        if (list.length <= 1) return;
+
+        list.forEach((tab, idx) => {
+          const btn = document.createElement('div');
+          btn.className = 'tab' + (idx === 0 ? ' main' : '') + (idx === activeIndex ? ' active' : '');
+          btn.addEventListener('click', () => window.viewerBar.switchTab(idx));
+
+          const label = document.createElement('span');
+          label.textContent = tab.label || (idx === 0 ? 'Main' : 'Tab ' + (idx + 1));
+          btn.appendChild(label);
+
+          if (idx > 0) {
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'tab-close';
+            closeBtn.textContent = '×';
+            closeBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              window.viewerBar.closeTab(idx);
+            });
+            btn.appendChild(closeBtn);
+          }
+
+          tabsEl.appendChild(btn);
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -12,6 +12,8 @@
     "dist/**/*",
     "electron/main.cjs",
     "electron/preload.cjs",
+    "electron/preload-viewer.cjs",
+    "electron/viewer-bar.html",
     "electron/server.bundle.cjs",
     "public/pwa-512x512.png",
     "package.json",

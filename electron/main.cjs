@@ -1,11 +1,17 @@
-const { app, BrowserWindow, Menu, shell, globalShortcut, ipcMain, session } = require('electron');
+const { app, BrowserWindow, WebContentsView, Menu, shell, globalShortcut, ipcMain, session } = require('electron');
 const fs = require('node:fs');
 const http = require('node:http');
 const net = require('node:net');
 const path = require('node:path');
 
+const VIEWER_BAR_HEIGHT = 48;
+const MAX_VIEWER_TABS = 8;
+
 let mainWindow = null;
 let viewerWindow = null;
+let viewerTabs = []; // { view: WebContentsView, label: string }
+let viewerActiveIndex = -1;
+let viewerNextTabNum = 2;
 let pendingTitle = 'IMWBD Download';
 let downloadsFile = '';
 let downloadsDir = '';
@@ -214,30 +220,201 @@ function getDownloadSession() {
   return dlSession;
 }
 
+function pushViewerState() {
+  if (!viewerWindow || viewerWindow.isDestroyed()) return;
+  viewerWindow.webContents.send('imwbd-viewer:state', {
+    title: pendingTitle || 'IMWBD Download',
+    activeIndex: viewerActiveIndex,
+    tabs: viewerTabs.map((t) => ({ label: t.label })),
+  });
+}
+
+function layoutViewerTabs() {
+  if (!viewerWindow || viewerWindow.isDestroyed()) return;
+  const bounds = viewerWindow.getContentBounds();
+  const rect = {
+    x: 0,
+    y: VIEWER_BAR_HEIGHT,
+    width: Math.max(100, bounds.width),
+    height: Math.max(100, bounds.height - VIEWER_BAR_HEIGHT),
+  };
+  for (const tab of viewerTabs) {
+    try {
+      tab.view.setBounds(rect);
+    } catch {
+      // ignore destroyed view
+    }
+  }
+}
+
+function destroyTabView(tab) {
+  if (!tab || !tab.view) return;
+  try {
+    if (viewerWindow && !viewerWindow.isDestroyed()) {
+      viewerWindow.contentView.removeChildView(tab.view);
+    }
+  } catch {
+    // ignore
+  }
+  try {
+    if (!tab.view.webContents.isDestroyed()) {
+      tab.view.webContents.close();
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function switchViewerTab(index) {
+  if (index < 0 || index >= viewerTabs.length) return;
+  viewerActiveIndex = index;
+  viewerTabs.forEach((tab, idx) => {
+    try {
+      tab.view.setVisible(idx === viewerActiveIndex);
+    } catch {
+      // ignore
+    }
+  });
+  layoutViewerTabs();
+  pushViewerState();
+}
+
+function closeViewerTab(index) {
+  if (index < 0 || index >= viewerTabs.length) return;
+  if (viewerTabs.length <= 1) {
+    if (viewerWindow && !viewerWindow.isDestroyed()) viewerWindow.close();
+    return;
+  }
+  const [removed] = viewerTabs.splice(index, 1);
+  destroyTabView(removed);
+  let nextIdx = viewerActiveIndex;
+  if (viewerActiveIndex === index) {
+    nextIdx = Math.max(0, index - 1);
+  } else if (viewerActiveIndex > index) {
+    nextIdx = viewerActiveIndex - 1;
+  }
+  switchViewerTab(nextIdx);
+}
+
+function handleViewerBack() {
+  const active = viewerTabs[viewerActiveIndex];
+  if (active && !active.view.webContents.isDestroyed()) {
+    const wc = active.view.webContents;
+    const canGoBack =
+      typeof wc.navigationHistory?.canGoBack === 'function'
+        ? wc.navigationHistory.canGoBack()
+        : wc.canGoBack();
+    if (canGoBack) {
+      if (typeof wc.navigationHistory?.goBack === 'function') {
+        wc.navigationHistory.goBack();
+      } else {
+        wc.goBack();
+      }
+      return;
+    }
+  }
+  // Close popunder/ad tab and return instantly to the untouched previous tab without reload
+  if (viewerTabs.length > 1) {
+    closeViewerTab(viewerActiveIndex);
+    return;
+  }
+  if (viewerWindow && !viewerWindow.isDestroyed()) {
+    viewerWindow.close();
+  }
+}
+
+function openViewerTab(url, labelOverride) {
+  if (!viewerWindow || viewerWindow.isDestroyed() || !isSafeHttpUrl(url)) return;
+  const dlSession = getDownloadSession();
+
+  // Cap open tabs while keeping Main tab (index 0) alive
+  if (viewerTabs.length >= MAX_VIEWER_TABS) {
+    closeViewerTab(1);
+  }
+
+  const label = labelOverride || `Tab ${viewerNextTabNum++}`;
+  const view = new WebContentsView({
+    webPreferences: {
+      session: dlSession,
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+
+  const wc = view.webContents;
+  wc.setWindowOpenHandler(({ url: nextUrl }) => {
+    if (isSafeHttpUrl(nextUrl)) {
+      openViewerTab(nextUrl);
+    }
+    return { action: 'deny' };
+  });
+
+  wc.on('will-navigate', (event, nextUrl) => {
+    if (!isSafeHttpUrl(nextUrl)) {
+      event.preventDefault();
+    }
+  });
+
+  wc.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown') return;
+    if (input.alt && input.key === 'ArrowLeft') {
+      event.preventDefault();
+      handleViewerBack();
+    } else if (input.key === 'Escape') {
+      event.preventDefault();
+      if (viewerTabs.length > 1) {
+        closeViewerTab(viewerActiveIndex);
+      } else if (viewerWindow && !viewerWindow.isDestroyed()) {
+        viewerWindow.close();
+      }
+    }
+  });
+
+  const tabRecord = { view, label };
+  viewerTabs.push(tabRecord);
+  viewerWindow.contentView.addChildView(view);
+  switchViewerTab(viewerTabs.length - 1);
+  wc.loadURL(url).catch(() => {});
+}
+
+function cleanupViewerTabs() {
+  for (const tab of viewerTabs) {
+    destroyTabView(tab);
+  }
+  viewerTabs = [];
+  viewerActiveIndex = -1;
+  viewerNextTabNum = 2;
+}
+
 function openDownloadViewer(url, title) {
   if (!isSafeHttpUrl(url)) return;
   pendingTitle = String(title || 'IMWBD Download').trim() || 'IMWBD Download';
-  const dlSession = getDownloadSession();
+  getDownloadSession();
 
   if (viewerWindow && !viewerWindow.isDestroyed()) {
     viewerWindow.setTitle(pendingTitle);
-    viewerWindow.loadURL(url).catch(() => {});
+    openViewerTab(url);
     viewerWindow.focus();
     return;
   }
+
+  viewerTabs = [];
+  viewerActiveIndex = -1;
+  viewerNextTabNum = 2;
 
   viewerWindow = new BrowserWindow({
     parent: mainWindow || undefined,
     title: pendingTitle,
     icon: path.join(__dirname, '..', 'public', 'pwa-512x512.png'),
     backgroundColor: '#0e1215',
-    width: 1080,
-    height: 760,
-    minWidth: 520,
+    width: 1120,
+    height: 780,
+    minWidth: 540,
     minHeight: 420,
     autoHideMenuBar: true,
     webPreferences: {
-      session: dlSession,
+      preload: path.join(__dirname, 'preload-viewer.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -248,43 +425,37 @@ function openDownloadViewer(url, title) {
   viewerWindow.setMenu(null);
   viewerWindow.setMenuBarVisibility(false);
 
-  // Lock window title so raw URLs are never shown in the title bar
   viewerWindow.on('page-title-updated', (event) => {
     event.preventDefault();
   });
 
-  viewerWindow.webContents.setWindowOpenHandler(({ url: nextUrl }) => {
-    if (isSafeHttpUrl(nextUrl) && viewerWindow && !viewerWindow.isDestroyed()) {
-      viewerWindow.loadURL(nextUrl).catch(() => {});
-    }
-    return { action: 'deny' };
-  });
-
-  viewerWindow.webContents.on('will-navigate', (event, nextUrl) => {
-    if (!isSafeHttpUrl(nextUrl)) {
-      event.preventDefault();
-    }
-  });
-
-  viewerWindow.webContents.on('before-input-event', (event, input) => {
-    if (!viewerWindow || input.type !== 'keyDown') return;
-    if (input.alt && input.key === 'ArrowLeft' && viewerWindow.webContents.canGoBack()) {
-      event.preventDefault();
-      viewerWindow.webContents.goBack();
-    } else if (input.key === 'Escape') {
-      event.preventDefault();
-      viewerWindow.close();
-    }
-  });
+  viewerWindow.on('resize', layoutViewerTabs);
 
   viewerWindow.on('closed', () => {
+    cleanupViewerTabs();
     viewerWindow = null;
   });
 
-  viewerWindow.loadURL(url).catch(() => {});
+  viewerWindow.webContents.once('did-finish-load', () => {
+    pushViewerState();
+  });
+
+  viewerWindow.loadFile(path.join(__dirname, 'viewer-bar.html')).catch(() => {});
+  openViewerTab(url, 'Main');
 }
 
 function registerIpcHandlers() {
+  ipcMain.on('imwbd-viewer:back', () => handleViewerBack());
+  ipcMain.on('imwbd-viewer:close-all', () => {
+    if (viewerWindow && !viewerWindow.isDestroyed()) viewerWindow.close();
+  });
+  ipcMain.on('imwbd-viewer:switch-tab', (_event, idx) => {
+    if (typeof idx === 'number') switchViewerTab(idx);
+  });
+  ipcMain.on('imwbd-viewer:close-tab', (_event, idx) => {
+    if (typeof idx === 'number') closeViewerTab(idx);
+  });
+
   ipcMain.handle('imwbd-dl:open-viewer', (_event, payload) => {
     if (payload && isSafeHttpUrl(payload.url)) {
       openDownloadViewer(payload.url, payload.title);
