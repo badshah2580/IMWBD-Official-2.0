@@ -295,6 +295,32 @@ export function recordWebDownloadEntry(url: string, title: string): void {
   });
 }
 
+export async function openInAppViewer(url: string, title: string): Promise<void> {
+  if (!isSafeHttpUrl(url)) return;
+  const cleanTitle = (title || 'IMWBD Admin').trim();
+  const mode = getDownloadPlatformMode();
+
+  if (mode === 'electron') {
+    const desktop = getDesktopBridge();
+    if (desktop?.openDownloadLink) {
+      await desktop.openDownloadLink({ url, title: cleanTitle });
+      return;
+    }
+  }
+
+  if (mode === 'android') {
+    try {
+      await AndroidDownloads.openViewer({ url, title: cleanTitle });
+      return;
+    } catch {
+      // fall through to web modal
+    }
+  }
+
+  viewer = { url, title: cleanTitle };
+  notify();
+}
+
 export async function handleInAppDownloadLink(url: string, title: string): Promise<void> {
   if (!isSafeHttpUrl(url)) return;
   const cleanTitle = (title || 'Download').trim();

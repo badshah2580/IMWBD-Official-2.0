@@ -1179,9 +1179,50 @@ export async function nativeLoginAccount(
 
   await CapacitorCookies.clearCookies({ url: SITE_BASE }).catch(() => {});
 
+  const cleanLogin = login.trim();
+  const browserUa =
+    'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+
+  const cookieMap = new Map<string, string>([
+    ['hc_js_gate', '1'],
+    ['wordpress_test_cookie', 'WP%20Cookie%20check'],
+  ]);
+
+  const addCookieString = (raw: string) => {
+    if (!raw) return;
+    for (const part of raw.split(/,(?=\s*[a-zA-Z0-9_-]+=)/)) {
+      const pair = part.split(';')[0]?.trim() || '';
+      const eqIdx = pair.indexOf('=');
+      if (eqIdx <= 0) continue;
+      const name = pair.slice(0, eqIdx).trim();
+      const val = pair.slice(eqIdx + 1).trim();
+      if (!name) continue;
+      if (!val || val === 'deleted' || val === '%20') cookieMap.delete(name);
+      else cookieMap.set(name, val);
+    }
+  };
+
+  try {
+    const preflight = await CapacitorHttp.request({
+      url: `${SITE_BASE}/wp-login.php`,
+      method: 'GET',
+      connectTimeout: 12000,
+      readTimeout: 12000,
+      headers: {
+        'User-Agent': browserUa,
+        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        Cookie: Array.from(cookieMap.entries()).map(([k, v]) => `${k}=${v}`).join('; '),
+      },
+    });
+    addCookieString(getHeader(preflight.headers, 'set-cookie'));
+  } catch {
+    // ignore transient preflight failure
+  }
+
   const form = new URLSearchParams({
-    log: login.trim(),
+    log: cleanLogin,
     pwd: password,
+    rememberme: 'forever',
     'wp-submit': 'Log In',
     redirect_to: `${SITE_BASE}/wp-admin/profile.php`,
     testcookie: '1',
@@ -1191,87 +1232,120 @@ export async function nativeLoginAccount(
     url: `${SITE_BASE}/wp-login.php`,
     method: 'POST',
     disableRedirects: true,
-    connectTimeout: 9000,
-    readTimeout: 9000,
+    connectTimeout: 15000,
+    readTimeout: 15000,
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
-      Cookie: 'hc_js_gate=1; wordpress_test_cookie=WP%20Cookie%20check',
-      'User-Agent': 'IMWBD-App/2.0',
+      Origin: SITE_BASE,
+      Referer: `${SITE_BASE}/wp-login.php`,
+      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      Cookie: Array.from(cookieMap.entries()).map(([k, v]) => `${k}=${v}`).join('; '),
+      'User-Agent': browserUa,
     },
     data: form.toString(),
   });
 
-  const rawSetCookie = getHeader(loginRes.headers, 'set-cookie');
-  const headerCookiePairs = rawSetCookie
-    .split(/,(?=\s*[a-zA-Z0-9_]+=)/)
-    .map((c) => c.split(';')[0].trim())
-    .filter((c) => c.includes('='));
-
+  addCookieString(getHeader(loginRes.headers, 'set-cookie'));
   const storedCookies = await CapacitorCookies.getCookies({ url: SITE_BASE }).catch(() => ({}));
-  const storedPairs = Object.entries(storedCookies).map(([k, v]) => `${k}=${v}`);
-  const mergedCookies = Array.from(new Set(['hc_js_gate=1', ...headerCookiePairs, ...storedPairs]));
-  const hasLoggedInCookie = mergedCookies.some((c) => c.startsWith('wordpress_logged_in_'));
+  for (const [k, v] of Object.entries(storedCookies)) {
+    if (v && v !== 'deleted') cookieMap.set(k, v);
+  }
 
-  if (!hasLoggedInCookie || (loginRes.status !== 302 && loginRes.status !== 301)) {
+  let hasLoggedInCookie = false;
+  let cookieUsername = '';
+  for (const [k, v] of cookieMap.entries()) {
+    if (/^wordpress_logged_in_/i.test(k) && v && v !== 'deleted') {
+      hasLoggedInCookie = true;
+      try {
+        cookieUsername = decodeURIComponent(v).split('|')[0]?.trim() || '';
+      } catch {
+        // ignore decode error
+      }
+    }
+  }
+
+  if (!hasLoggedInCookie) {
     const body = parseTextData(loginRes);
-    const errMsg = body
-      .match(/id="login_error"[^>]*>([\s\S]*?)<\/div>/i)?.[1]
-      ?.replace(/<[^>]+>/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+    const rawErr = body.match(/id=["']login_error["'][^>]*>([\s\S]*?)<\/div>/i)?.[1] || '';
+    const errMsg = decodeEntities(
+      rawErr
+        .replace(/<a[^>]*lostpassword[^>]*>[\s\S]*?<\/a>/gi, '')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    );
     throw new Error(errMsg || 'Invalid email/username or password.');
   }
 
-  const cookieHeader = mergedCookies.join('; ');
-  const [profileRes, settingsRes] = await Promise.all([
+  const cookieHeader = Array.from(cookieMap.entries())
+    .map(([k, v]) => `${k}=${v}`)
+    .join('; ');
+
+  const [profileSettled, settingsSettled] = await Promise.allSettled([
     CapacitorHttp.request({
       url: `${SITE_BASE}/wp-admin/profile.php`,
       method: 'GET',
-      connectTimeout: 9000,
-      readTimeout: 9000,
-      headers: { Cookie: cookieHeader, 'User-Agent': 'IMWBD-App/2.0' },
+      connectTimeout: 15000,
+      readTimeout: 15000,
+      headers: { Cookie: cookieHeader, 'User-Agent': browserUa, Referer: `${SITE_BASE}/wp-admin/` },
     }),
     CapacitorHttp.request({
       url: `${SITE_BASE}/wp-admin/options-general.php`,
       method: 'GET',
-      connectTimeout: 9000,
-      readTimeout: 9000,
-      headers: { Cookie: cookieHeader, 'User-Agent': 'IMWBD-App/2.0' },
+      connectTimeout: 15000,
+      readTimeout: 15000,
+      headers: { Cookie: cookieHeader, 'User-Agent': browserUa, Referer: `${SITE_BASE}/wp-admin/` },
     }),
   ]);
 
-  const profileHtml = parseTextData(profileRes);
-  const settingsHtml = parseTextData(settingsRes);
+  const profileHtml =
+    profileSettled.status === 'fulfilled' && profileSettled.value.status < 400
+      ? parseTextData(profileSettled.value)
+      : '';
+  const settingsRes = settingsSettled.status === 'fulfilled' ? settingsSettled.value : null;
+  const settingsHtml =
+    settingsRes && settingsRes.status >= 200 && settingsRes.status < 300
+      ? parseTextData(settingsRes)
+      : '';
 
   const emailMatch =
-    profileHtml.match(/<input[^>]+id="email"[^>]+value="([^"]+)"/i) ||
-    profileHtml.match(/<input[^>]+name="email"[^>]+value="([^"]+)"/i);
+    profileHtml.match(/<input[^>]+id=["']email["'][^>]+value=["']([^"']+)["']/i) ||
+    profileHtml.match(/<input[^>]+name=["']email["'][^>]+value=["']([^"']+)["']/i);
   const nameMatch =
-    profileHtml.match(/<input[^>]+id="display_name"[^>]+value="([^"]+)"/i) ||
+    profileHtml.match(/<input[^>]+id=["']display_name["'][^>]+value=["']([^"']+)["']/i) ||
     profileHtml.match(/<option[^>]+selected=['"]selected['"][^>]*>([^<]+)<\/option>/i) ||
-    profileHtml.match(/<input[^>]+id="user_login"[^>]+value="([^"]+)"/i);
+    profileHtml.match(/<input[^>]+id=["']user_login["'][^>]+value=["']([^"']+)["']/i);
 
-  const wpEmail = decodeEntities(emailMatch?.[1] || (login.includes('@') ? login : '')).trim().toLowerCase();
-  const wpName = decodeEntities(nameMatch?.[1] || wpEmail.split('@')[0] || login).trim();
+  const wpEmail = decodeEntities(
+    emailMatch?.[1] || (cleanLogin.includes('@') ? cleanLogin : ''),
+  )
+    .trim()
+    .toLowerCase();
+  const wpName = decodeEntities(
+    nameMatch?.[1] || cookieUsername || wpEmail.split('@')[0] || cleanLogin,
+  ).trim();
 
   const canManageOptions =
-    settingsRes.status >= 200 &&
-    settingsRes.status < 300 &&
-    (settingsHtml.includes('name="new_admin_email"') || settingsHtml.includes('id="new_admin_email"'));
+    settingsHtml.includes('name="new_admin_email"') ||
+    settingsHtml.includes('id="new_admin_email"') ||
+    settingsHtml.includes("name='new_admin_email'");
 
   const siteAdminEmailMatch =
-    settingsHtml.match(/<input[^>]+id="new_admin_email"[^>]+value="([^"]+)"/i) ||
-    settingsHtml.match(/<input[^>]+name="new_admin_email"[^>]+value="([^"]+)"/i);
+    settingsHtml.match(/<input[^>]+id=["']new_admin_email["'][^>]+value=["']([^"']+)["']/i) ||
+    settingsHtml.match(/<input[^>]+name=["']new_admin_email["'][^>]+value=["']([^"']+)["']/i);
   const wpSiteAdminEmail = decodeEntities(siteAdminEmailMatch?.[1] || '').trim().toLowerCase();
 
-  const isAdmin = (wpSiteAdminEmail !== '' && wpEmail === wpSiteAdminEmail) || canManageOptions;
-  const hash = (await sha256Hex(`wp:${wpEmail || login}`)).slice(0, 16);
+  const isAdmin =
+    canManageOptions ||
+    (wpSiteAdminEmail !== '' && wpEmail !== '' && wpEmail === wpSiteAdminEmail);
+  const identityKey = wpEmail || cookieUsername.toLowerCase() || cleanLogin.toLowerCase();
+  const hash = (await sha256Hex(`wp:${identityKey}`)).slice(0, 16);
 
   return {
     user: {
       id: `wp_${hash}`,
       name: wpName || 'IMWBD Member',
-      email: wpEmail || login,
+      email: wpEmail || cookieUsername || cleanLogin,
       role: isAdmin ? 'admin' : 'user',
       provider: 'wordpress',
     },

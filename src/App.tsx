@@ -6,7 +6,6 @@ import {
   Film,
   Home,
   LayoutGrid,
-  LogIn,
   Mail,
   RefreshCw,
   Search,
@@ -503,7 +502,7 @@ export default function App() {
               <span className="hidden lg:inline">Search</span>
             </button>
 
-            {authSession ? (
+            {authSession && (
               <button
                 type="button"
                 onClick={() => handleTabChange('settings')}
@@ -518,15 +517,6 @@ export default function App() {
                 <span className="text-[#00b7ba]">
                   {authSession.user.role === 'admin' ? 'Admin' : 'User'}
                 </span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setShowAuthModal(true)}
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-semibold hover:bg-[#19c8cb] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <LogIn className="w-4 h-4" />
-                <span>Sign In</span>
               </button>
             )}
           </div>
@@ -591,7 +581,7 @@ export default function App() {
 
         {/* Right Controls */}
         <div className="flex items-center gap-1 justify-self-end">
-          {authSession ? (
+          {authSession && (
             <button
               type="button"
               aria-label="Account"
@@ -599,14 +589,6 @@ export default function App() {
               className="min-h-[34px] px-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[#00b7ba]/40 text-[11px] font-semibold text-[#00b7ba] flex items-center gap-1 cursor-pointer"
             >
               <span>{authSession.user.role === 'admin' ? 'Admin' : 'User'}</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowAuthModal(true)}
-              className="min-h-[34px] px-2.5 rounded-lg bg-[#00b7ba] text-[#04171a] text-[11px] font-semibold cursor-pointer whitespace-nowrap"
-            >
-              Sign In
             </button>
           )}
           <button

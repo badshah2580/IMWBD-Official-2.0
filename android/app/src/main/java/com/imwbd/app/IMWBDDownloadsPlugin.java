@@ -1,6 +1,7 @@
 package com.imwbd.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.DownloadManager;
 import android.content.Context;
@@ -61,9 +62,58 @@ public class IMWBDDownloadsPlugin extends Plugin {
     private static final long POLL_INTERVAL_MS = 800L;
     private static final int MAX_TABS = 8;
     private static final Pattern DIRECT_FILE_PATTERN = Pattern.compile(
-        "\\.(mp4|mkv|webm|avi|mov|zip|rar|7z|srt|ass)(\\?.*)?$",
+        "\\.(mp4|mkv|webm|avi|mov|m4v|ts|zip|rar|7z|tar|gz|srt|ass|vtt|mp3|flac|m4a|pdf)(\\?.*)?$",
         Pattern.CASE_INSENSITIVE
     );
+    private static final Pattern SUSPICIOUS_FILE_PATTERN = Pattern.compile(
+        "\\.(bin|apk|exe|msi|bat|cmd|sh|scr|js|mjs|html|htm|php|asp|aspx|cgi|dat|tmp|blob|crdownload)(\\?.*)?$",
+        Pattern.CASE_INSENSITIVE
+    );
+
+    private static boolean isIgnoredWebMime(String mimeType) {
+        if (mimeType == null) return false;
+        String m = mimeType.toLowerCase();
+        return m.startsWith("text/html")
+            || m.startsWith("application/xhtml")
+            || m.startsWith("text/javascript")
+            || m.startsWith("application/javascript")
+            || m.startsWith("text/css")
+            || m.startsWith("application/json");
+    }
+
+    private static boolean isClearlySafeMediaFile(String filename, String mimeType) {
+        if (filename != null && SUSPICIOUS_FILE_PATTERN.matcher(filename).find()) {
+            return false;
+        }
+        if (isIgnoredWebMime(mimeType)) {
+            return false;
+        }
+        if (filename != null && DIRECT_FILE_PATTERN.matcher(filename).find()) {
+            return true;
+        }
+        if (mimeType != null) {
+            String m = mimeType.toLowerCase();
+            if (m.startsWith("video/") || m.startsWith("audio/")) return true;
+            if (m.equals("application/zip")
+                || m.equals("application/x-zip-compressed")
+                || m.equals("application/x-rar-compressed")
+                || m.equals("application/vnd.rar")
+                || m.equals("application/x-7z-compressed")
+                || m.equals("application/x-matroska")
+                || m.equals("application/pdf")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String formatApproxBytes(long bytes) {
+        if (bytes <= 0) return "unknown size";
+        double mb = bytes / (1024.0 * 1024.0);
+        if (mb >= 1024) return String.format("%.2f GB", mb / 1024.0);
+        if (mb >= 1) return String.format("%.1f MB", mb);
+        return String.format("%.0f KB", Math.max(1.0, bytes / 1024.0));
+    }
 
     private static class TabItem {
         final WebView webView;
@@ -579,13 +629,37 @@ public class IMWBDDownloadsPlugin extends Plugin {
 
         wv.setDownloadListener((dlUrl, userAgent, contentDisposition, mimetype, contentLength) -> {
             if (!isSafeHttpUrl(dlUrl)) return;
-            try {
-                String cookies = CookieManager.getInstance().getCookie(dlUrl);
-                enqueueDownload(dlUrl, currentViewerTitle, null, contentDisposition, mimetype, userAgent, cookies);
-                dismissViewer();
-                notifyListeners("openDownloads", new JSObject());
-            } catch (Exception ignored) {
+            if (isIgnoredWebMime(mimetype)) return;
+
+            String guessedName = sanitizeFilename(URLUtil.guessFileName(dlUrl, contentDisposition, mimetype));
+            Runnable startNow = () -> {
+                try {
+                    String cookies = CookieManager.getInstance().getCookie(dlUrl);
+                    enqueueDownload(dlUrl, currentViewerTitle, guessedName, contentDisposition, mimetype, userAgent, cookies);
+                    dismissViewer();
+                    notifyListeners("openDownloads", new JSObject());
+                } catch (Exception ignored) {
+                }
+            };
+
+            if (isClearlySafeMediaFile(guessedName, mimetype)) {
+                startNow.run();
+                return;
             }
+
+            // Never silently auto-download ad/junk binaries such as .bin or .apk
+            activity.runOnUiThread(() -> {
+                if (activity.isFinishing()) return;
+                new AlertDialog.Builder(activity)
+                    .setTitle("Allow Download?")
+                    .setMessage(
+                        guessedName + " (" + formatApproxBytes(contentLength) + ")\n\n"
+                        + "This file is not a recognized video or archive. Only download it if you tapped this link."
+                    )
+                    .setNegativeButton("Cancel", null)
+                    .setPositiveButton("Download", (d, w) -> startNow.run())
+                    .show();
+            });
         });
 
         tabs.add(item);

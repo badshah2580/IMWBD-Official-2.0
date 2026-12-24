@@ -1,4 +1,4 @@
-const { app, BrowserWindow, WebContentsView, Menu, shell, globalShortcut, ipcMain, session } = require('electron');
+const { app, BrowserWindow, WebContentsView, Menu, shell, globalShortcut, ipcMain, session, dialog } = require('electron');
 const fs = require('node:fs');
 const http = require('node:http');
 const net = require('node:net');
@@ -121,96 +121,179 @@ function isSafeHttpUrl(targetUrl) {
   }
 }
 
+const SAFE_MEDIA_EXT_RE = /\.(mp4|mkv|webm|avi|mov|m4v|ts|zip|rar|7z|tar|gz|srt|ass|vtt|mp3|flac|m4a|pdf)(\?.*)?$/i;
+const SUSPICIOUS_EXT_RE = /\.(bin|apk|exe|msi|bat|cmd|sh|scr|js|mjs|html|htm|php|asp|aspx|cgi|dat|tmp|blob|crdownload)(\?.*)?$/i;
+
+function isIgnoredWebMime(mime) {
+  const m = String(mime || '').toLowerCase();
+  return (
+    m.startsWith('text/html') ||
+    m.startsWith('application/xhtml') ||
+    m.startsWith('text/javascript') ||
+    m.startsWith('application/javascript') ||
+    m.startsWith('text/css') ||
+    m.startsWith('application/json')
+  );
+}
+
+function isClearlySafeMediaFile(filename, mime) {
+  if (SUSPICIOUS_EXT_RE.test(filename || '')) return false;
+  if (isIgnoredWebMime(mime)) return false;
+  if (SAFE_MEDIA_EXT_RE.test(filename || '')) return true;
+  const m = String(mime || '').toLowerCase();
+  if (m.startsWith('video/') || m.startsWith('audio/')) return true;
+  return (
+    m === 'application/zip' ||
+    m === 'application/x-zip-compressed' ||
+    m === 'application/x-rar-compressed' ||
+    m === 'application/vnd.rar' ||
+    m === 'application/x-7z-compressed' ||
+    m === 'application/x-matroska' ||
+    m === 'application/pdf'
+  );
+}
+
+function formatApproxSize(bytes) {
+  if (!bytes || bytes <= 0) return 'unknown size';
+  const mb = bytes / (1024 * 1024);
+  if (mb >= 1024) return `${(mb / 1024).toFixed(2)} GB`;
+  if (mb >= 1) return `${mb.toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+let explicitDownloadRequested = false;
+
 function attachDownloadListener(targetSession) {
   if (!targetSession || targetSession.__imwbdListenerAttached) return;
   targetSession.__imwbdListenerAttached = true;
 
   targetSession.on('will-download', (_event, item) => {
+    const rawName = sanitizeFilename(item.getFilename());
+    const mime = item.getMimeType();
+    const isExplicit = explicitDownloadRequested;
+    explicitDownloadRequested = false;
+
+    if (!isExplicit && isIgnoredWebMime(mime)) {
+      item.cancel();
+      return;
+    }
+
     const dir = getDownloadsDir();
-    const savePath = uniqueSavePath(dir, item.getFilename());
+    const savePath = uniqueSavePath(dir, rawName);
     const finalName = path.basename(savePath);
     item.setSavePath(savePath);
 
-    const id = `win-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const now = Date.now();
-    const title = pendingTitle || finalName;
-    pendingTitle = 'IMWBD Download';
+    const startTracking = () => {
+      const id = `win-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const now = Date.now();
+      const title = pendingTitle || finalName;
+      pendingTitle = 'IMWBD Download';
 
-    const entry = {
-      id,
-      title,
-      filename: finalName,
-      url: item.getURL(),
-      savePath,
-      receivedBytes: item.getReceivedBytes(),
-      totalBytes: item.getTotalBytes(),
-      speedBps: 0,
-      status: 'downloading',
-      startedAt: now,
-      updatedAt: now,
-      source: 'electron',
+      const entry = {
+        id,
+        title,
+        filename: finalName,
+        url: item.getURL(),
+        savePath,
+        receivedBytes: item.getReceivedBytes(),
+        totalBytes: item.getTotalBytes(),
+        speedBps: 0,
+        status: 'downloading',
+        startedAt: now,
+        updatedAt: now,
+        source: 'electron',
+      };
+
+      activeItems.set(id, item);
+      emitUpdate({ ...entry });
+
+      // Close short-link viewer as soon as the real download starts
+      if (viewerWindow && !viewerWindow.isDestroyed()) {
+        viewerWindow.close();
+        viewerWindow = null;
+      }
+      emitOpenDownloads();
+
+      let lastBytes = entry.receivedBytes;
+      let lastTime = now;
+
+      item.on('updated', (_e, state) => {
+        const t = Date.now();
+        const rec = item.getReceivedBytes();
+        const tot = item.getTotalBytes();
+        const dt = Math.max(1, t - lastTime);
+        let speed = entry.speedBps;
+        if (state === 'progressing' && !item.isPaused() && dt >= 300) {
+          speed = Math.max(0, Math.round(((rec - lastBytes) * 1000) / dt));
+          lastBytes = rec;
+          lastTime = t;
+        }
+
+        entry.receivedBytes = rec;
+        entry.totalBytes = tot;
+        entry.updatedAt = t;
+        if (item.isPaused()) {
+          entry.status = 'paused';
+          entry.speedBps = 0;
+        } else if (state === 'interrupted') {
+          entry.status = 'failed';
+          entry.speedBps = 0;
+          entry.error = 'Download interrupted';
+        } else {
+          entry.status = 'downloading';
+          entry.speedBps = speed;
+        }
+        emitUpdate({ ...entry });
+      });
+
+      item.once('done', (_e, state) => {
+        activeItems.delete(id);
+        const t = Date.now();
+        entry.receivedBytes = item.getReceivedBytes();
+        entry.totalBytes = item.getTotalBytes() || entry.receivedBytes;
+        entry.speedBps = 0;
+        entry.updatedAt = t;
+        if (state === 'completed') {
+          entry.status = 'completed';
+          entry.completedAt = t;
+        } else if (state === 'cancelled') {
+          entry.status = 'cancelled';
+        } else {
+          entry.status = 'failed';
+          entry.error = `Download ${state}`;
+        }
+        emitUpdate({ ...entry });
+      });
     };
 
-    activeItems.set(id, item);
-    emitUpdate({ ...entry });
-
-    // Close short-link viewer as soon as the real download starts
-    if (viewerWindow && !viewerWindow.isDestroyed()) {
-      viewerWindow.close();
-      viewerWindow = null;
+    if (isExplicit || isClearlySafeMediaFile(finalName, mime)) {
+      startTracking();
+      return;
     }
-    emitOpenDownloads();
 
-    let lastBytes = entry.receivedBytes;
-    let lastTime = now;
-
-    item.on('updated', (_e, state) => {
-      const t = Date.now();
-      const rec = item.getReceivedBytes();
-      const tot = item.getTotalBytes();
-      const dt = Math.max(1, t - lastTime);
-      let speed = entry.speedBps;
-      if (state === 'progressing' && !item.isPaused() && dt >= 300) {
-        speed = Math.max(0, Math.round(((rec - lastBytes) * 1000) / dt));
-        lastBytes = rec;
-        lastTime = t;
-      }
-
-      entry.receivedBytes = rec;
-      entry.totalBytes = tot;
-      entry.updatedAt = t;
-      if (item.isPaused()) {
-        entry.status = 'paused';
-        entry.speedBps = 0;
-      } else if (state === 'interrupted') {
-        entry.status = 'failed';
-        entry.speedBps = 0;
-        entry.error = 'Download interrupted';
-      } else {
-        entry.status = 'downloading';
-        entry.speedBps = speed;
-      }
-      emitUpdate({ ...entry });
-    });
-
-    item.once('done', (_e, state) => {
-      activeItems.delete(id);
-      const t = Date.now();
-      entry.receivedBytes = item.getReceivedBytes();
-      entry.totalBytes = item.getTotalBytes() || entry.receivedBytes;
-      entry.speedBps = 0;
-      entry.updatedAt = t;
-      if (state === 'completed') {
-        entry.status = 'completed';
-        entry.completedAt = t;
-      } else if (state === 'cancelled') {
-        entry.status = 'cancelled';
-      } else {
-        entry.status = 'failed';
-        entry.error = `Download ${state}`;
-      }
-      emitUpdate({ ...entry });
-    });
+    item.pause();
+    const owner = viewerWindow && !viewerWindow.isDestroyed() ? viewerWindow : mainWindow;
+    dialog
+      .showMessageBox(owner || undefined, {
+        type: 'warning',
+        title: 'Allow Download?',
+        message: `${finalName} (${formatApproxSize(item.getTotalBytes())})`,
+        detail: 'This file is not a recognized video or archive. Only download it if you tapped this link.',
+        buttons: ['Cancel', 'Download'],
+        defaultId: 0,
+        cancelId: 0,
+      })
+      .then((res) => {
+        if (res.response === 1) {
+          item.resume();
+          startTracking();
+        } else {
+          item.cancel();
+        }
+      })
+      .catch(() => {
+        item.cancel();
+      });
   });
 }
 
@@ -465,6 +548,7 @@ function registerIpcHandlers() {
   ipcMain.handle('imwbd-dl:start', (_event, payload) => {
     if (!payload || !isSafeHttpUrl(payload.url)) return { id: '' };
     pendingTitle = String(payload.title || payload.filename || 'IMWBD Download').trim();
+    explicitDownloadRequested = true;
     const dlSession = getDownloadSession();
     dlSession.downloadURL(payload.url);
     return { id: 'pending' };

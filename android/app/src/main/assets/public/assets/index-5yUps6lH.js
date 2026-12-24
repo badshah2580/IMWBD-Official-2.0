@@ -12147,6 +12147,45 @@ var ExternalLink = createLucideIcon("external-link", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var EyeOff = createLucideIcon("eye-off", [
+	["path", {
+		d: "M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49",
+		key: "ct8e1f"
+	}],
+	["path", {
+		d: "M14.084 14.158a3 3 0 0 1-4.242-4.242",
+		key: "151rxh"
+	}],
+	["path", {
+		d: "M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143",
+		key: "13bj9a"
+	}],
+	["path", {
+		d: "m2 2 20 20",
+		key: "1ooewy"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Eye = createLucideIcon("eye", [["path", {
+	d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",
+	key: "1nclc0"
+}], ["circle", {
+	cx: "12",
+	cy: "12",
+	r: "3",
+	key: "1v7zrd"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var FileDown = createLucideIcon("file-down", [
 	["path", {
 		d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z",
@@ -12225,6 +12264,26 @@ var FolderOpen = createLucideIcon("folder-open", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var FolderPlus = createLucideIcon("folder-plus", [
+	["path", {
+		d: "M12 10v6",
+		key: "1bos4e"
+	}],
+	["path", {
+		d: "M9 13h6",
+		key: "1uhe8q"
+	}],
+	["path", {
+		d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
+		key: "1kt360"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Funnel = createLucideIcon("funnel", [["path", {
 	d: "M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z",
 	key: "sc7q7i"
@@ -12262,6 +12321,93 @@ var House = createLucideIcon("house", [["path", {
 	d: "M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
 	key: "r6nss1"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Image = createLucideIcon("image", [
+	["rect", {
+		width: "18",
+		height: "18",
+		x: "3",
+		y: "3",
+		rx: "2",
+		ry: "2",
+		key: "1m3agn"
+	}],
+	["circle", {
+		cx: "9",
+		cy: "9",
+		r: "2",
+		key: "af1f0g"
+	}],
+	["path", {
+		d: "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21",
+		key: "1xmnt7"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Layers = createLucideIcon("layers", [
+	["path", {
+		d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
+		key: "zw3jo"
+	}],
+	["path", {
+		d: "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12",
+		key: "1wduqc"
+	}],
+	["path", {
+		d: "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
+		key: "kqbvx6"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var LayoutDashboard = createLucideIcon("layout-dashboard", [
+	["rect", {
+		width: "7",
+		height: "9",
+		x: "3",
+		y: "3",
+		rx: "1",
+		key: "10lvy0"
+	}],
+	["rect", {
+		width: "7",
+		height: "5",
+		x: "14",
+		y: "3",
+		rx: "1",
+		key: "16une8"
+	}],
+	["rect", {
+		width: "7",
+		height: "9",
+		x: "14",
+		y: "12",
+		rx: "1",
+		key: "1hutg5"
+	}],
+	["rect", {
+		width: "7",
+		height: "5",
+		x: "3",
+		y: "16",
+		rx: "1",
+		key: "ldoo1y"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12475,6 +12621,46 @@ var Package = createLucideIcon("package", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Palette = createLucideIcon("palette", [
+	["path", {
+		d: "M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z",
+		key: "e79jfc"
+	}],
+	["circle", {
+		cx: "13.5",
+		cy: "6.5",
+		r: ".5",
+		fill: "currentColor",
+		key: "1okk4w"
+	}],
+	["circle", {
+		cx: "17.5",
+		cy: "10.5",
+		r: ".5",
+		fill: "currentColor",
+		key: "f64h9f"
+	}],
+	["circle", {
+		cx: "6.5",
+		cy: "12.5",
+		r: ".5",
+		fill: "currentColor",
+		key: "qy21gx"
+	}],
+	["circle", {
+		cx: "8.5",
+		cy: "7.5",
+		r: ".5",
+		fill: "currentColor",
+		key: "fotxhn"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Pause = createLucideIcon("pause", [["rect", {
 	x: "14",
 	y: "3",
@@ -12500,6 +12686,30 @@ var Play = createLucideIcon("play", [["path", {
 	d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z",
 	key: "10ikf1"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Plug = createLucideIcon("plug", [
+	["path", {
+		d: "M12 22v-5",
+		key: "1ega77"
+	}],
+	["path", {
+		d: "M9 8V2",
+		key: "14iosj"
+	}],
+	["path", {
+		d: "M15 8V2",
+		key: "18g5xt"
+	}],
+	["path", {
+		d: "M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z",
+		key: "osxo6l"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12565,6 +12775,34 @@ var Send = createLucideIcon("send", [["path", {
 	d: "m21.854 2.147-10.94 10.939",
 	key: "12cjpa"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Settings2 = createLucideIcon("settings-2", [
+	["path", {
+		d: "M14 17H5",
+		key: "gfn3mx"
+	}],
+	["path", {
+		d: "M19 7h-9",
+		key: "6i9tg"
+	}],
+	["circle", {
+		cx: "17",
+		cy: "17",
+		r: "3",
+		key: "18b49y"
+	}],
+	["circle", {
+		cx: "7",
+		cy: "7",
+		r: "3",
+		key: "dfmy0x"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12739,6 +12977,29 @@ var Sun = createLucideIcon("sun", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Tags = createLucideIcon("tags", [
+	["path", {
+		d: "M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z",
+		key: "16rjxf"
+	}],
+	["path", {
+		d: "M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193",
+		key: "178nd4"
+	}],
+	["circle", {
+		cx: "10.5",
+		cy: "6.5",
+		r: ".5",
+		fill: "currentColor",
+		key: "12ikhr"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Trash2 = createLucideIcon("trash-2", [
 	["path", {
 		d: "M10 11v6",
@@ -12825,6 +13086,32 @@ var User = createLucideIcon("user", [["path", {
 	r: "4",
 	key: "17ys0d"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Users = createLucideIcon("users", [
+	["path", {
+		d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
+		key: "1yyitq"
+	}],
+	["path", {
+		d: "M16 3.128a4 4 0 0 1 0 7.744",
+		key: "16gr8j"
+	}],
+	["path", {
+		d: "M22 21v-2a4 4 0 0 0-3-3.87",
+		key: "kshegd"
+	}],
+	["circle", {
+		cx: "9",
+		cy: "7",
+		r: "4",
+		key: "nufk8"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -14077,9 +14364,39 @@ async function nativeLoginAccount(login, password) {
 		token: `native_local_${localHit.id}`
 	};
 	await CapacitorCookies.clearCookies({ url: SITE_BASE$1 }).catch(() => {});
+	const cleanLogin = login.trim();
+	const browserUa = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+	const cookieMap = /* @__PURE__ */ new Map([["hc_js_gate", "1"], ["wordpress_test_cookie", "WP%20Cookie%20check"]]);
+	const addCookieString = (raw) => {
+		if (!raw) return;
+		for (const part of raw.split(/,(?=\s*[a-zA-Z0-9_-]+=)/)) {
+			const pair = part.split(";")[0]?.trim() || "";
+			const eqIdx = pair.indexOf("=");
+			if (eqIdx <= 0) continue;
+			const name = pair.slice(0, eqIdx).trim();
+			const val = pair.slice(eqIdx + 1).trim();
+			if (!name) continue;
+			if (!val || val === "deleted" || val === "%20") cookieMap.delete(name);
+			else cookieMap.set(name, val);
+		}
+	};
+	try {
+		addCookieString(getHeader((await CapacitorHttp.request({
+			url: `${SITE_BASE$1}/wp-login.php`,
+			method: "GET",
+			connectTimeout: 12e3,
+			readTimeout: 12e3,
+			headers: {
+				"User-Agent": browserUa,
+				Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+				Cookie: Array.from(cookieMap.entries()).map(([k, v]) => `${k}=${v}`).join("; ")
+			}
+		})).headers, "set-cookie"));
+	} catch {}
 	const form = new URLSearchParams({
-		log: login.trim(),
+		log: cleanLogin,
 		pwd: password,
+		rememberme: "forever",
 		"wp-submit": "Log In",
 		redirect_to: `${SITE_BASE$1}/wp-admin/profile.php`,
 		testcookie: "1"
@@ -14088,62 +14405,71 @@ async function nativeLoginAccount(login, password) {
 		url: `${SITE_BASE$1}/wp-login.php`,
 		method: "POST",
 		disableRedirects: true,
-		connectTimeout: 9e3,
-		readTimeout: 9e3,
+		connectTimeout: 15e3,
+		readTimeout: 15e3,
 		headers: {
 			"Content-Type": "application/x-www-form-urlencoded",
-			Cookie: "hc_js_gate=1; wordpress_test_cookie=WP%20Cookie%20check",
-			"User-Agent": "IMWBD-App/2.0"
+			Origin: SITE_BASE$1,
+			Referer: `${SITE_BASE$1}/wp-login.php`,
+			Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+			Cookie: Array.from(cookieMap.entries()).map(([k, v]) => `${k}=${v}`).join("; "),
+			"User-Agent": browserUa
 		},
 		data: form.toString()
 	});
-	const headerCookiePairs = getHeader(loginRes.headers, "set-cookie").split(/,(?=\s*[a-zA-Z0-9_]+=)/).map((c) => c.split(";")[0].trim()).filter((c) => c.includes("="));
+	addCookieString(getHeader(loginRes.headers, "set-cookie"));
 	const storedCookies = await CapacitorCookies.getCookies({ url: SITE_BASE$1 }).catch(() => ({}));
-	const storedPairs = Object.entries(storedCookies).map(([k, v]) => `${k}=${v}`);
-	const mergedCookies = Array.from(/* @__PURE__ */ new Set([
-		"hc_js_gate=1",
-		...headerCookiePairs,
-		...storedPairs
-	]));
-	if (!mergedCookies.some((c) => c.startsWith("wordpress_logged_in_")) || loginRes.status !== 302 && loginRes.status !== 301) {
-		const errMsg = parseTextData(loginRes).match(/id="login_error"[^>]*>([\s\S]*?)<\/div>/i)?.[1]?.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+	for (const [k, v] of Object.entries(storedCookies)) if (v && v !== "deleted") cookieMap.set(k, v);
+	let hasLoggedInCookie = false;
+	let cookieUsername = "";
+	for (const [k, v] of cookieMap.entries()) if (/^wordpress_logged_in_/i.test(k) && v && v !== "deleted") {
+		hasLoggedInCookie = true;
+		try {
+			cookieUsername = decodeURIComponent(v).split("|")[0]?.trim() || "";
+		} catch {}
+	}
+	if (!hasLoggedInCookie) {
+		const errMsg = decodeEntities$1((parseTextData(loginRes).match(/id=["']login_error["'][^>]*>([\s\S]*?)<\/div>/i)?.[1] || "").replace(/<a[^>]*lostpassword[^>]*>[\s\S]*?<\/a>/gi, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
 		throw new Error(errMsg || "Invalid email/username or password.");
 	}
-	const cookieHeader = mergedCookies.join("; ");
-	const [profileRes, settingsRes] = await Promise.all([CapacitorHttp.request({
+	const cookieHeader = Array.from(cookieMap.entries()).map(([k, v]) => `${k}=${v}`).join("; ");
+	const [profileSettled, settingsSettled] = await Promise.allSettled([CapacitorHttp.request({
 		url: `${SITE_BASE$1}/wp-admin/profile.php`,
 		method: "GET",
-		connectTimeout: 9e3,
-		readTimeout: 9e3,
+		connectTimeout: 15e3,
+		readTimeout: 15e3,
 		headers: {
 			Cookie: cookieHeader,
-			"User-Agent": "IMWBD-App/2.0"
+			"User-Agent": browserUa,
+			Referer: `${SITE_BASE$1}/wp-admin/`
 		}
 	}), CapacitorHttp.request({
 		url: `${SITE_BASE$1}/wp-admin/options-general.php`,
 		method: "GET",
-		connectTimeout: 9e3,
-		readTimeout: 9e3,
+		connectTimeout: 15e3,
+		readTimeout: 15e3,
 		headers: {
 			Cookie: cookieHeader,
-			"User-Agent": "IMWBD-App/2.0"
+			"User-Agent": browserUa,
+			Referer: `${SITE_BASE$1}/wp-admin/`
 		}
 	})]);
-	const profileHtml = parseTextData(profileRes);
-	const settingsHtml = parseTextData(settingsRes);
-	const emailMatch = profileHtml.match(/<input[^>]+id="email"[^>]+value="([^"]+)"/i) || profileHtml.match(/<input[^>]+name="email"[^>]+value="([^"]+)"/i);
-	const nameMatch = profileHtml.match(/<input[^>]+id="display_name"[^>]+value="([^"]+)"/i) || profileHtml.match(/<option[^>]+selected=['"]selected['"][^>]*>([^<]+)<\/option>/i) || profileHtml.match(/<input[^>]+id="user_login"[^>]+value="([^"]+)"/i);
-	const wpEmail = decodeEntities$1(emailMatch?.[1] || (login.includes("@") ? login : "")).trim().toLowerCase();
-	const wpName = decodeEntities$1(nameMatch?.[1] || wpEmail.split("@")[0] || login).trim();
-	const canManageOptions = settingsRes.status >= 200 && settingsRes.status < 300 && (settingsHtml.includes("name=\"new_admin_email\"") || settingsHtml.includes("id=\"new_admin_email\""));
-	const wpSiteAdminEmail = decodeEntities$1((settingsHtml.match(/<input[^>]+id="new_admin_email"[^>]+value="([^"]+)"/i) || settingsHtml.match(/<input[^>]+name="new_admin_email"[^>]+value="([^"]+)"/i))?.[1] || "").trim().toLowerCase();
-	const isAdmin = wpSiteAdminEmail !== "" && wpEmail === wpSiteAdminEmail || canManageOptions;
-	const hash = (await sha256Hex(`wp:${wpEmail || login}`)).slice(0, 16);
+	const profileHtml = profileSettled.status === "fulfilled" && profileSettled.value.status < 400 ? parseTextData(profileSettled.value) : "";
+	const settingsRes = settingsSettled.status === "fulfilled" ? settingsSettled.value : null;
+	const settingsHtml = settingsRes && settingsRes.status >= 200 && settingsRes.status < 300 ? parseTextData(settingsRes) : "";
+	const emailMatch = profileHtml.match(/<input[^>]+id=["']email["'][^>]+value=["']([^"']+)["']/i) || profileHtml.match(/<input[^>]+name=["']email["'][^>]+value=["']([^"']+)["']/i);
+	const nameMatch = profileHtml.match(/<input[^>]+id=["']display_name["'][^>]+value=["']([^"']+)["']/i) || profileHtml.match(/<option[^>]+selected=['"]selected['"][^>]*>([^<]+)<\/option>/i) || profileHtml.match(/<input[^>]+id=["']user_login["'][^>]+value=["']([^"']+)["']/i);
+	const wpEmail = decodeEntities$1(emailMatch?.[1] || (cleanLogin.includes("@") ? cleanLogin : "")).trim().toLowerCase();
+	const wpName = decodeEntities$1(nameMatch?.[1] || cookieUsername || wpEmail.split("@")[0] || cleanLogin).trim();
+	const canManageOptions = settingsHtml.includes("name=\"new_admin_email\"") || settingsHtml.includes("id=\"new_admin_email\"") || settingsHtml.includes("name='new_admin_email'");
+	const wpSiteAdminEmail = decodeEntities$1((settingsHtml.match(/<input[^>]+id=["']new_admin_email["'][^>]+value=["']([^"']+)["']/i) || settingsHtml.match(/<input[^>]+name=["']new_admin_email["'][^>]+value=["']([^"']+)["']/i))?.[1] || "").trim().toLowerCase();
+	const isAdmin = canManageOptions || wpSiteAdminEmail !== "" && wpEmail !== "" && wpEmail === wpSiteAdminEmail;
+	const hash = (await sha256Hex(`wp:${wpEmail || cookieUsername.toLowerCase() || cleanLogin.toLowerCase()}`)).slice(0, 16);
 	return {
 		user: {
 			id: `wp_${hash}`,
 			name: wpName || "IMWBD Member",
-			email: wpEmail || login,
+			email: wpEmail || cookieUsername || cleanLogin,
 			role: isAdmin ? "admin" : "user",
 			provider: "wordpress"
 		},
@@ -14186,40 +14512,60 @@ function useNativeDirect$1() {
 function buildApiUrl$1(path) {
 	return `${API_BASE$1}${path}`;
 }
-async function loginAccount(login, password) {
-	if (useNativeDirect$1()) return nativeLoginAccount(login, password);
-	const res = await fetch(buildApiUrl$1("/api/auth/login"), {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({
-			login,
-			password
-		})
-	});
-	const data = await res.json().catch(() => ({}));
-	if (!res.ok || !data.user || !data.token) throw new Error(data.error || "Invalid credentials.");
+async function parseAuthResponse(res, fallbackMessage) {
+	const contentType = (res.headers.get("content-type") || "").toLowerCase();
+	const trimmed = (await res.text().catch(() => "")).trimStart();
+	const isHtmlOrEmpty = !contentType.includes("application/json") && (trimmed === "" || trimmed.startsWith("<"));
+	let data = {};
+	if (trimmed && !trimmed.startsWith("<")) try {
+		data = JSON.parse(trimmed);
+	} catch {
+		data = {};
+	}
+	if (res.status === 404 || res.status === 405) throw new Error(data.error || "Login server is not available on this preview link (HTTP " + res.status + "). Open the app in the Android APK, Windows EXE, or a backend-hosted preview to sign in.");
+	if (res.redirected || isHtmlOrEmpty && !data.error) throw new Error("Preview proxy blocked the login request. Please refresh the page, allow cookies, or open the app in the Android APK / Windows EXE.");
+	if (!res.ok || !data.user || !data.token) {
+		if (data.error || data.message) throw new Error(data.error || data.message || fallbackMessage);
+		if (res.status >= 500) throw new Error(`Login server error (HTTP ${res.status}). Please try again.`);
+		throw new Error(fallbackMessage);
+	}
 	return {
 		user: data.user,
 		token: data.token
 	};
 }
+async function loginAccount(login, password) {
+	if (useNativeDirect$1()) return nativeLoginAccount(login, password);
+	return parseAuthResponse(await fetch(buildApiUrl$1("/api/auth/login"), {
+		method: "POST",
+		cache: "no-store",
+		credentials: "same-origin",
+		headers: {
+			"Content-Type": "application/json",
+			Accept: "application/json"
+		},
+		body: JSON.stringify({
+			login,
+			password
+		})
+	}), "Invalid email/username or password.");
+}
 async function registerAccount(name, email, password) {
 	if (useNativeDirect$1()) return nativeRegisterAccount(name, email, password);
-	const res = await fetch(buildApiUrl$1("/api/auth/register"), {
+	return parseAuthResponse(await fetch(buildApiUrl$1("/api/auth/register"), {
 		method: "POST",
-		headers: { "Content-Type": "application/json" },
+		cache: "no-store",
+		credentials: "same-origin",
+		headers: {
+			"Content-Type": "application/json",
+			Accept: "application/json"
+		},
 		body: JSON.stringify({
 			name,
 			email,
 			password
 		})
-	});
-	const data = await res.json().catch(() => ({}));
-	if (!res.ok || !data.user || !data.token) throw new Error(data.error || "Registration failed.");
-	return {
-		user: data.user,
-		token: data.token
-	};
+	}), "Registration failed.");
 }
 async function logoutAccount(token) {
 	if (!token || useNativeDirect$1()) return;
@@ -14270,6 +14616,7 @@ var AuthModal = ({ onClose, onAuthenticated }) => {
 	const [name, setName] = import_react.useState("");
 	const [login, setLogin] = import_react.useState("");
 	const [password, setPassword] = import_react.useState("");
+	const [showPassword, setShowPassword] = import_react.useState(false);
 	const [loading, setLoading] = import_react.useState(false);
 	const [error, setError] = import_react.useState("");
 	const handleSubmit = async (e) => {
@@ -14365,6 +14712,10 @@ var AuthModal = ({ onClose, onAuthenticated }) => {
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Mail, { className: "w-4 h-4 text-[var(--text-muted)] absolute left-3.5 pointer-events-none" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 										type: mode === "register" ? "email" : "text",
 										required: true,
+										autoCapitalize: "none",
+										autoCorrect: "off",
+										spellCheck: false,
+										autoComplete: mode === "register" ? "email" : "username",
 										value: login,
 										onChange: (e) => setLogin(e.target.value),
 										placeholder: mode === "login" ? "you@example.com or username" : "you@example.com",
@@ -14379,15 +14730,26 @@ var AuthModal = ({ onClose, onAuthenticated }) => {
 									children: "Password"
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "relative flex items-center",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "w-4 h-4 text-[var(--text-muted)] absolute left-3.5 pointer-events-none" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-										type: "password",
-										required: true,
-										minLength: 6,
-										value: password,
-										onChange: (e) => setPassword(e.target.value),
-										placeholder: "Enter password",
-										className: "w-full min-h-[44px] pl-10 pr-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
-									})]
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "w-4 h-4 text-[var(--text-muted)] absolute left-3.5 pointer-events-none" }),
+										/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+											type: showPassword ? "text" : "password",
+											required: true,
+											minLength: mode === "register" ? 6 : void 0,
+											autoComplete: mode === "register" ? "new-password" : "current-password",
+											value: password,
+											onChange: (e) => setPassword(e.target.value),
+											placeholder: "Enter password",
+											className: "w-full min-h-[44px] pl-10 pr-11 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											"aria-label": showPassword ? "Hide password" : "Show password",
+											onClick: () => setShowPassword((prev) => !prev),
+											className: "absolute right-1.5 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer",
+											children: showPassword ? /* @__PURE__ */ import_jsx_runtime.jsx(EyeOff, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Eye, { className: "w-4 h-4" })
+										})
+									]
 								})]
 							}),
 							error && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
@@ -14406,7 +14768,7 @@ var AuthModal = ({ onClose, onAuthenticated }) => {
 						className: "p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-start gap-2.5",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-4 h-4 text-[#00b7ba] shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-[11px] text-[var(--text-muted)] leading-relaxed",
-							children: "WordPress accounts are verified directly against IMWBD. Signing in with the WordPress administrator email assigns the Admin role badge in view-only app mode; all other accounts sign in as standard Users."
+							children: "WordPress accounts are verified directly against IMWBD. Admin accounts unlock the Admin Control Panel inside Settings; regular accounts keep all their existing app data."
 						})]
 					})
 				]
@@ -15607,6 +15969,33 @@ function recordWebDownloadEntry(url, title) {
 		completedAt: now,
 		source: "web"
 	});
+}
+async function openInAppViewer(url, title) {
+	if (!isSafeHttpUrl(url)) return;
+	const cleanTitle = (title || "IMWBD Admin").trim();
+	const mode = getDownloadPlatformMode();
+	if (mode === "electron") {
+		const desktop = getDesktopBridge();
+		if (desktop?.openDownloadLink) {
+			await desktop.openDownloadLink({
+				url,
+				title: cleanTitle
+			});
+			return;
+		}
+	}
+	if (mode === "android") try {
+		await AndroidDownloads.openViewer({
+			url,
+			title: cleanTitle
+		});
+		return;
+	} catch {}
+	viewer = {
+		url,
+		title: cleanTitle
+	};
+	notify();
 }
 async function handleInAppDownloadLink(url, title) {
 	if (!isSafeHttpUrl(url)) return;
@@ -18030,6 +18419,99 @@ var SearchView = ({ onSelect }) => {
 	});
 };
 // src/components/SettingsView.tsx
+var WP_ADMIN_BASE = "https://imwbd.zhlaundry.com/wp-admin";
+var ADMIN_TOOLS = [
+	{
+		label: "Dashboard",
+		path: "/",
+		desc: "Site overview & activity",
+		icon: LayoutDashboard
+	},
+	{
+		label: "All Movies",
+		path: "/edit.php?post_type=movies",
+		desc: "Manage movies",
+		icon: Film
+	},
+	{
+		label: "Add Movie",
+		path: "/post-new.php?post_type=movies",
+		desc: "Publish a movie",
+		icon: FolderPlus
+	},
+	{
+		label: "TV Series",
+		path: "/edit.php?post_type=tvshows",
+		desc: "Manage series",
+		icon: Tv
+	},
+	{
+		label: "Add Series",
+		path: "/post-new.php?post_type=tvshows",
+		desc: "Publish a series",
+		icon: FolderPlus
+	},
+	{
+		label: "Episodes",
+		path: "/edit.php?post_type=episodes",
+		desc: "Manage episodes",
+		icon: Layers
+	},
+	{
+		label: "Media Library",
+		path: "/upload.php",
+		desc: "Posters & uploads",
+		icon: Image
+	},
+	{
+		label: "Comments",
+		path: "/edit-comments.php",
+		desc: "Approve or reply",
+		icon: MessageSquare
+	},
+	{
+		label: "Categories",
+		path: "/edit-tags.php?taxonomy=category",
+		desc: "Collections",
+		icon: Tags
+	},
+	{
+		label: "Genres",
+		path: "/edit-tags.php?taxonomy=genres",
+		desc: "Movie & series genres",
+		icon: Tags
+	},
+	{
+		label: "Users",
+		path: "/users.php",
+		desc: "Manage accounts",
+		icon: Users
+	},
+	{
+		label: "Appearance",
+		path: "/themes.php",
+		desc: "Themes & layout",
+		icon: Palette
+	},
+	{
+		label: "Plugins",
+		path: "/plugins.php",
+		desc: "Manage plugins",
+		icon: Plug
+	},
+	{
+		label: "Site Settings",
+		path: "/options-general.php",
+		desc: "General options",
+		icon: Settings2
+	},
+	{
+		label: "Customize",
+		path: "/customize.php",
+		desc: "Live theme editor",
+		icon: Palette
+	}
+];
 var SettingsView = ({ config, authUser, authToken, onOpenAuth, onLogout, onDataCleared, onSettingsChanged }) => {
 	const [settings, setSettings] = import_react.useState(() => getSettings());
 	const [feedback, setFeedback] = import_react.useState("");
@@ -18041,6 +18523,7 @@ var SettingsView = ({ config, authUser, authToken, onOpenAuth, onLogout, onDataC
 	const [revSending, setRevSending] = import_react.useState(false);
 	const [revMessage, setRevMessage] = import_react.useState("");
 	const [revError, setRevError] = import_react.useState("");
+	const isAdmin = authUser?.role === "admin";
 	import_react.useEffect(() => {
 		if (authUser) setRevName(authUser.name);
 	}, [authUser]);
@@ -18059,6 +18542,10 @@ var SettingsView = ({ config, authUser, authToken, onOpenAuth, onLogout, onDataC
 		setSettings(next);
 		saveSettings(next);
 		onSettingsChanged(next);
+	};
+	const handleOpenAdminTool = (label, path) => {
+		if (!isAdmin) return;
+		openInAppViewer(`${WP_ADMIN_BASE}${path}`, `Admin — ${label}`).catch(() => {});
 	};
 	const handleReviewSubmit = async (e) => {
 		e.preventDefault();
@@ -18088,374 +18575,440 @@ var SettingsView = ({ config, authUser, authToken, onOpenAuth, onLogout, onDataC
 		return list.sort((a, b) => b.ts - a.ts);
 	}, [appInfo, reviewSort]);
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "max-w-3xl space-y-6 pb-8",
-		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex items-center justify-between gap-4",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-					className: "text-2xl sm:text-3xl font-bold text-[var(--text-primary)]",
-					children: "Account & Settings"
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "text-sm text-[var(--text-muted)] mt-1",
-					children: "Sign in, appearance, playback preferences, ratings, and app info"
-				})] }), feedback && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-					className: "inline-flex items-center gap-1.5 text-xs font-medium text-[#00b7ba]",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-4 h-4" }), feedback]
-				})]
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsx("section", {
-				className: "p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)]",
-				children: authUser ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-wrap items-center justify-between gap-4",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center gap-3.5 min-w-0",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "w-12 h-12 rounded-2xl bg-[#00b7ba]/15 border border-[#00b7ba]/40 flex items-center justify-center text-[#00b7ba] font-bold text-base shrink-0",
-							children: authUser.name.slice(0, 2).toUpperCase()
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "min-w-0 space-y-1",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex flex-wrap items-center gap-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "text-base font-bold text-[var(--text-primary)] truncate",
-										children: authUser.name
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-										className: `text-xs font-semibold ${authUser.role === "admin" ? "text-[#00b7ba]" : "text-[var(--text-muted)]"}`,
-										children: ["· ", authUser.role === "admin" ? "Admin" : "User"]
-									})]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs text-[var(--text-muted)] truncate",
-									children: authUser.email
-								}),
-								authUser.role === "admin" && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-[11px] text-[#00b7ba]",
-									children: "WordPress Admin email verified (view-only app mode — admin panel stays hidden)"
-								})
-							]
-						})]
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "button",
-						onClick: onLogout,
-						className: "inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--gold)] cursor-pointer",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(LogOut, { className: "w-4 h-4" }), "Sign Out"]
-					})]
-				}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-wrap items-center justify-between gap-4",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "w-11 h-11 rounded-2xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-muted)]",
-							children: /* @__PURE__ */ import_jsx_runtime.jsx(User, { className: "w-5 h-5" })
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "text-base font-semibold text-[var(--text-primary)]",
-							children: "Sign In / Account"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs text-[var(--text-muted)]",
-							children: "Sign in with your WordPress email or create an IMWBD User account."
-						})] })]
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "button",
-						onClick: onOpenAuth,
-						className: "inline-flex items-center gap-2 min-h-[44px] px-5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] cursor-pointer",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(LogIn, { className: "w-4 h-4" }), "Sign In"]
-					})]
-				})
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-				className: "rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]",
+		className: "w-full space-y-6 pb-8",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "flex flex-wrap items-center justify-between gap-4",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+				className: "text-2xl sm:text-3xl font-bold text-[var(--text-primary)]",
+				children: isAdmin ? "Admin & Settings" : "Account & Settings"
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+				className: "text-sm text-[var(--text-muted)] mt-1",
+				children: isAdmin ? "Full site controls, account management, appearance, playback, and reviews" : "Sign in, appearance, playback preferences, ratings, and app info"
+			})] }), feedback && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+				className: "inline-flex items-center gap-1.5 text-xs font-medium text-[#00b7ba]",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-4 h-4" }), feedback]
+			})]
+		}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "grid grid-cols-1 lg:grid-cols-12 gap-6 items-start",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "lg:col-span-5 space-y-6",
 				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "p-5 flex flex-wrap items-center justify-between gap-4",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "text-sm font-semibold text-[var(--text-primary)]",
-							children: "Appearance"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs text-[var(--text-muted)] mt-0.5",
-							children: "Switch between Dark and Light mode"
-						})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							role: "group",
-							"aria-label": "Switch light / dark mode",
-							className: "inline-flex items-center p-1 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)]",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-								type: "button",
-								"aria-pressed": settings.theme === "dark",
-								onClick: () => updateSettings({ theme: "dark" }),
-								className: `inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${settings.theme === "dark" ? "bg-[#00b7ba] text-[#04171a]" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`,
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Moon, { className: "w-3.5 h-3.5" }), "Dark"]
+					/* @__PURE__ */ import_jsx_runtime.jsx("section", {
+						className: "p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)]",
+						children: authUser ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap items-center justify-between gap-4",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center gap-3.5 min-w-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "w-12 h-12 rounded-2xl bg-[#00b7ba]/15 border border-[#00b7ba]/40 flex items-center justify-center text-[#00b7ba] font-bold text-base shrink-0",
+									children: authUser.name.slice(0, 2).toUpperCase()
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0 space-y-1",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex flex-wrap items-center gap-2",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+												className: "text-base font-bold text-[var(--text-primary)] truncate",
+												children: authUser.name
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: `text-xs font-semibold ${isAdmin ? "text-[#00b7ba]" : "text-[var(--text-muted)]"}`,
+												children: ["· ", isAdmin ? "Admin" : "User"]
+											})]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-xs text-[var(--text-muted)] truncate",
+											children: authUser.email
+										}),
+										isAdmin && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-[11px] text-[#00b7ba]",
+											children: "Administrator access enabled"
+										})
+									]
+								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
-								"aria-pressed": settings.theme === "light",
-								onClick: () => updateSettings({ theme: "light" }),
-								className: `inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${settings.theme === "light" ? "bg-[#00b7ba] text-[#04171a]" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`,
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sun, { className: "w-3.5 h-3.5" }), "Light"]
+								onClick: onLogout,
+								className: "inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--gold)] cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(LogOut, { className: "w-4 h-4" }), "Sign Out"]
 							})]
-						})]
+						}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap items-center justify-between gap-4",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center gap-3 min-w-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "w-11 h-11 rounded-2xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-muted)] shrink-0",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(User, { className: "w-5 h-5" })
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+										className: "text-base font-semibold text-[var(--text-primary)]",
+										children: "Sign In / Account"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-[var(--text-muted)]",
+										children: "Sign in with your WordPress email or IMWBD User account."
+									})]
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: onOpenAuth,
+								className: "inline-flex items-center gap-2 min-h-[44px] px-5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(LogIn, { className: "w-4 h-4" }), "Sign In"]
+							})]
+						})
 					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "p-5 flex flex-wrap items-center justify-between gap-4",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "text-sm font-semibold text-[var(--text-primary)]",
-							children: "Preferred Stream Server"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs text-[var(--text-muted)] mt-0.5",
-							children: "Default server selected first when opening a title"
-						})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-							value: settings.preferredServer,
-							onChange: (e) => updateSettings({ preferredServer: e.target.value }),
-							className: "min-h-[42px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#00b7ba]",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "Server 1",
-									className: "bg-[var(--bg-surface-1)] text-[var(--text-primary)]",
-									children: "Server 1"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "Server 2",
-									className: "bg-[var(--bg-surface-1)] text-[var(--text-primary)]",
-									children: "Server 2"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "Server 3",
-									className: "bg-[var(--bg-surface-1)] text-[var(--text-primary)]",
-									children: "Server 3"
-								})
-							]
-						})]
+					/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+						className: "rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "p-5 flex flex-wrap items-center justify-between gap-4",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+									className: "text-sm font-semibold text-[var(--text-primary)]",
+									children: "Appearance"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-[var(--text-muted)] mt-0.5",
+									children: "Switch between Dark and Light mode"
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									role: "group",
+									"aria-label": "Switch light / dark mode",
+									className: "inline-flex items-center p-1 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										"aria-pressed": settings.theme === "dark",
+										onClick: () => updateSettings({ theme: "dark" }),
+										className: `inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${settings.theme === "dark" ? "bg-[#00b7ba] text-[#04171a]" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`,
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Moon, { className: "w-3.5 h-3.5" }), "Dark"]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										"aria-pressed": settings.theme === "light",
+										onClick: () => updateSettings({ theme: "light" }),
+										className: `inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${settings.theme === "light" ? "bg-[#00b7ba] text-[#04171a]" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`,
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sun, { className: "w-3.5 h-3.5" }), "Light"]
+									})]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "p-5 flex flex-wrap items-center justify-between gap-4",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+									className: "text-sm font-semibold text-[var(--text-primary)]",
+									children: "Preferred Stream Server"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-[var(--text-muted)] mt-0.5",
+									children: "Default server selected first when opening a title"
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+									value: settings.preferredServer,
+									onChange: (e) => updateSettings({ preferredServer: e.target.value }),
+									className: "min-h-[42px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#00b7ba]",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+											value: "Server 1",
+											className: "bg-[var(--bg-surface-1)] text-[var(--text-primary)]",
+											children: "Server 1"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+											value: "Server 2",
+											className: "bg-[var(--bg-surface-1)] text-[var(--text-primary)]",
+											children: "Server 2"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+											value: "Server 3",
+											className: "bg-[var(--bg-surface-1)] text-[var(--text-primary)]",
+											children: "Server 3"
+										})
+									]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "p-5 space-y-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+									className: "text-sm font-semibold text-[var(--text-primary)]",
+									children: "Clear Watch History & Cache"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-[var(--text-muted)] mt-0.5",
+									children: "Removes recently watched titles and refreshes catalog data"
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => {
+											clearHistory();
+											clearApiCache();
+											onDataCleared();
+											showToast("History and cache cleared");
+										},
+										className: "inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" }), "Clear History"]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => {
+											clearWatchlist();
+											onDataCleared();
+											showToast("My List cleared");
+										},
+										className: "inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer",
+										children: "Clear List"
+									})]
+								})]
+							})
+						]
 					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "p-5 flex flex-wrap items-center justify-between gap-4",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "text-sm font-semibold text-[var(--text-primary)]",
-							children: "Clear Watch History & Cache"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs text-[var(--text-muted)] mt-0.5",
-							children: "Removes recently watched titles and refreshes catalog data"
-						})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+						className: "p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-4",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center justify-between gap-2 text-sm",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[var(--text-muted)]",
+									children: "Contact or Report"
+								}), config?.footer_email && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+									href: `mailto:${config.footer_email}`,
+									className: "inline-flex items-center gap-1.5 text-[#00b7ba] font-medium hover:underline",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Mail, { className: "w-4 h-4" }), config.footer_email]
+								})]
+							}),
+							(appInfo?.telegram || config?.telegram || appInfo?.facebook || config?.facebook) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap gap-3 pt-1",
+								children: [(appInfo?.telegram || config?.telegram) && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+									href: appInfo?.telegram || config?.telegram,
+									target: "_blank",
+									rel: "noopener noreferrer",
+									className: "inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[#00b7ba]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Send, { className: "w-3.5 h-3.5 text-[#00b7ba]" }), "Telegram"]
+								}), (appInfo?.facebook || config?.facebook) && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+									href: appInfo?.facebook || config?.facebook,
+									target: "_blank",
+									rel: "noopener noreferrer",
+									className: "inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[#00b7ba]",
+									children: ["Facebook", /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
+								})]
+							}),
+							config?.footer_notice && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs text-[var(--text-muted)] leading-relaxed pt-2 border-t border-[var(--border-subtle)]",
+								children: config.footer_notice
+							})
+						]
+					})
+				]
+			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "lg:col-span-7 space-y-6",
+				children: [isAdmin && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+					className: "p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[#00b7ba]/45 space-y-4",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-center justify-between gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "w-10 h-10 rounded-xl bg-[#00b7ba]/15 text-[#00b7ba] flex items-center justify-center shrink-0",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-5 h-5" })
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+								className: "text-base sm:text-lg font-bold text-[var(--text-primary)]",
+								children: "Admin Control Panel"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs text-[var(--text-muted)]",
+								children: "Open WordPress dashboard tools directly inside the app"
+							})] })]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: () => {
-									clearHistory();
 									clearApiCache();
 									onDataCleared();
-									showToast("History and cache cleared");
+									showToast("Catalog cache refreshed");
 								},
-								className: "inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" }), "Clear History"]
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								className: "inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3.5 h-3.5 text-[#00b7ba]" }), "Refresh Cache"]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
-								onClick: () => {
-									clearWatchlist();
-									onDataCleared();
-									showToast("My List cleared");
-								},
-								className: "inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer",
-								children: "Clear List"
+								onClick: () => handleOpenAdminTool("Dashboard", "/"),
+								className: "inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-semibold hover:bg-[#19c8cb] cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(LayoutDashboard, { className: "w-3.5 h-3.5" }), "Open Panel"]
 							})]
 						})]
-					})
-				]
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-				className: "p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-4",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-wrap items-center justify-between gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "text-base font-bold text-[var(--text-primary)]",
-							children: "Ratings & Feedback"
-						}), appInfo && appInfo.stats.count > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--gold)] tabular-nums",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx(Star, { className: "w-4 h-4 fill-current" }),
-								appInfo.stats.avg.toFixed(1),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "text-xs text-[var(--text-muted)] font-normal",
-									children: [
-										"(",
-										appInfo.stats.count,
-										" ratings)"
-									]
-								})
-							]
-						})]
-					}),
-					appInfo && appInfo.stats.count > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "space-y-1.5",
-						children: [
-							5,
-							4,
-							3,
-							2,
-							1
-						].map((star) => {
-							const cnt = appInfo.stats.dist[star] || 0;
-							const pct = Math.round(cnt / appInfo.stats.count * 100);
-							return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center gap-2.5 text-xs tabular-nums",
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "grid grid-cols-2 sm:grid-cols-3 gap-2.5",
+						children: ADMIN_TOOLS.map((tool) => {
+							const Icon = tool.icon;
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => handleOpenAdminTool(tool.label, tool.path),
+								className: "flex flex-col items-start gap-1.5 p-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] hover:border-[#00b7ba] text-left transition-colors cursor-pointer group",
 								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-										className: "w-7 text-[var(--text-muted)]",
-										children: [star, " ★"]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "flex-1 h-2 rounded-full bg-[var(--bg-surface-2)] overflow-hidden",
-										children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "h-full bg-[#00b7ba] rounded-full",
-											style: { width: `${pct}%` }
-										})
+									/* @__PURE__ */ import_jsx_runtime.jsx(Icon, { className: "w-4 h-4 text-[#00b7ba]" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-xs sm:text-sm font-semibold text-[var(--text-primary)] group-hover:text-[#00b7ba] transition-colors",
+										children: tool.label
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "w-6 text-right text-[var(--text-muted)]",
-										children: cnt
+										className: "text-[11px] text-[var(--text-muted)] line-clamp-1",
+										children: tool.desc
 									})
 								]
-							}, star);
+							}, tool.path);
 						})
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-						onSubmit: handleReviewSubmit,
-						className: "p-4 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-3",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex flex-wrap items-center justify-between gap-2",
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+					className: "p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-4",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap items-center justify-between gap-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+								className: "text-base font-bold text-[var(--text-primary)]",
+								children: "Ratings & Feedback"
+							}), appInfo && appInfo.stats.count > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--gold)] tabular-nums",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx(Star, { className: "w-4 h-4 fill-current" }),
+									appInfo.stats.avg.toFixed(1),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "text-xs text-[var(--text-muted)] font-normal",
+										children: [
+											"(",
+											appInfo.stats.count,
+											" ratings)"
+										]
+									})
+								]
+							})]
+						}),
+						appInfo && appInfo.stats.count > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "space-y-1.5",
+							children: [
+								5,
+								4,
+								3,
+								2,
+								1
+							].map((star) => {
+								const cnt = appInfo.stats.dist[star] || 0;
+								const pct = Math.round(cnt / appInfo.stats.count * 100);
+								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-2.5 text-xs tabular-nums",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "w-7 text-[var(--text-muted)]",
+											children: [star, " ★"]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "flex-1 h-2 rounded-full bg-[var(--bg-surface-2)] overflow-hidden",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "h-full bg-[#00b7ba] rounded-full",
+												style: { width: `${pct}%` }
+											})
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "w-6 text-right text-[var(--text-muted)]",
+											children: cnt
+										})
+									]
+								}, star);
+							})
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+							onSubmit: handleReviewSubmit,
+							className: "p-4 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-3",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center justify-between gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-xs font-semibold text-[var(--text-primary)]",
+										children: "Rate your experience"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "flex items-center gap-1",
+										children: [
+											1,
+											2,
+											3,
+											4,
+											5
+										].map((v) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											"aria-label": `${v} star`,
+											onClick: () => setRatingVal(v),
+											className: "p-1 cursor-pointer",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(Star, { className: `w-5 h-5 ${v <= ratingVal ? "text-[var(--gold)] fill-current" : "text-[var(--text-muted)]"}` })
+										}, v))
+									})]
+								}),
+								!authUser && /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "text",
+									required: true,
+									maxLength: 40,
+									value: revName,
+									onChange: (e) => setRevName(e.target.value),
+									placeholder: "Your name",
+									className: "w-full min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+									rows: 2,
+									maxLength: 600,
+									value: revText,
+									onChange: (e) => setRevText(e.target.value),
+									placeholder: "Share your experience (optional)…",
+									className: "w-full p-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
+								}),
+								revError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-[var(--gold)]",
+									children: revError
+								}),
+								revMessage && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-[#00b7ba]",
+									children: revMessage
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "submit",
+									disabled: revSending,
+									className: "min-h-[40px] px-4 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-semibold hover:bg-[#19c8cb] disabled:opacity-60 cursor-pointer",
+									children: revSending ? "Sending…" : "Submit Rating"
+								})
+							]
+						}),
+						sortedReviews.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between gap-2",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-xs font-semibold text-[var(--text-primary)]",
-									children: "Rate your experience"
+									className: "text-xs font-semibold text-[var(--text-muted)]",
+									children: "User Reviews"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "flex items-center gap-1",
 									children: [
-										1,
-										2,
-										3,
-										4,
-										5
-									].map((v) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										["new", "Latest"],
+										["hi", "Highest"],
+										["lo", "Lowest"]
+									].map(([s, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
-										"aria-label": `${v} star`,
-										onClick: () => setRatingVal(v),
-										className: "p-1 cursor-pointer",
-										children: /* @__PURE__ */ import_jsx_runtime.jsx(Star, { className: `w-5 h-5 ${v <= ratingVal ? "text-[var(--gold)] fill-current" : "text-[var(--text-muted)]"}` })
-									}, v))
+										onClick: () => setReviewSort(s),
+										className: `px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${reviewSort === s ? "bg-[#00b7ba] text-[#04171a]" : "bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`,
+										children: label
+									}, s))
 								})]
-							}),
-							!authUser && /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-								type: "text",
-								required: true,
-								maxLength: 40,
-								value: revName,
-								onChange: (e) => setRevName(e.target.value),
-								placeholder: "Your name",
-								className: "w-full min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
-								rows: 2,
-								maxLength: 600,
-								value: revText,
-								onChange: (e) => setRevText(e.target.value),
-								placeholder: "Share your experience (optional)…",
-								className: "w-full p-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
-							}),
-							revError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-xs text-[var(--gold)]",
-								children: revError
-							}),
-							revMessage && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-xs text-[#00b7ba]",
-								children: revMessage
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "submit",
-								disabled: revSending,
-								className: "min-h-[40px] px-4 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-semibold hover:bg-[#19c8cb] disabled:opacity-60 cursor-pointer",
-								children: revSending ? "Sending…" : "Submit Rating"
-							})
-						]
-					}),
-					sortedReviews.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "space-y-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center justify-between gap-2",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "text-xs font-semibold text-[var(--text-muted)]",
-								children: "User Reviews"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "flex items-center gap-1",
-								children: [
-									["new", "Latest"],
-									["hi", "Highest"],
-									["lo", "Lowest"]
-								].map(([s, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: () => setReviewSort(s),
-									className: `px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${reviewSort === s ? "bg-[#00b7ba] text-[#04171a]" : "bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`,
-									children: label
-								}, s))
-							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "divide-y divide-[var(--border-subtle)]",
-							children: sortedReviews.slice(0, 6).map((rv, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "py-2.5 space-y-1",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center justify-between gap-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "text-xs font-semibold text-[var(--text-primary)]",
-										children: rv.name
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-										className: "text-[11px] text-[var(--gold)]",
-										children: ["★".repeat(rv.rating), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "text-[var(--text-muted)] ml-1.5",
-											children: rv.date
+								className: "divide-y divide-[var(--border-subtle)]",
+								children: sortedReviews.slice(0, 6).map((rv, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "py-2.5 space-y-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center justify-between gap-2",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-xs font-semibold text-[var(--text-primary)]",
+											children: rv.name
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "text-[11px] text-[var(--gold)]",
+											children: ["★".repeat(rv.rating), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "text-[var(--text-muted)] ml-1.5",
+												children: rv.date
+											})]
 										})]
+									}), rv.text && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-[var(--text-muted)] leading-relaxed",
+										children: rv.text
 									})]
-								}), rv.text && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs text-[var(--text-muted)] leading-relaxed",
-									children: rv.text
-								})]
-							}, `${rv.name}-${idx}`))
-						})]
-					})
-				]
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-				className: "p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-4",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-wrap items-center justify-between gap-2 text-sm",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "text-[var(--text-muted)]",
-							children: "Contact or Report"
-						}), config?.footer_email && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-							href: `mailto:${config.footer_email}`,
-							className: "inline-flex items-center gap-1.5 text-[#00b7ba] font-medium hover:underline",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Mail, { className: "w-4 h-4" }), config.footer_email]
-						})]
-					}),
-					(appInfo?.telegram || config?.telegram || appInfo?.facebook || config?.facebook) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-wrap gap-3 pt-1",
-						children: [(appInfo?.telegram || config?.telegram) && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-							href: appInfo?.telegram || config?.telegram,
-							target: "_blank",
-							rel: "noopener noreferrer",
-							className: "inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[#00b7ba]",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Send, { className: "w-3.5 h-3.5 text-[#00b7ba]" }), "Telegram"]
-						}), (appInfo?.facebook || config?.facebook) && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-							href: appInfo?.facebook || config?.facebook,
-							target: "_blank",
-							rel: "noopener noreferrer",
-							className: "inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[#00b7ba]",
-							children: ["Facebook", /* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" })]
-						})]
-					}),
-					config?.footer_notice && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "text-xs text-[var(--text-muted)] leading-relaxed pt-2 border-t border-[var(--border-subtle)]",
-						children: config.footer_notice
-					})
-				]
-			})
-		]
+								}, `${rv.name}-${idx}`))
+							})]
+						})
+					]
+				})]
+			})]
+		})]
 	});
 };
 // src/App.tsx
@@ -18850,7 +19403,7 @@ function App() {
 										children: "Search"
 									})]
 								}),
-								authSession ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								authSession && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: () => handleTabChange("settings"),
 									className: "inline-flex items-center gap-2 min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-1)] border border-[#00b7ba]/40 text-xs font-semibold text-[var(--text-primary)] hover:border-[#00b7ba] whitespace-nowrap shrink-0 cursor-pointer",
@@ -18868,11 +19421,6 @@ function App() {
 											children: authSession.user.role === "admin" ? "Admin" : "User"
 										})
 									]
-								}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: () => setShowAuthModal(true),
-									className: "inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-semibold hover:bg-[#19c8cb] transition-colors whitespace-nowrap shrink-0 cursor-pointer",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(LogIn, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Sign In" })]
 								})
 							]
 						})
@@ -18925,17 +19473,12 @@ function App() {
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center gap-1 justify-self-end",
-						children: [authSession ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						children: [authSession && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							"aria-label": "Account",
 							onClick: () => handleTabChange("settings"),
 							className: "min-h-[34px] px-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[#00b7ba]/40 text-[11px] font-semibold text-[#00b7ba] flex items-center gap-1 cursor-pointer",
 							children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: authSession.user.role === "admin" ? "Admin" : "User" })
-						}) : /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: () => setShowAuthModal(true),
-							className: "min-h-[34px] px-2.5 rounded-lg bg-[#00b7ba] text-[#04171a] text-[11px] font-semibold cursor-pointer whitespace-nowrap",
-							children: "Sign In"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							"aria-label": "Settings",

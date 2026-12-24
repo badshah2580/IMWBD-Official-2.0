@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, LogIn, Mail, ShieldCheck, User, UserPlus, X } from 'lucide-react';
+import { Eye, EyeOff, Lock, LogIn, Mail, ShieldCheck, User, UserPlus, X } from 'lucide-react';
 import { loginAccount, registerAccount, type AuthSession } from '../lib/auth.ts';
 
 interface AuthModalProps {
@@ -12,6 +12,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthenticated }
   const [name, setName] = useState('');
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -122,6 +123,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthenticated }
                 <input
                   type={mode === 'register' ? 'email' : 'text'}
                   required
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  autoComplete={mode === 'register' ? 'email' : 'username'}
                   value={login}
                   onChange={(e) => setLogin(e.target.value)}
                   placeholder={mode === 'login' ? 'you@example.com or username' : 'you@example.com'}
@@ -135,14 +140,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthenticated }
               <div className="relative flex items-center">
                 <Lock className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 pointer-events-none" />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
-                  minLength={6}
+                  minLength={mode === 'register' ? 6 : undefined}
+                  autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter password"
-                  className="w-full min-h-[44px] pl-10 pr-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
+                  className="w-full min-h-[44px] pl-10 pr-11 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
                 />
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-1.5 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </label>
 
@@ -168,9 +182,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthenticated }
           <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-start gap-2.5">
             <ShieldCheck className="w-4 h-4 text-[#00b7ba] shrink-0 mt-0.5" />
             <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
-              WordPress accounts are verified directly against IMWBD. Signing in with the
-              WordPress administrator email assigns the Admin role badge in view-only app mode;
-              all other accounts sign in as standard Users.
+              WordPress accounts are verified directly against IMWBD. Admin accounts unlock the
+              Admin Control Panel inside Settings; regular accounts keep all their existing app
+              data.
             </p>
           </div>
         </div>
