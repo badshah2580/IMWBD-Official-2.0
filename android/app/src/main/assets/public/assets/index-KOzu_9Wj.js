@@ -15455,11 +15455,17 @@ async function postAppReview(payload, authToken) {
 	};
 }
 // src/components/PosterCard.tsx
-var PosterCard = ({ item, onSelect, compact = false }) => {
+function getCardKey(item) {
+	return `${item.id}:${item.type}:${item.web_url || ""}`;
+}
+var CardLoadingContext = import_react.createContext(null);
+var PosterCard = ({ item, onSelect, compact = false, staggerIndex }) => {
 	const [imgError, setImgError] = import_react.useState(false);
 	const [imgLoaded, setImgLoaded] = import_react.useState(false);
 	const posterRef = import_react.useRef(null);
 	const imgRef = import_react.useRef(null);
+	const loadingKey = import_react.useContext(CardLoadingContext);
+	const isLoading = Boolean(loadingKey && loadingKey === getCardKey(item));
 	import_react.useEffect(() => {
 		setImgError(false);
 		if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) setImgLoaded(true);
@@ -15472,8 +15478,8 @@ var PosterCard = ({ item, onSelect, compact = false }) => {
 		const r = el.getBoundingClientRect();
 		const x = (e.clientX - r.left) / Math.max(1, r.width);
 		const y = (e.clientY - r.top) / Math.max(1, r.height);
-		el.style.setProperty("--ry", `${((x - .5) * 10).toFixed(2)}deg`);
-		el.style.setProperty("--rx", `${((.5 - y) * 10).toFixed(2)}deg`);
+		el.style.setProperty("--ry", `${((x - .5) * 12).toFixed(2)}deg`);
+		el.style.setProperty("--rx", `${((.5 - y) * 12).toFixed(2)}deg`);
 		el.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
 		el.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
 	};
@@ -15485,10 +15491,13 @@ var PosterCard = ({ item, onSelect, compact = false }) => {
 	};
 	const showFallback = !item.poster || imgError;
 	const typeLabel = item.anime ? "Anime" : item.type === "tvshows" ? "Series" : "Movie";
+	const hasStagger = typeof staggerIndex === "number";
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 		type: "button",
 		onClick: () => onSelect(item),
-		className: "imwbd-card group text-left flex flex-col w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b7ba] active:scale-[0.97] transition-transform duration-150 cursor-pointer",
+		"aria-busy": isLoading,
+		style: hasStagger ? { "--i": Math.min(staggerIndex, 10) } : void 0,
+		className: `imwbd-card ${isLoading ? "is-loading" : ""} ${hasStagger ? "imwbd-card-stagger" : ""} group text-left flex flex-col w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b7ba] active:scale-[0.97] transition-transform duration-150 cursor-pointer`,
 		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			ref: posterRef,
 			onPointerMove: handlePointerMove,
@@ -15517,9 +15526,12 @@ var PosterCard = ({ item, onSelect, compact = false }) => {
 				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					"aria-hidden": "true",
 					className: "imwbd-play-overlay absolute inset-0 z-[2] flex items-center justify-center pointer-events-none",
-					children: /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "imwbd-play-ring w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#00b7ba] text-[#04171a] flex items-center justify-center",
-						children: /* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-5 h-5 fill-current ml-0.5" })
+					children: /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+						className: "relative flex items-center justify-center",
+						children: [isLoading && /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "imwbd-play-spinner" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "imwbd-play-ring w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#00b7ba] text-[#04171a] flex items-center justify-center",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-5 h-5 fill-current ml-0.5" })
+						})]
 					})
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "absolute inset-x-0 bottom-0 h-20 z-[1] bg-gradient-to-t from-[#0e1215]/95 via-[#0e1215]/50 to-transparent pointer-events-none" }),
@@ -15541,7 +15553,7 @@ var PosterCard = ({ item, onSelect, compact = false }) => {
 		}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "mt-2 px-0.5",
 			children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-				className: `${compact ? "text-xs" : "text-[13px]"} font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 group-hover:text-[#00b7ba] transition-colors duration-200`,
+				className: `${compact ? "text-xs" : "text-[13px]"} font-semibold leading-snug line-clamp-2 transition-colors duration-200 ${isLoading ? "text-[#00b7ba]" : "text-[var(--text-primary)] group-hover:text-[#00b7ba]"}`,
 				children: item.title
 			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "mt-1 flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] tabular-nums truncate",
@@ -15689,12 +15701,12 @@ var BrowseView = ({ mediaType, initialGenre = "", initialCollection = "", initia
 		return (taxonomies?.categories.find((c) => c.name.toLowerCase() === name.toLowerCase()))?.slug;
 	};
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-5",
+		className: "space-y-5 imwbd-view-in",
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex flex-wrap items-center justify-between gap-4",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-					className: "text-2xl sm:text-3xl font-bold text-[var(--text-primary)]",
+					className: "imwbd-section-head text-2xl sm:text-3xl font-bold text-[var(--text-primary)]",
 					children: letter ? `Index: ${letter}` : titleMap[mediaType]
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "text-xs sm:text-sm text-[var(--text-muted)] mt-1 tabular-nums",
@@ -15902,7 +15914,8 @@ var BrowseView = ({ mediaType, initialGenre = "", initialCollection = "", initia
 				className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4",
 				children: items.map((item, idx) => /* @__PURE__ */ import_jsx_runtime.jsx(PosterCard, {
 					item,
-					onSelect
+					onSelect,
+					staggerIndex: idx % 12
 				}, `${item.id}-${item.web_url || idx}`))
 			}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				ref: sentinelRef,
@@ -18798,6 +18811,26 @@ function getDesktopBridge() {
 	if (w.imwbdDesktop?.isElectron) return w.imwbdDesktop;
 	return null;
 }
+function isMobileDevice() {
+	if (typeof window === "undefined") return false;
+	if (getDesktopBridge()) return false;
+	if (Capacitor.isNativePlatform()) return true;
+	const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+	const mobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+	return coarse || mobileUa;
+}
+async function setMobileFullscreenOrientation(landscape) {
+	if (!isMobileDevice()) return;
+	if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android") try {
+		await AndroidDownloads.setLandscapeFullscreen({ enabled: landscape });
+	} catch {}
+	try {
+		const orientation = window.screen?.orientation;
+		if (!orientation) return;
+		if (landscape && typeof orientation.lock === "function") await orientation.lock("landscape");
+		else if (!landscape && typeof orientation.unlock === "function") orientation.unlock();
+	} catch {}
+}
 function getDownloadPlatformMode() {
 	if (getDesktopBridge()) return "electron";
 	if (Capacitor.isNativePlatform()) return "android";
@@ -19249,7 +19282,7 @@ var HorizontalRow = ({ title, items, onSelect, onViewAll }) => {
 		});
 	};
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-		className: "space-y-3",
+		className: "space-y-3 imwbd-up-in",
 		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "flex items-center justify-between gap-4",
 			children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
@@ -19294,7 +19327,7 @@ var HorizontalRow = ({ title, items, onSelect, onViewAll }) => {
 	});
 };
 // src/components/PlayerOverlay.tsx
-var PlayerOverlay = ({ item, servers: serversProp, initialServer, initialServerUrl, onClose }) => {
+var PlayerOverlay = ({ item, servers: serversProp, initialServer, initialServerUrl, autoLandscapeOnMobile = false, onClose }) => {
 	const servers = serversProp && serversProp.length > 0 ? serversProp : item.servers;
 	const savedHistory = getHistory().find((h) => h.id === item.id);
 	const defaultServer = (initialServerUrl ? servers.find((s) => s.url === initialServerUrl) : void 0) || servers.find((s) => s.name === (initialServer || savedHistory?.lastServer)) || servers[0];
@@ -19317,12 +19350,18 @@ var PlayerOverlay = ({ item, servers: serversProp, initialServer, initialServerU
 		return () => window.removeEventListener("keydown", onKeyDown);
 	}, [onClose]);
 	import_react.useEffect(() => {
+		if (autoLandscapeOnMobile && isMobileDevice()) setMobileFullscreenOrientation(true).catch(() => {});
 		const onFsChange = () => {
-			setIsFullscreen(Boolean(document.fullscreenElement));
+			const fs = Boolean(document.fullscreenElement);
+			setIsFullscreen(fs);
+			if (!autoLandscapeOnMobile) setMobileFullscreenOrientation(fs).catch(() => {});
 		};
 		document.addEventListener("fullscreenchange", onFsChange);
-		return () => document.removeEventListener("fullscreenchange", onFsChange);
-	}, []);
+		return () => {
+			document.removeEventListener("fullscreenchange", onFsChange);
+			setMobileFullscreenOrientation(false).catch(() => {});
+		};
+	}, [autoLandscapeOnMobile]);
 	import_react.useEffect(() => {
 		if (videoRef.current) videoRef.current.playbackRate = playbackRate;
 	}, [playbackRate]);
@@ -19330,8 +19369,13 @@ var PlayerOverlay = ({ item, servers: serversProp, initialServer, initialServerU
 		const el = containerRef.current;
 		if (!el) return;
 		try {
-			if (!document.fullscreenElement) await el.requestFullscreen();
-			else await document.exitFullscreen();
+			if (!document.fullscreenElement) {
+				if (isMobileDevice()) await setMobileFullscreenOrientation(true);
+				await el.requestFullscreen();
+			} else {
+				await document.exitFullscreen();
+				if (!autoLandscapeOnMobile && isMobileDevice()) await setMobileFullscreenOrientation(false);
+			}
 		} catch {}
 	};
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -19443,6 +19487,25 @@ var PlayerOverlay = ({ item, servers: serversProp, initialServer, initialServerU
 	});
 };
 // src/components/DetailsView.tsx
+function doesDetailMatchCard(detail, card) {
+	if (!detail) return false;
+	if (card.id > 0 && detail.id === card.id) return true;
+	if (card.web_url && detail.web_url && detail.web_url === card.web_url) return true;
+	return false;
+}
+function resolveInitialPlayback(res, preferredServer) {
+	const defaultSeason = res.seasons?.[0];
+	const defaultSeasonNum = defaultSeason?.season ?? res.season ?? 1;
+	const savedHist = getHistory().find((h) => h.id === res.id);
+	const firstEpServer = defaultSeason?.episodes.find((ep) => ep.servers.length > 0)?.servers[0];
+	const candidateServers = res.servers.length > 0 ? res.servers : firstEpServer ? [firstEpServer] : [];
+	const initialSrv = candidateServers.find((s) => s.name === (preferredServer || savedHist?.lastServer)) || candidateServers[0];
+	return {
+		seasonNum: defaultSeasonNum,
+		initialSrv,
+		episodeNum: (initialSrv && defaultSeason ? defaultSeason.episodes.find((ep) => ep.servers.some((srv) => srv.url === initialSrv.url)) : void 0)?.episode ?? defaultSeason?.episodes?.[0]?.episode ?? null
+	};
+}
 function groupLinks(links, isSeries) {
 	if (isSeries) {
 		if (new Set(links.map((l) => l.qualityGroup || "Other")).size > 1) {
@@ -19472,20 +19535,22 @@ function groupLinks(links, isSeries) {
 		items
 	}));
 }
-var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelectCard, onBrowseGenre, onBrowseCollection, onWatchlistChange, onRegisterOverlayBack }) => {
-	const [detail, setDetail] = import_react.useState(null);
-	const [loading, setLoading] = import_react.useState(true);
+var DetailsView = ({ card, preloadedDetail, preferredServer, authUser, authToken, onBack, onSelectCard, onBrowseGenre, onBrowseCollection, onWatchlistChange, onRegisterOverlayBack }) => {
+	const initialMatched = doesDetailMatchCard(preloadedDetail, card) ? preloadedDetail : null;
+	const initialPlayback = initialMatched ? resolveInitialPlayback(initialMatched, preferredServer) : null;
+	const [detail, setDetail] = import_react.useState(initialMatched);
+	const [loading, setLoading] = import_react.useState(!initialMatched);
 	const [error, setError] = import_react.useState("");
 	const [plotExpanded, setPlotExpanded] = import_react.useState(false);
-	const [saved, setSaved] = import_react.useState(() => isInWatchlist(card.id));
+	const [saved, setSaved] = import_react.useState(() => isInWatchlist(initialMatched?.id ?? card.id));
 	const [showPlayer, setShowPlayer] = import_react.useState(false);
 	const [showTrailer, setShowTrailer] = import_react.useState(false);
 	const [lightboxShot, setLightboxShot] = import_react.useState(null);
 	const [shareNotice, setShareNotice] = import_react.useState("");
 	const [copiedLink, setCopiedLink] = import_react.useState(false);
-	const [activeServer, setActiveServer] = import_react.useState(void 0);
-	const [activeSeason, setActiveSeason] = import_react.useState(1);
-	const [selectedEpisodeNum, setSelectedEpisodeNum] = import_react.useState(null);
+	const [activeServer, setActiveServer] = import_react.useState(initialPlayback?.initialSrv);
+	const [activeSeason, setActiveSeason] = import_react.useState(initialPlayback?.seasonNum ?? 1);
+	const [selectedEpisodeNum, setSelectedEpisodeNum] = import_react.useState(initialPlayback?.episodeNum ?? null);
 	const [episodeSortOrder, setEpisodeSortOrder] = import_react.useState("oldest");
 	const [expandedOverview, setExpandedOverview] = import_react.useState({});
 	const [isInlineFullscreen, setIsInlineFullscreen] = import_react.useState(false);
@@ -19562,41 +19627,27 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 	]);
 	import_react.useEffect(() => {
 		const onFsChange = () => {
-			setIsInlineFullscreen(Boolean(document.fullscreenElement));
+			const fs = Boolean(document.fullscreenElement);
+			setIsInlineFullscreen(fs);
+			setMobileFullscreenOrientation(fs).catch(() => {});
 		};
 		document.addEventListener("fullscreenchange", onFsChange);
-		return () => document.removeEventListener("fullscreenchange", onFsChange);
+		return () => {
+			document.removeEventListener("fullscreenchange", onFsChange);
+			setMobileFullscreenOrientation(false).catch(() => {});
+		};
 	}, []);
 	import_react.useEffect(() => {
 		let cancelled = false;
-		setLoading(true);
-		setError("");
-		setDetail(null);
-		setActiveServer(void 0);
-		setShowPlayer(false);
-		setShowTrailer(false);
-		setLightboxShot(null);
-		setPlotExpanded(false);
-		window.scrollTo({
-			top: 0,
-			behavior: "smooth"
-		});
-		getItemDetail(card.id, card.type, card.web_url).then((res) => {
-			if (cancelled) return;
+		const applyResolvedDetail = (res) => {
 			setDetail(res);
 			setSaved(isInWatchlist(res.id));
-			const defaultSeason = res.seasons?.[0];
-			const defaultSeasonNum = defaultSeason?.season ?? res.season ?? 1;
-			setActiveSeason(defaultSeasonNum);
+			const { seasonNum, initialSrv, episodeNum } = resolveInitialPlayback(res, preferredServer);
+			setActiveSeason(seasonNum);
 			setEpisodeSortOrder("oldest");
 			setExpandedOverview({});
-			const savedHist = getHistory().find((h) => h.id === res.id);
-			const firstEpServer = defaultSeason?.episodes.find((ep) => ep.servers.length > 0)?.servers[0];
-			const candidateServers = res.servers.length > 0 ? res.servers : firstEpServer ? [firstEpServer] : [];
-			const initialSrv = candidateServers.find((s) => s.name === (preferredServer || savedHist?.lastServer)) || candidateServers[0];
 			setActiveServer(initialSrv);
-			const matchedEp = initialSrv && defaultSeason ? defaultSeason.episodes.find((ep) => ep.servers.some((srv) => srv.url === initialSrv.url)) : void 0;
-			setSelectedEpisodeNum(matchedEp?.episode ?? defaultSeason?.episodes?.[0]?.episode ?? null);
+			setSelectedEpisodeNum(episodeNum);
 			recordHistory(res, initialSrv ? { lastServer: initialSrv.name } : void 0);
 			if (res.id > 0) {
 				setCommentsLoading(true);
@@ -19606,6 +19657,29 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 					if (!cancelled) setCommentsLoading(false);
 				});
 			}
+		};
+		setError("");
+		setShowPlayer(false);
+		setShowTrailer(false);
+		setLightboxShot(null);
+		setPlotExpanded(false);
+		window.scrollTo({
+			top: 0,
+			behavior: "smooth"
+		});
+		if (doesDetailMatchCard(preloadedDetail, card)) {
+			setLoading(false);
+			applyResolvedDetail(preloadedDetail);
+			return () => {
+				cancelled = true;
+			};
+		}
+		setLoading(true);
+		setDetail(null);
+		setActiveServer(void 0);
+		getItemDetail(card.id, card.type, card.web_url).then((res) => {
+			if (cancelled) return;
+			applyResolvedDetail(res);
 		}).catch((err) => {
 			if (cancelled) return;
 			setError(err instanceof Error ? err.message : "Unable to load title details.");
@@ -19619,7 +19693,8 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 		card.id,
 		card.type,
 		card.web_url,
-		preferredServer
+		preferredServer,
+		preloadedDetail
 	]);
 	const item = detail;
 	const heroBg = item?.backdrop || item?.poster || card.backdrop || card.poster;
@@ -19657,15 +19732,21 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 	};
 	const toggleInlineFullscreen = async () => {
 		const el = inlinePlayerRef.current;
+		const entering = !document.fullscreenElement;
 		if (!el) {
+			if (isMobileDevice()) setMobileFullscreenOrientation(true).catch(() => {});
 			openPlayerOverlay();
 			return;
 		}
 		try {
-			if (!document.fullscreenElement) {
+			if (entering) {
+				if (isMobileDevice()) await setMobileFullscreenOrientation(true);
 				if (el.requestFullscreen) await el.requestFullscreen();
 				else openPlayerOverlay();
-			} else await document.exitFullscreen();
+			} else {
+				await document.exitFullscreen();
+				if (isMobileDevice()) await setMobileFullscreenOrientation(false);
+			}
 		} catch {
 			openPlayerOverlay();
 		}
@@ -19898,9 +19979,9 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 					})
 				}) : item && allServers.length > 0 && activeServer ? /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 					ref: inlinePlayerRef,
-					className: "rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-strong)] flex flex-col scroll-mt-20",
+					className: `rounded-2xl overflow-hidden flex flex-col scroll-mt-20 ${isInlineFullscreen ? "bg-black rounded-none border-0 w-screen h-screen" : "bg-[var(--bg-surface-1)] border border-[var(--border-strong)]"}`,
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "relative aspect-video bg-black w-full",
+						className: `relative bg-black w-full ${isInlineFullscreen ? "flex-1 min-h-0" : "aspect-video"}`,
 						children: isDirectVideo ? /* @__PURE__ */ import_jsx_runtime.jsx("video", {
 							ref: videoRef,
 							src: activeServer.url,
@@ -19929,9 +20010,9 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 							className: "w-full h-full border-0"
 						}, activeServer.url)
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "px-3.5 sm:px-4 py-2.5 bg-[var(--bg-surface-1)] border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2.5",
+						className: "px-3.5 sm:px-4 py-2.5 bg-[var(--bg-surface-1)] border-t border-[var(--border-subtle)] flex items-center justify-between gap-2.5",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0",
+							className: "flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "text-xs font-medium text-[var(--text-muted)] shrink-0",
 								children: "Servers:"
@@ -20628,6 +20709,7 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 				servers: allServers,
 				initialServer: activeServer?.name || preferredServer,
 				initialServerUrl: activeServer?.url,
+				autoLandscapeOnMobile: isMobileDevice(),
 				onClose: () => closeActiveOverlay("player")
 			}),
 			showTrailer && item?.trailer_embed && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -20905,9 +20987,11 @@ var HeroSlider = ({ items, onSelect }) => {
 		}, 6e3);
 		return () => window.clearInterval(timer);
 	}, [slides.length, paused]);
+	const loadingKey = import_react.useContext(CardLoadingContext);
 	if (slides.length === 0) return null;
 	const active = slides[index % slides.length];
 	const heroImage = active.backdrop || active.poster;
+	const isLoading = Boolean(loadingKey && loadingKey === getCardKey(active));
 	return /* @__PURE__ */ import_jsx_runtime.jsx("section", {
 		className: "imwbd-hero group relative w-full rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/35 transition-colors duration-300",
 		onMouseEnter: () => setPaused(true),
@@ -20920,8 +21004,8 @@ var HeroSlider = ({ items, onSelect }) => {
 					src: heroImage,
 					alt: active.title,
 					referrerPolicy: "no-referrer",
-					className: "imwbd-hero-img w-full h-full object-cover object-center"
-				}, `${active.id}-${heroImage}`) : /* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "w-full h-full bg-gradient-to-br from-[#1b2127] to-[#0e1215]" }),
+					className: `imwbd-hero-img ${paused ? "is-paused" : ""} w-full h-full object-cover object-center`
+				}, `${active.id}-${index}-${heroImage}`) : /* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "w-full h-full bg-gradient-to-br from-[#1b2127] to-[#0e1215]" }),
 				/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "absolute inset-0 bg-gradient-to-t from-[#0e1215] via-[#0e1215]/55 to-transparent" }),
 				/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "absolute inset-0 bg-gradient-to-r from-[#0e1215]/90 via-[#0e1215]/35 to-transparent" }),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -20958,11 +21042,12 @@ var HeroSlider = ({ items, onSelect }) => {
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "mt-4 flex items-center gap-3",
-							children: /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
+								"aria-busy": isLoading,
 								onClick: () => onSelect(active),
 								className: "imwbd-shine inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.97] shadow-[0_6px_22px_rgba(0,183,186,0.32)] transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4 fill-current" }), "Watch & Download"]
+								children: isLoading ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }), "Opening…"] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4 fill-current" }), "Watch & Download"] })
 							})
 						})
 					]
@@ -20984,12 +21069,15 @@ var HeroSlider = ({ items, onSelect }) => {
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "flex items-center gap-1.5 absolute right-5 top-4 sm:bottom-3 sm:top-auto sm:left-1/2 sm:-translate-x-1/2 sm:right-auto",
-					children: slides.map((s, i) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						"aria-label": `Slide ${i + 1}`,
-						onClick: () => setIndex(i),
-						className: `h-1.5 rounded-full transition-all duration-200 cursor-pointer ${i === index ? "w-6 bg-[#00b7ba]" : "w-1.5 bg-white/30 hover:bg-white/60"}`
-					}, `${s.title}-${i}`))
+					children: slides.map((s, i) => {
+						const isActive = i === index;
+						return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							"aria-label": `Slide ${i + 1}`,
+							onClick: () => setIndex(i),
+							className: `h-1.5 rounded-full transition-all duration-200 cursor-pointer ${isActive ? `w-7 bg-white/30 imwbd-dot-progress ${paused ? "is-paused" : ""}` : "w-1.5 bg-white/35 hover:bg-white/65"}`
+						}, isActive ? `${s.title}-${i}-active-${index}` : `${s.title}-${i}`);
+					})
 				})] })
 			]
 		})
@@ -21950,14 +22038,46 @@ function App() {
 	const [settings, setSettings] = import_react.useState(() => getSettings());
 	const [downloadsSnap, setDownloadsSnap] = import_react.useState(() => getDownloadsSnapshot());
 	const [scrolled, setScrolled] = import_react.useState(false);
+	const [loadingCardKey, setLoadingCardKey] = import_react.useState(null);
+	const preloadedDetailsRef = import_react.useRef(/* @__PURE__ */ new Map());
+	const pendingSelectReqRef = import_react.useRef(0);
 	import_react.useEffect(() => {
 		applyTheme(settings.theme);
 	}, [settings.theme]);
 	import_react.useEffect(() => {
-		const onScroll = () => setScrolled(window.scrollY > 10);
+		const onScroll = () => {
+			const y = window.scrollY;
+			setScrolled(y > 10);
+			const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+			const p = Math.min(1, Math.max(0, y / max));
+			document.documentElement.style.setProperty("--scroll-p", p.toFixed(3));
+		};
 		onScroll();
 		window.addEventListener("scroll", onScroll, { passive: true });
 		return () => window.removeEventListener("scroll", onScroll);
+	}, []);
+	import_react.useEffect(() => {
+		const onPointerDown = (e) => {
+			const btn = e.target?.closest?.("button, a.imwbd-shine");
+			if (!btn || btn.classList.contains("imwbd-card")) return;
+			if (btn.closest("header") && btn.querySelector("span.rounded-full")) return;
+			const rect = btn.getBoundingClientRect();
+			if (rect.width < 28 || rect.height < 24) return;
+			const computed = window.getComputedStyle(btn);
+			if (computed.position === "static") btn.style.position = "relative";
+			if (computed.overflow !== "hidden") btn.style.overflow = "hidden";
+			const size = Math.max(rect.width, rect.height);
+			const rip = document.createElement("span");
+			rip.className = "imwbd-rip";
+			rip.style.width = `${size}px`;
+			rip.style.height = `${size}px`;
+			rip.style.left = `${e.clientX - rect.left - size / 2}px`;
+			rip.style.top = `${e.clientY - rect.top - size / 2}px`;
+			btn.appendChild(rip);
+			window.setTimeout(() => rip.remove(), 620);
+		};
+		document.addEventListener("pointerdown", onPointerDown, { passive: true });
+		return () => document.removeEventListener("pointerdown", onPointerDown);
 	}, []);
 	import_react.useEffect(() => {
 		const unsubStore = subscribeDownloads(() => {
@@ -22099,18 +22219,39 @@ function App() {
 	const refreshHistoryState = () => {
 		setHistory(getHistory());
 	};
-	const handleSelectCard = (item) => {
-		const nextStack = [...cardStack, item];
+	const handleSelectCard = async (item) => {
+		const key = getCardKey(item);
+		if (loadingCardKey === key) return;
+		const reqId = ++pendingSelectReqRef.current;
+		setLoadingCardKey(key);
+		const minAnimationMs = 420;
+		const startTime = Date.now();
+		let loadedDetail = null;
+		try {
+			loadedDetail = await getItemDetail(item.id, item.type, item.web_url);
+			preloadedDetailsRef.current.set(key, loadedDetail);
+		} catch {}
+		const elapsed = Date.now() - startTime;
+		if (elapsed < minAnimationMs) await new Promise((resolve) => window.setTimeout(resolve, minAnimationMs - elapsed));
+		if (reqId !== pendingSelectReqRef.current) return;
+		setLoadingCardKey(null);
+		const cur = navStateRef.current;
+		const nextStack = [...cur.cardStack, item];
 		setCardStack(nextStack);
 		pushNavHistory({
-			activeTab,
+			activeTab: cur.activeTab,
 			cardStack: nextStack,
-			genreFilter,
-			collectionFilter,
-			letterFilter
+			genreFilter: cur.genreFilter,
+			collectionFilter: cur.collectionFilter,
+			letterFilter: cur.letterFilter
 		});
 	};
+	const cancelPendingCardLoad = () => {
+		pendingSelectReqRef.current += 1;
+		setLoadingCardKey(null);
+	};
 	const handleBackFromCard = () => {
+		cancelPendingCardLoad();
 		if (!Capacitor.isNativePlatform() && window.history.state?.imwbd && (window.history.state?.cardStack?.length || 0) > 0) {
 			window.history.back();
 			return;
@@ -22119,6 +22260,7 @@ function App() {
 		refreshHistoryState();
 	};
 	const handleTabChange = (tab) => {
+		cancelPendingCardLoad();
 		let nextGenre = genreFilter;
 		let nextCol = collectionFilter;
 		let nextLetter = letterFilter;
@@ -22148,6 +22290,7 @@ function App() {
 		});
 	};
 	const handleBrowseGenre = (slug) => {
+		cancelPendingCardLoad();
 		pushNavHistory({
 			activeTab: "all",
 			cardStack: [],
@@ -22233,6 +22376,10 @@ function App() {
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col transition-colors duration-200",
 		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "imwbd-scroll-bar",
+				"aria-hidden": "true"
+			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx("header", {
 				className: `imwbd-header ${scrolled ? "is-scrolled" : ""} hidden md:block sticky top-0 z-40 bg-[var(--bg-header)] backdrop-blur-md border-b border-[var(--border-subtle)]`,
 				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -22428,232 +22575,236 @@ function App() {
 						className: "min-h-[36px] min-w-[36px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer",
 						children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" })
 					})]
-				}), selectedCard ? /* @__PURE__ */ import_jsx_runtime.jsx(DetailsView, {
-					card: selectedCard,
-					preferredServer: settings.preferredServer,
-					authUser: authSession?.user || null,
-					authToken: authSession?.token || null,
-					onBack: handleBackFromCard,
-					onSelectCard: handleSelectCard,
-					onBrowseGenre: handleBrowseGenre,
-					onBrowseCollection: handleBrowseCollection,
-					onWatchlistChange: refreshHistoryState,
-					onRegisterOverlayBack: (handler) => {
-						overlayBackHandlerRef.current = handler;
-					}
-				}) : activeTab === "home" ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "space-y-8 imwbd-view-in",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center justify-between gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs sm:text-sm text-[var(--text-muted)]",
-							children: "Dual Audio, Hindi Dubbed Movies, Series & Anime"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "flex items-center gap-2",
-							children: /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-								type: "button",
-								onClick: () => loadInitial(true),
-								disabled: refreshing,
-								className: "inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[#00b7ba]/50 cursor-pointer",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: `w-3.5 h-3.5 ${refreshing ? "animate-spin text-[#00b7ba]" : ""}` }), "Refresh"]
-							})
-						})]
-					}), homeLoading ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "space-y-8",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "w-full aspect-[16/10] sm:aspect-[16/8] lg:aspect-[21/8] rounded-2xl bg-[var(--bg-surface-1)] animate-pulse" }), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4",
-							children: Array.from({ length: 6 }).map((_, i) => /* @__PURE__ */ import_jsx_runtime.jsx(PosterCardSkeleton, {}, i))
-						})]
-					}) : homeError ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "p-10 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center space-y-4",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-base font-semibold text-[var(--text-primary)]",
-								children: "Could not load the catalog"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-sm text-[var(--text-muted)]",
-								children: homeError
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => loadInitial(true),
-								className: "min-h-[44px] px-6 py-2.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold cursor-pointer",
-								children: "Retry"
-							})
-						]
-					}) : homeData ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx(HeroSlider, {
-							items: homeData.slider,
-							onSelect: handleSelectCard
-						}),
-						featuredCollections.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-							className: "space-y-2.5",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center justify-between",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-									className: "text-sm font-semibold text-[var(--text-muted)]",
-									children: "Browse Categories & Collections"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: () => handleTabChange("all"),
-									className: "text-xs font-semibold text-[#00b7ba] hover:underline cursor-pointer",
-									children: "A–Z Index"
-								})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx(CardLoadingContext.Provider, {
+					value: loadingCardKey,
+					children: selectedCard ? /* @__PURE__ */ import_jsx_runtime.jsx(DetailsView, {
+						card: selectedCard,
+						preloadedDetail: preloadedDetailsRef.current.get(getCardKey(selectedCard)) || null,
+						preferredServer: settings.preferredServer,
+						authUser: authSession?.user || null,
+						authToken: authSession?.token || null,
+						onBack: handleBackFromCard,
+						onSelectCard: handleSelectCard,
+						onBrowseGenre: handleBrowseGenre,
+						onBrowseCollection: handleBrowseCollection,
+						onWatchlistChange: refreshHistoryState,
+						onRegisterOverlayBack: (handler) => {
+							overlayBackHandlerRef.current = handler;
+						}
+					}) : activeTab === "home" ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-8 imwbd-view-in",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between gap-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs sm:text-sm text-[var(--text-muted)]",
+								children: "Dual Audio, Hindi Dubbed Movies, Series & Anime"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "flex items-center gap-2 overflow-x-auto no-scrollbar pb-1",
-								children: featuredCollections.map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								className: "flex items-center gap-2",
+								children: /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
-									onClick: () => handleBrowseCollection(cat.slug),
-									className: "min-h-[38px] px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)] hover:border-[#00b7ba] hover:text-[#00b7ba] whitespace-nowrap shrink-0 transition-colors cursor-pointer",
-									children: cat.name
-								}, cat.id))
+									onClick: () => loadInitial(true),
+									disabled: refreshing,
+									className: "inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[#00b7ba]/50 cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: `w-3.5 h-3.5 ${refreshing ? "animate-spin text-[#00b7ba]" : ""}` }), "Refresh"]
+								})
 							})]
-						}),
-						historyAsCards.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx(HorizontalRow, {
-							title: "Continue Watching",
-							items: historyAsCards,
-							onSelect: handleSelectCard,
-							onViewAll: () => handleTabChange("library")
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx(HorizontalRow, {
-							title: "Featured",
-							items: homeData.featured,
-							onSelect: handleSelectCard
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx(HorizontalRow, {
-							title: "Latest Movies",
-							items: homeData.movies,
-							onSelect: handleSelectCard,
-							onViewAll: () => handleTabChange("movies")
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx(HorizontalRow, {
-							title: "TV & Web Series",
-							items: homeData.series,
-							onSelect: handleSelectCard,
-							onViewAll: () => handleTabChange("tvshows")
-						}),
-						homeData.anime.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx(HorizontalRow, {
-							title: "Latest Anime",
-							items: homeData.anime,
-							onSelect: handleSelectCard,
-							onViewAll: () => handleTabChange("anime")
-						}),
-						homeData.updates && homeData.updates.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-							className: "space-y-4",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center justify-between gap-2",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-									className: "text-lg sm:text-xl font-bold text-[var(--text-primary)]",
-									children: "Latest Updates"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						}), homeLoading ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-8",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "w-full aspect-[16/10] sm:aspect-[16/8] lg:aspect-[21/8] rounded-2xl bg-[var(--bg-surface-1)] animate-pulse" }), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4",
+								children: Array.from({ length: 6 }).map((_, i) => /* @__PURE__ */ import_jsx_runtime.jsx(PosterCardSkeleton, {}, i))
+							})]
+						}) : homeError ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "p-10 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center space-y-4",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-base font-semibold text-[var(--text-primary)]",
+									children: "Could not load the catalog"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-sm text-[var(--text-muted)]",
+									children: homeError
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
-									onClick: () => handleTabChange("all"),
-									className: "text-xs font-semibold text-[#00b7ba] hover:underline cursor-pointer",
-									children: "Browse All"
-								})]
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3",
-								children: homeData.updates.map((upd, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: () => handleSelectCard(upd),
-									className: "flex items-center gap-3 p-2.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/60 text-left transition-colors cursor-pointer",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "w-12 h-16 rounded-lg overflow-hidden bg-[var(--bg-surface-2)] shrink-0",
-										children: upd.poster ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
-											src: upd.poster,
-											alt: upd.title,
-											loading: "lazy",
-											referrerPolicy: "no-referrer",
-											className: "w-full h-full object-cover"
-										}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "w-full h-full flex items-center justify-center text-[#00b7ba]",
-											children: /* @__PURE__ */ import_jsx_runtime.jsx(Film, { className: "w-4 h-4" })
-										})
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "min-w-0 flex-1 space-y-1",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-											className: "text-xs sm:text-sm font-semibold text-[var(--text-primary)] line-clamp-2",
-											children: upd.title
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex items-center gap-2 text-[11px] text-[var(--text-muted)] tabular-nums",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: upd.type === "tvshows" ? "Series" : "Movie" }), upd.rating && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												"aria-hidden": "true",
-												children: "·"
-											}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-												className: "inline-flex items-center gap-1 text-[var(--gold)] font-semibold",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Star, { className: "w-3 h-3 fill-current" }), upd.rating]
-											})] })]
-										})]
+									onClick: () => loadInitial(true),
+									className: "min-h-[44px] px-6 py-2.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold cursor-pointer",
+									children: "Retry"
+								})
+							]
+						}) : homeData ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx(HeroSlider, {
+								items: homeData.slider,
+								onSelect: handleSelectCard
+							}),
+							featuredCollections.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+								className: "space-y-2.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center justify-between",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+										className: "text-sm font-semibold text-[var(--text-muted)]",
+										children: "Browse Categories & Collections"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => handleTabChange("all"),
+										className: "text-xs font-semibold text-[#00b7ba] hover:underline cursor-pointer",
+										children: "A–Z Index"
 									})]
-								}, `${upd.id}-${upd.web_url || idx}`))
-							})]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("footer", {
-							className: "pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[var(--text-muted)]",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "space-y-2 max-w-xl",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("img", {
-										src: "/logo.svg",
-										alt: "IMWBD Official",
-										className: "h-7 w-auto object-contain select-none",
-										draggable: false
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-										className: "font-semibold text-[var(--text-primary)]",
-										children: [
-											"© ",
-											(/* @__PURE__ */ new Date()).getFullYear(),
-											" IMWBD Official"
-										]
-									}),
-									config?.footer_notice && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "leading-relaxed",
-										children: config.footer_notice
-									})
-								]
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex flex-wrap items-center gap-3 shrink-0",
-								children: [config?.footer_email && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
-									href: `mailto:${config.footer_email}`,
-									className: "inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Mail, { className: "w-3.5 h-3.5 text-[#00b7ba]" }), "Contact / Report"]
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: () => handleTabChange("settings"),
-									className: "min-h-[38px] px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
-									children: "Settings"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "flex items-center gap-2 overflow-x-auto no-scrollbar pb-1",
+									children: featuredCollections.map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => handleBrowseCollection(cat.slug),
+										className: "min-h-[38px] px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)] hover:border-[#00b7ba] hover:text-[#00b7ba] whitespace-nowrap shrink-0 transition-colors cursor-pointer",
+										children: cat.name
+									}, cat.id))
 								})]
-							})]
-						})
-					] }) : null]
-				}) : activeTab === "all" || activeTab === "movies" || activeTab === "tvshows" || activeTab === "anime" ? /* @__PURE__ */ import_jsx_runtime.jsx(BrowseView, {
-					mediaType: activeTab,
-					initialGenre: activeTab === "all" || activeTab === "movies" ? genreFilter : "",
-					initialCollection: activeTab === "all" ? collectionFilter : "",
-					initialLetter: activeTab === "all" ? letterFilter : "",
-					menuSections: config?.menu_sections,
-					onSelect: handleSelectCard
-				}) : activeTab === "search" ? /* @__PURE__ */ import_jsx_runtime.jsx(SearchView, { onSelect: handleSelectCard }) : activeTab === "library" ? /* @__PURE__ */ import_jsx_runtime.jsx(LibraryView, { onSelect: handleSelectCard }) : activeTab === "downloads" ? /* @__PURE__ */ import_jsx_runtime.jsx(DownloadsView, { items: downloadsSnap.items }) : activeTab === "control-center" && authSession?.user?.role === "admin" ? /* @__PURE__ */ import_jsx_runtime.jsx(ControlCenterView, {
-					authUser: authSession.user,
-					authToken: authSession.token,
-					initialSection: ccInitialSection,
-					onExit: () => handleTabChange("settings"),
-					onOpenAuth: () => setShowAuthModal(true),
-					onOpenItem: handleSelectCard
-				}) : /* @__PURE__ */ import_jsx_runtime.jsx(SettingsView, {
-					config,
-					authUser: authSession?.user || null,
-					authToken: authSession?.token || null,
-					onOpenAuth: () => setShowAuthModal(true),
-					onLogout: handleLogout,
-					onDataCleared: refreshHistoryState,
-					onSettingsChanged: setSettings,
-					onOpenControlCenter: (sec) => {
-						setCcInitialSection(sec);
-						handleTabChange("control-center");
-					}
+							}),
+							historyAsCards.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx(HorizontalRow, {
+								title: "Continue Watching",
+								items: historyAsCards,
+								onSelect: handleSelectCard,
+								onViewAll: () => handleTabChange("library")
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx(HorizontalRow, {
+								title: "Featured",
+								items: homeData.featured,
+								onSelect: handleSelectCard
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx(HorizontalRow, {
+								title: "Latest Movies",
+								items: homeData.movies,
+								onSelect: handleSelectCard,
+								onViewAll: () => handleTabChange("movies")
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx(HorizontalRow, {
+								title: "TV & Web Series",
+								items: homeData.series,
+								onSelect: handleSelectCard,
+								onViewAll: () => handleTabChange("tvshows")
+							}),
+							homeData.anime.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx(HorizontalRow, {
+								title: "Latest Anime",
+								items: homeData.anime,
+								onSelect: handleSelectCard,
+								onViewAll: () => handleTabChange("anime")
+							}),
+							homeData.updates && homeData.updates.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+								className: "space-y-4",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center justify-between gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+										className: "text-lg sm:text-xl font-bold text-[var(--text-primary)]",
+										children: "Latest Updates"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => handleTabChange("all"),
+										className: "text-xs font-semibold text-[#00b7ba] hover:underline cursor-pointer",
+										children: "Browse All"
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3",
+									children: homeData.updates.map((upd, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => handleSelectCard(upd),
+										className: "flex items-center gap-3 p-2.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/60 text-left transition-colors cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "w-12 h-16 rounded-lg overflow-hidden bg-[var(--bg-surface-2)] shrink-0",
+											children: upd.poster ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+												src: upd.poster,
+												alt: upd.title,
+												loading: "lazy",
+												referrerPolicy: "no-referrer",
+												className: "w-full h-full object-cover"
+											}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "w-full h-full flex items-center justify-center text-[#00b7ba]",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(Film, { className: "w-4 h-4" })
+											})
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "min-w-0 flex-1 space-y-1",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+												className: "text-xs sm:text-sm font-semibold text-[var(--text-primary)] line-clamp-2",
+												children: upd.title
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex items-center gap-2 text-[11px] text-[var(--text-muted)] tabular-nums",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: upd.type === "tvshows" ? "Series" : "Movie" }), upd.rating && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													"aria-hidden": "true",
+													children: "·"
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+													className: "inline-flex items-center gap-1 text-[var(--gold)] font-semibold",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx(Star, { className: "w-3 h-3 fill-current" }), upd.rating]
+												})] })]
+											})]
+										})]
+									}, `${upd.id}-${upd.web_url || idx}`))
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("footer", {
+								className: "pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[var(--text-muted)]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "space-y-2 max-w-xl",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+											src: "/logo.svg",
+											alt: "IMWBD Official",
+											className: "h-7 w-auto object-contain select-none",
+											draggable: false
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "font-semibold text-[var(--text-primary)]",
+											children: [
+												"© ",
+												(/* @__PURE__ */ new Date()).getFullYear(),
+												" IMWBD Official"
+											]
+										}),
+										config?.footer_notice && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "leading-relaxed",
+											children: config.footer_notice
+										})
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center gap-3 shrink-0",
+									children: [config?.footer_email && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+										href: `mailto:${config.footer_email}`,
+										className: "inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Mail, { className: "w-3.5 h-3.5 text-[#00b7ba]" }), "Contact / Report"]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => handleTabChange("settings"),
+										className: "min-h-[38px] px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
+										children: "Settings"
+									})]
+								})]
+							})
+						] }) : null]
+					}) : activeTab === "all" || activeTab === "movies" || activeTab === "tvshows" || activeTab === "anime" ? /* @__PURE__ */ import_jsx_runtime.jsx(BrowseView, {
+						mediaType: activeTab,
+						initialGenre: activeTab === "all" || activeTab === "movies" ? genreFilter : "",
+						initialCollection: activeTab === "all" ? collectionFilter : "",
+						initialLetter: activeTab === "all" ? letterFilter : "",
+						menuSections: config?.menu_sections,
+						onSelect: handleSelectCard
+					}) : activeTab === "search" ? /* @__PURE__ */ import_jsx_runtime.jsx(SearchView, { onSelect: handleSelectCard }) : activeTab === "library" ? /* @__PURE__ */ import_jsx_runtime.jsx(LibraryView, { onSelect: handleSelectCard }) : activeTab === "downloads" ? /* @__PURE__ */ import_jsx_runtime.jsx(DownloadsView, { items: downloadsSnap.items }) : activeTab === "control-center" && authSession?.user?.role === "admin" ? /* @__PURE__ */ import_jsx_runtime.jsx(ControlCenterView, {
+						authUser: authSession.user,
+						authToken: authSession.token,
+						initialSection: ccInitialSection,
+						onExit: () => handleTabChange("settings"),
+						onOpenAuth: () => setShowAuthModal(true),
+						onOpenItem: handleSelectCard
+					}) : /* @__PURE__ */ import_jsx_runtime.jsx(SettingsView, {
+						config,
+						authUser: authSession?.user || null,
+						authToken: authSession?.token || null,
+						onOpenAuth: () => setShowAuthModal(true),
+						onLogout: handleLogout,
+						onDataCleared: refreshHistoryState,
+						onSettingsChanged: setSettings,
+						onOpenControlCenter: (sec) => {
+							setCcInitialSection(sec);
+							handleTabChange("control-center");
+						}
+					})
 				})]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx("nav", {

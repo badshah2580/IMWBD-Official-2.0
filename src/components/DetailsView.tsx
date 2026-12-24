@@ -24,7 +24,11 @@ import {
 } from 'lucide-react';
 import { getComments, getItemDetail, postComment } from '../lib/api.ts';
 import { sanitizeIframeReferrer, sanitizeIframeSandbox } from '../lib/detailNormalize.ts';
-import { handleInAppDownloadLink } from '../lib/downloads.ts';
+import {
+  handleInAppDownloadLink,
+  isMobileDevice,
+  setMobileFullscreenOrientation,
+} from '../lib/downloads.ts';
 import { getHistory, isInWatchlist, recordHistory, toggleWatchlist } from '../lib/storage.ts';
 import type {
   AuthUser,
@@ -41,6 +45,7 @@ import { PlayerOverlay } from './PlayerOverlay.tsx';
 
 interface DetailsViewProps {
   card: CardItem;
+  preloadedDetail?: ItemDetail | null;
   preferredServer: string;
   authUser: AuthUser | null;
   authToken: string | null;
@@ -50,6 +55,36 @@ interface DetailsViewProps {
   onBrowseCollection: (slug: string) => void;
   onWatchlistChange?: () => void;
   onRegisterOverlayBack?: (handler: (() => boolean) | null) => void;
+}
+
+function doesDetailMatchCard(detail: ItemDetail | null | undefined, card: CardItem): detail is ItemDetail {
+  if (!detail) return false;
+  if (card.id > 0 && detail.id === card.id) return true;
+  if (card.web_url && detail.web_url && detail.web_url === card.web_url) return true;
+  return false;
+}
+
+function resolveInitialPlayback(res: ItemDetail, preferredServer: string) {
+  const defaultSeason = res.seasons?.[0];
+  const defaultSeasonNum = defaultSeason?.season ?? res.season ?? 1;
+  const savedHist = getHistory().find((h) => h.id === res.id);
+  const firstEpServer = defaultSeason?.episodes.find((ep) => ep.servers.length > 0)?.servers[0];
+  const candidateServers =
+    res.servers.length > 0 ? res.servers : firstEpServer ? [firstEpServer] : [];
+  const initialSrv =
+    candidateServers.find((s) => s.name === (preferredServer || savedHist?.lastServer)) ||
+    candidateServers[0];
+  const matchedEp =
+    initialSrv && defaultSeason
+      ? defaultSeason.episodes.find((ep) =>
+          ep.servers.some((srv) => srv.url === initialSrv.url),
+        )
+      : undefined;
+  return {
+    seasonNum: defaultSeasonNum,
+    initialSrv,
+    episodeNum: matchedEp?.episode ?? defaultSeason?.episodes?.[0]?.episode ?? null,
+  };
 }
 
 function groupLinks(
@@ -83,6 +118,7 @@ function groupLinks(
 
 export const DetailsView: React.FC<DetailsViewProps> = ({
   card,
+  preloadedDetail,
   preferredServer,
   authUser,
   authToken,
@@ -93,11 +129,16 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
   onWatchlistChange,
   onRegisterOverlayBack,
 }) => {
-  const [detail, setDetail] = useState<ItemDetail | null>(null);
-  const [loading, setLoading] = useState(true);
+  const initialMatched = doesDetailMatchCard(preloadedDetail, card) ? preloadedDetail : null;
+  const initialPlayback = initialMatched
+    ? resolveInitialPlayback(initialMatched, preferredServer)
+    : null;
+
+  const [detail, setDetail] = useState<ItemDetail | null>(initialMatched);
+  const [loading, setLoading] = useState(!initialMatched);
   const [error, setError] = useState('');
   const [plotExpanded, setPlotExpanded] = useState(false);
-  const [saved, setSaved] = useState(() => isInWatchlist(card.id));
+  const [saved, setSaved] = useState(() => isInWatchlist(initialMatched?.id ?? card.id));
   const [showPlayer, setShowPlayer] = useState(false);
   const [showTrailer, setShowTrailer] = useState(false);
   const [lightboxShot, setLightboxShot] = useState<string | null>(null);
@@ -105,9 +146,13 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
   const [copiedLink, setCopiedLink] = useState(false);
 
   // Inline top player state (auto-plays on content page open)
-  const [activeServer, setActiveServer] = useState<ServerSource | undefined>(undefined);
-  const [activeSeason, setActiveSeason] = useState<number>(1);
-  const [selectedEpisodeNum, setSelectedEpisodeNum] = useState<number | null>(null);
+  const [activeServer, setActiveServer] = useState<ServerSource | undefined>(
+    initialPlayback?.initialSrv,
+  );
+  const [activeSeason, setActiveSeason] = useState<number>(initialPlayback?.seasonNum ?? 1);
+  const [selectedEpisodeNum, setSelectedEpisodeNum] = useState<number | null>(
+    initialPlayback?.episodeNum ?? null,
+  );
   const [episodeSortOrder, setEpisodeSortOrder] = useState<'oldest' | 'newest'>('oldest');
   const [expandedOverview, setExpandedOverview] = useState<Record<string, boolean>>({});
   const [isInlineFullscreen, setIsInlineFullscreen] = useState(false);
@@ -190,62 +235,66 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
 
   useEffect(() => {
     const onFsChange = () => {
-      setIsInlineFullscreen(Boolean(document.fullscreenElement));
+      const fs = Boolean(document.fullscreenElement);
+      setIsInlineFullscreen(fs);
+      setMobileFullscreenOrientation(fs).catch(() => {});
     };
     document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      setMobileFullscreenOrientation(false).catch(() => {});
+    };
   }, []);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
+
+    const applyResolvedDetail = (res: ItemDetail) => {
+      setDetail(res);
+      setSaved(isInWatchlist(res.id));
+      const { seasonNum, initialSrv, episodeNum } = resolveInitialPlayback(res, preferredServer);
+      setActiveSeason(seasonNum);
+      setEpisodeSortOrder('oldest');
+      setExpandedOverview({});
+      setActiveServer(initialSrv);
+      setSelectedEpisodeNum(episodeNum);
+      recordHistory(res, initialSrv ? { lastServer: initialSrv.name } : undefined);
+      if (res.id > 0) {
+        setCommentsLoading(true);
+        getComments(res.id)
+          .then((list) => {
+            if (!cancelled) setComments(list);
+          })
+          .catch(() => {})
+          .finally(() => {
+            if (!cancelled) setCommentsLoading(false);
+          });
+      }
+    };
+
     setError('');
-    setDetail(null);
-    setActiveServer(undefined);
     setShowPlayer(false);
     setShowTrailer(false);
     setLightboxShot(null);
     setPlotExpanded(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
+    if (doesDetailMatchCard(preloadedDetail, card)) {
+      setLoading(false);
+      applyResolvedDetail(preloadedDetail);
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    setLoading(true);
+    setDetail(null);
+    setActiveServer(undefined);
+
     getItemDetail(card.id, card.type, card.web_url)
       .then((res) => {
         if (cancelled) return;
-        setDetail(res);
-        setSaved(isInWatchlist(res.id));
-        const defaultSeason = res.seasons?.[0];
-        const defaultSeasonNum = defaultSeason?.season ?? res.season ?? 1;
-        setActiveSeason(defaultSeasonNum);
-        setEpisodeSortOrder('oldest');
-        setExpandedOverview({});
-        const savedHist = getHistory().find((h) => h.id === res.id);
-        const firstEpServer = defaultSeason?.episodes.find((ep) => ep.servers.length > 0)?.servers[0];
-        const candidateServers = res.servers.length > 0 ? res.servers : firstEpServer ? [firstEpServer] : [];
-        const initialSrv =
-          candidateServers.find((s) => s.name === (preferredServer || savedHist?.lastServer)) ||
-          candidateServers[0];
-        setActiveServer(initialSrv);
-        const matchedEp =
-          initialSrv && defaultSeason
-            ? defaultSeason.episodes.find((ep) =>
-                ep.servers.some((srv) => srv.url === initialSrv.url),
-              )
-            : undefined;
-        setSelectedEpisodeNum(
-          matchedEp?.episode ?? defaultSeason?.episodes?.[0]?.episode ?? null,
-        );
-        recordHistory(res, initialSrv ? { lastServer: initialSrv.name } : undefined);
-        if (res.id > 0) {
-          setCommentsLoading(true);
-          getComments(res.id)
-            .then((list) => {
-              if (!cancelled) setComments(list);
-            })
-            .catch(() => {})
-            .finally(() => {
-              if (!cancelled) setCommentsLoading(false);
-            });
-        }
+        applyResolvedDetail(res);
       })
       .catch((err) => {
         if (cancelled) return;
@@ -258,7 +307,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [card.id, card.type, card.web_url, preferredServer]);
+  }, [card.id, card.type, card.web_url, preferredServer, preloadedDetail]);
 
   const item: ItemDetail | null = detail;
   const heroBg = item?.backdrop || item?.poster || card.backdrop || card.poster;
@@ -306,12 +355,19 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
 
   const toggleInlineFullscreen = async () => {
     const el = inlinePlayerRef.current;
+    const entering = !document.fullscreenElement;
     if (!el) {
+      if (isMobileDevice()) {
+        setMobileFullscreenOrientation(true).catch(() => {});
+      }
       openPlayerOverlay();
       return;
     }
     try {
-      if (!document.fullscreenElement) {
+      if (entering) {
+        if (isMobileDevice()) {
+          await setMobileFullscreenOrientation(true);
+        }
         if (el.requestFullscreen) {
           await el.requestFullscreen();
         } else {
@@ -319,6 +375,9 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
         }
       } else {
         await document.exitFullscreen();
+        if (isMobileDevice()) {
+          await setMobileFullscreenOrientation(false);
+        }
       }
     } catch {
       openPlayerOverlay();
@@ -624,9 +683,17 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
       ) : item && allServers.length > 0 && activeServer ? (
         <section
           ref={inlinePlayerRef}
-          className="rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-strong)] flex flex-col scroll-mt-20"
+          className={`rounded-2xl overflow-hidden flex flex-col scroll-mt-20 ${
+            isInlineFullscreen
+              ? 'bg-black rounded-none border-0 w-screen h-screen'
+              : 'bg-[var(--bg-surface-1)] border border-[var(--border-strong)]'
+          }`}
         >
-          <div className="relative aspect-video bg-black w-full">
+          <div
+            className={`relative bg-black w-full ${
+              isInlineFullscreen ? 'flex-1 min-h-0' : 'aspect-video'
+            }`}
+          >
             {isDirectVideo ? (
               <video
                 ref={videoRef}
@@ -663,8 +730,8 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
             )}
           </div>
 
-          <div className="px-3.5 sm:px-4 py-2.5 bg-[var(--bg-surface-1)] border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0">
+          <div className="px-3.5 sm:px-4 py-2.5 bg-[var(--bg-surface-1)] border-t border-[var(--border-subtle)] flex items-center justify-between gap-2.5">
+            <div className="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0">
               <span className="text-xs font-medium text-[var(--text-muted)] shrink-0">Servers:</span>
               {allServers.map((srv) => {
                 const selected = activeServer.url === srv.url;
@@ -1514,6 +1581,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
           servers={allServers}
           initialServer={activeServer?.name || preferredServer}
           initialServerUrl={activeServer?.url}
+          autoLandscapeOnMobile={isMobileDevice()}
           onClose={() => closeActiveOverlay('player')}
         />
       )}

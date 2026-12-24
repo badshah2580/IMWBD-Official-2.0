@@ -128,10 +128,10 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 imwbd-view-in">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">
+          <h1 className="imwbd-section-head text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">
             {letter ? `Index: ${letter}` : titleMap[mediaType]}
           </h1>
           <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1 tabular-nums">
@@ -389,7 +389,12 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
         <>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
             {items.map((item, idx) => (
-              <PosterCard key={`${item.id}-${item.web_url || idx}`} item={item} onSelect={onSelect} />
+              <PosterCard
+                key={`${item.id}-${item.web_url || idx}`}
+                item={item}
+                onSelect={onSelect}
+                staggerIndex={idx % 12}
+              />
             ))}
           </div>
 

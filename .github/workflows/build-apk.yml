@@ -46,6 +46,12 @@ jobs:
       - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Restore debug keystore cache (fallback signing)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: imwbd-android-debug-keystore-v1
+
       - name: Build Android APK
         working-directory: android
         env:
@@ -57,8 +63,12 @@ jobs:
           chmod +x ./gradlew
           mkdir -p ../dist-apk
 
+          export ANDROID_VERSION_CODE=$((10 + ${{ github.run_number }}))
+          export ANDROID_VERSION_NAME="2.0.${{ github.run_number }}"
+          echo "Building IMWBD v${ANDROID_VERSION_NAME} (versionCode ${ANDROID_VERSION_CODE})..."
+
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "Building signed release APK..."
+            echo "Building permanently signed release APK..."
             printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/imwbd-release.jks"
             export KEYSTORE_FILE="$RUNNER_TEMP/imwbd-release.jks"
             ./gradlew assembleRelease --no-daemon
@@ -68,14 +78,14 @@ jobs:
               echo "Release APK not found at $APK_PATH"
               exit 1
             fi
-            cp "$APK_PATH" ../dist-apk/IMWBD-v2.0.0.apk
+            cp "$APK_PATH" "../dist-apk/IMWBD-v${ANDROID_VERSION_NAME}.apk"
 
             APKSIGNER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1)"
             if [ -n "$APKSIGNER" ]; then
-              "$APKSIGNER" verify --print-certs ../dist-apk/IMWBD-v2.0.0.apk
+              "$APKSIGNER" verify --print-certs "../dist-apk/IMWBD-v${ANDROID_VERSION_NAME}.apk"
             fi
           else
-            echo "Keystore secrets not configured; building installable debug APK..."
+            echo "::warning::KEYSTORE_BASE64 secrets are not configured. Set KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD in GitHub Secrets so future APKs always update in-place permanently."
             ./gradlew assembleDebug --no-daemon
 
             APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
@@ -83,7 +93,7 @@ jobs:
               echo "Debug APK not found at $APK_PATH"
               exit 1
             fi
-            cp "$APK_PATH" ../dist-apk/IMWBD-v2.0.0-debug.apk
+            cp "$APK_PATH" "../dist-apk/IMWBD-v${ANDROID_VERSION_NAME}-debug.apk"
           fi
 
       - name: Upload APK artifact

@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import type { ItemDetail, ServerSource } from '../types/imwbd.ts';
 import { sanitizeIframeReferrer, sanitizeIframeSandbox } from '../lib/detailNormalize.ts';
+import { isMobileDevice, setMobileFullscreenOrientation } from '../lib/downloads.ts';
 import { getHistory, recordHistory } from '../lib/storage.ts';
 
 interface PlayerOverlayProps {
@@ -14,6 +15,7 @@ interface PlayerOverlayProps {
   servers?: ServerSource[];
   initialServer?: string;
   initialServerUrl?: string;
+  autoLandscapeOnMobile?: boolean;
   onClose: () => void;
 }
 
@@ -22,6 +24,7 @@ export const PlayerOverlay: React.FC<PlayerOverlayProps> = ({
   servers: serversProp,
   initialServer,
   initialServerUrl,
+  autoLandscapeOnMobile = false,
   onClose,
 }) => {
   const servers: ServerSource[] =
@@ -68,12 +71,22 @@ export const PlayerOverlay: React.FC<PlayerOverlayProps> = ({
   }, [onClose]);
 
   useEffect(() => {
+    if (autoLandscapeOnMobile && isMobileDevice()) {
+      setMobileFullscreenOrientation(true).catch(() => {});
+    }
     const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
+      const fs = Boolean(document.fullscreenElement);
+      setIsFullscreen(fs);
+      if (!autoLandscapeOnMobile) {
+        setMobileFullscreenOrientation(fs).catch(() => {});
+      }
     };
     document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
-  }, []);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      setMobileFullscreenOrientation(false).catch(() => {});
+    };
+  }, [autoLandscapeOnMobile]);
 
   useEffect(() => {
     if (videoRef.current) {
@@ -86,9 +99,15 @@ export const PlayerOverlay: React.FC<PlayerOverlayProps> = ({
     if (!el) return;
     try {
       if (!document.fullscreenElement) {
+        if (isMobileDevice()) {
+          await setMobileFullscreenOrientation(true);
+        }
         await el.requestFullscreen();
       } else {
         await document.exitFullscreen();
+        if (!autoLandscapeOnMobile && isMobileDevice()) {
+          await setMobileFullscreenOrientation(false);
+        }
       }
     } catch {
       // ignore if fullscreen denied

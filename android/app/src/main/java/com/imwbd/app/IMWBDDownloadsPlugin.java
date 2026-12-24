@@ -7,6 +7,7 @@ import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.Insets;
@@ -986,6 +987,26 @@ public class IMWBDDownloadsPlugin extends Plugin {
         JSObject out = new JSObject();
         out.put("items", items);
         call.resolve(out);
+    }
+
+    @PluginMethod
+    public void setLandscapeFullscreen(PluginCall call) {
+        boolean enabled = Boolean.TRUE.equals(call.getBoolean("enabled", false));
+        Activity activity = getActivity();
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).setLandscapeFullscreenMode(enabled);
+        } else if (activity != null) {
+            activity.runOnUiThread(() ->
+                activity.setRequestedOrientation(
+                    enabled
+                        ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                        : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                )
+            );
+        }
+        JSObject res = new JSObject();
+        res.put("ok", true);
+        call.resolve(res);
     }
 
     @Override

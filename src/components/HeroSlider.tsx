@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Play, Star } from 'lucide-react';
+import React, { useContext, useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, Loader2, Play, Star } from 'lucide-react';
 import type { CardItem } from '../types/imwbd.ts';
+import { CardLoadingContext, getCardKey } from './PosterCard.tsx';
 
 interface HeroSliderProps {
   items: CardItem[];
@@ -23,9 +24,11 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ items, onSelect }) => {
     return () => window.clearInterval(timer);
   }, [slides.length, paused]);
 
+  const loadingKey = useContext(CardLoadingContext);
   if (slides.length === 0) return null;
   const active = slides[index % slides.length];
   const heroImage = active.backdrop || active.poster;
+  const isLoading = Boolean(loadingKey && loadingKey === getCardKey(active));
 
   return (
     <section
@@ -37,11 +40,11 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ items, onSelect }) => {
       <div className="relative aspect-[16/9] sm:aspect-[16/8] lg:aspect-[16/7] max-h-[460px] w-full overflow-hidden">
         {heroImage ? (
           <img
-            key={`${active.id}-${heroImage}`}
+            key={`${active.id}-${index}-${heroImage}`}
             src={heroImage}
             alt={active.title}
             referrerPolicy="no-referrer"
-            className="imwbd-hero-img w-full h-full object-cover object-center"
+            className={`imwbd-hero-img ${paused ? 'is-paused' : ''} w-full h-full object-cover object-center`}
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-[#1b2127] to-[#0e1215]" />
@@ -89,11 +92,21 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ items, onSelect }) => {
           <div className="mt-4 flex items-center gap-3">
             <button
               type="button"
+              aria-busy={isLoading}
               onClick={() => onSelect(active)}
               className="imwbd-shine inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.97] shadow-[0_6px_22px_rgba(0,183,186,0.32)] transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Play className="w-4 h-4 fill-current" />
-              Watch &amp; Download
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Opening…
+                </>
+              ) : (
+                <>
+                  <Play className="w-4 h-4 fill-current" />
+                  Watch &amp; Download
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -120,17 +133,22 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ items, onSelect }) => {
             </div>
 
             <div className="flex items-center gap-1.5 absolute right-5 top-4 sm:bottom-3 sm:top-auto sm:left-1/2 sm:-translate-x-1/2 sm:right-auto">
-              {slides.map((s, i) => (
-                <button
-                  key={`${s.title}-${i}`}
-                  type="button"
-                  aria-label={`Slide ${i + 1}`}
-                  onClick={() => setIndex(i)}
-                  className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
-                    i === index ? 'w-6 bg-[#00b7ba]' : 'w-1.5 bg-white/30 hover:bg-white/60'
-                  }`}
-                />
-              ))}
+              {slides.map((s, i) => {
+                const isActive = i === index;
+                return (
+                  <button
+                    key={isActive ? `${s.title}-${i}-active-${index}` : `${s.title}-${i}`}
+                    type="button"
+                    aria-label={`Slide ${i + 1}`}
+                    onClick={() => setIndex(i)}
+                    className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
+                      isActive
+                        ? `w-7 bg-white/30 imwbd-dot-progress ${paused ? 'is-paused' : ''}`
+                        : 'w-1.5 bg-white/35 hover:bg-white/65'
+                    }`}
+                  />
+                );
+              })}
             </div>
           </>
         )}

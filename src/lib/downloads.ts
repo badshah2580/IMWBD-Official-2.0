@@ -61,6 +61,7 @@ interface IMWBDDownloadsPlugin {
   openFile(options: { id: string }): Promise<{ ok: boolean }>;
   openDownloadsFolder(): Promise<{ ok: boolean }>;
   getDownloads(): Promise<{ items: DownloadEntry[] }>;
+  setLandscapeFullscreen(options: { enabled: boolean }): Promise<{ ok: boolean }>;
   addListener(
     eventName: 'downloadProgress',
     listenerFunc: (entry: DownloadEntry) => void,
@@ -92,6 +93,45 @@ function getDesktopBridge(): DesktopDownloadsBridge | null {
   const w = window as unknown as { imwbdDesktop?: DesktopDownloadsBridge };
   if (w.imwbdDesktop?.isElectron) return w.imwbdDesktop;
   return null;
+}
+
+export function isMobileDevice(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (getDesktopBridge()) return false;
+  if (Capacitor.isNativePlatform()) return true;
+  const coarse =
+    typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  const mobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+  return coarse || mobileUa;
+}
+
+export async function setMobileFullscreenOrientation(landscape: boolean): Promise<void> {
+  if (!isMobileDevice()) return;
+
+  if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
+    try {
+      await AndroidDownloads.setLandscapeFullscreen({ enabled: landscape });
+    } catch {
+      // fall through to web API
+    }
+  }
+
+  try {
+    const orientation = window.screen?.orientation as
+      | (ScreenOrientation & {
+          lock?: (mode: string) => Promise<void>;
+          unlock?: () => void;
+        })
+      | undefined;
+    if (!orientation) return;
+    if (landscape && typeof orientation.lock === 'function') {
+      await orientation.lock('landscape');
+    } else if (!landscape && typeof orientation.unlock === 'function') {
+      orientation.unlock();
+    }
+  } catch {
+    // Web orientation lock may be restricted by browser; native Android plugin handles APK rotation
+  }
 }
 
 export function getDownloadPlatformMode(): 'electron' | 'android' | 'web' {

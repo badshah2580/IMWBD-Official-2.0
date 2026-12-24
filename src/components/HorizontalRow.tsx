@@ -28,7 +28,7 @@ export const HorizontalRow: React.FC<HorizontalRowProps> = ({
   };
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-3 imwbd-up-in">
       <div className="flex items-center justify-between gap-4">
         <h2 className="imwbd-section-head text-lg sm:text-xl font-bold text-[var(--text-primary)] tracking-tight">
           {title}

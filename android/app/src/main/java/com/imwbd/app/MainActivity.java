@@ -1,19 +1,149 @@
 package com.imwbd.app;
 
+import android.content.pm.ActivityInfo;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.webkit.WebChromeClient;
 import android.webkit.WebView;
+import android.widget.FrameLayout;
 import androidx.activity.OnBackPressedCallback;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebChromeClient;
 
 public class MainActivity extends BridgeActivity {
+    private FrameLayout customFullscreenContainer;
+    private View customFullscreenView;
+    private WebChromeClient.CustomViewCallback customFullscreenCallback;
+    private boolean exitingCustomFullscreen = false;
+
+    public void setLandscapeFullscreenMode(boolean enabled) {
+        runOnUiThread(() -> {
+            Window window = getWindow();
+            if (enabled) {
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                if (window != null) {
+                    WindowInsetsControllerCompat controller =
+                        WindowCompat.getInsetsController(window, window.getDecorView());
+                    if (controller != null) {
+                        controller.setSystemBarsBehavior(
+                            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                        );
+                        controller.hide(WindowInsetsCompat.Type.systemBars());
+                    }
+                }
+            } else {
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                if (window != null) {
+                    WindowInsetsControllerCompat controller =
+                        WindowCompat.getInsetsController(window, window.getDecorView());
+                    if (controller != null) {
+                        controller.show(WindowInsetsCompat.Type.systemBars());
+                    }
+                }
+            }
+        });
+    }
+
+    private void enterCustomFullscreen(View view, WebChromeClient.CustomViewCallback callback) {
+        runOnUiThread(() -> {
+            if (customFullscreenView != null) {
+                if (callback != null) {
+                    try {
+                        callback.onCustomViewHidden();
+                    } catch (Exception ignored) {
+                    }
+                }
+                return;
+            }
+            Window window = getWindow();
+            if (window == null) {
+                if (callback != null) callback.onCustomViewHidden();
+                return;
+            }
+            ViewGroup decorView = (ViewGroup) window.getDecorView();
+            FrameLayout container = new FrameLayout(this);
+            container.setBackgroundColor(Color.BLACK);
+            container.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            ));
+            container.addView(view, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            ));
+            decorView.addView(container);
+
+            customFullscreenContainer = container;
+            customFullscreenView = view;
+            customFullscreenCallback = callback;
+
+            setLandscapeFullscreenMode(true);
+        });
+    }
+
+    private void exitCustomFullscreen() {
+        runOnUiThread(() -> {
+            if (exitingCustomFullscreen) return;
+            exitingCustomFullscreen = true;
+            try {
+                if (customFullscreenContainer != null) {
+                    Window window = getWindow();
+                    if (window != null) {
+                        ViewGroup decorView = (ViewGroup) window.getDecorView();
+                        decorView.removeView(customFullscreenContainer);
+                    }
+                    customFullscreenContainer.removeAllViews();
+                    customFullscreenContainer = null;
+                }
+                customFullscreenView = null;
+                WebChromeClient.CustomViewCallback cb = customFullscreenCallback;
+                customFullscreenCallback = null;
+                if (cb != null) {
+                    try {
+                        cb.onCustomViewHidden();
+                    } catch (Exception ignored) {
+                    }
+                }
+                setLandscapeFullscreenMode(false);
+            } finally {
+                exitingCustomFullscreen = false;
+            }
+        });
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(IMWBDDownloadsPlugin.class);
         super.onCreate(savedInstanceState);
 
+        if (bridge != null && bridge.getWebView() != null) {
+            bridge.getWebView().setWebChromeClient(new BridgeWebChromeClient(bridge) {
+                @Override
+                public void onShowCustomView(View view, CustomViewCallback callback) {
+                    enterCustomFullscreen(view, callback);
+                }
+
+                @Override
+                public void onHideCustomView() {
+                    exitCustomFullscreen();
+                }
+            });
+        }
+
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                if (customFullscreenView != null) {
+                    exitCustomFullscreen();
+                    return;
+                }
+
                 WebView webView = bridge != null ? bridge.getWebView() : null;
                 if (webView == null) {
                     setEnabled(false);
@@ -39,5 +169,15 @@ public class MainActivity extends BridgeActivity {
                 );
             }
         });
+    }
+
+    @Override
+    public void onDestroy() {
+        if (customFullscreenView != null) {
+            exitCustomFullscreen();
+        } else {
+            setLandscapeFullscreenMode(false);
+        }
+        super.onDestroy();
     }
 }

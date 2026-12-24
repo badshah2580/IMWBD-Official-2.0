@@ -25,10 +25,10 @@ import { HorizontalRow } from './components/HorizontalRow.tsx';
 import { InAppDownloadModal } from './components/InAppDownloadModal.tsx';
 import { LibraryView } from './components/LibraryView.tsx';
 import { OfflineIndicator } from './components/OfflineIndicator.tsx';
-import { PosterCardSkeleton } from './components/PosterCard.tsx';
+import { CardLoadingContext, getCardKey, PosterCardSkeleton } from './components/PosterCard.tsx';
 import { SearchView } from './components/SearchView.tsx';
 import { SettingsView } from './components/SettingsView.tsx';
-import { getConfig, getHome, getTaxonomies } from './lib/api.ts';
+import { getConfig, getHome, getItemDetail, getTaxonomies } from './lib/api.ts';
 import { logoutAccount, type AuthSession } from './lib/auth.ts';
 import {
   closeInAppViewer,
@@ -46,6 +46,7 @@ import type {
   ConfigResponse,
   HistoryEntry,
   HomeResponse,
+  ItemDetail,
   TaxonomiesResponse,
 } from './types/imwbd.ts';
 
@@ -106,16 +107,54 @@ export default function App() {
   const [settings, setSettings] = useState<AppSettings>(() => getSettings());
   const [downloadsSnap, setDownloadsSnap] = useState(() => getDownloadsSnapshot());
   const [scrolled, setScrolled] = useState(false);
+  const [loadingCardKey, setLoadingCardKey] = useState<string | null>(null);
+  const preloadedDetailsRef = useRef<Map<string, ItemDetail>>(new Map());
+  const pendingSelectReqRef = useRef(0);
 
   useEffect(() => {
     applyTheme(settings.theme);
   }, [settings.theme]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 10);
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const p = Math.min(1, Math.max(0, y / max));
+      document.documentElement.style.setProperty('--scroll-p', p.toFixed(3));
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest?.('button, a.imwbd-shine') as HTMLElement | null;
+      if (!btn || btn.classList.contains('imwbd-card')) return;
+      if (btn.closest('header') && btn.querySelector('span.rounded-full')) return;
+      const rect = btn.getBoundingClientRect();
+      if (rect.width < 28 || rect.height < 24) return;
+      const computed = window.getComputedStyle(btn);
+      if (computed.position === 'static') {
+        btn.style.position = 'relative';
+      }
+      if (computed.overflow !== 'hidden') {
+        btn.style.overflow = 'hidden';
+      }
+      const size = Math.max(rect.width, rect.height);
+      const rip = document.createElement('span');
+      rip.className = 'imwbd-rip';
+      rip.style.width = `${size}px`;
+      rip.style.height = `${size}px`;
+      rip.style.left = `${e.clientX - rect.left - size / 2}px`;
+      rip.style.top = `${e.clientY - rect.top - size / 2}px`;
+      btn.appendChild(rip);
+      window.setTimeout(() => rip.remove(), 620);
+    };
+    document.addEventListener('pointerdown', onPointerDown, { passive: true });
+    return () => document.removeEventListener('pointerdown', onPointerDown);
   }, []);
 
   useEffect(() => {
@@ -280,19 +319,54 @@ export default function App() {
     setHistory(getHistory());
   };
 
-  const handleSelectCard = (item: CardItem) => {
-    const nextStack = [...cardStack, item];
+  const handleSelectCard = async (item: CardItem) => {
+    const key = getCardKey(item);
+    // Ignore duplicate tap on the card already loading
+    if (loadingCardKey === key) return;
+
+    const reqId = ++pendingSelectReqRef.current;
+    setLoadingCardKey(key);
+
+    // Keep the card animation visible briefly even when data is cached/ultra-fast
+    const minAnimationMs = 420;
+    const startTime = Date.now();
+    let loadedDetail: ItemDetail | null = null;
+
+    try {
+      loadedDetail = await getItemDetail(item.id, item.type, item.web_url);
+      preloadedDetailsRef.current.set(key, loadedDetail);
+    } catch {
+      // Fall through cleanly so DetailsView can display its normal error/retry UI
+    }
+
+    const elapsed = Date.now() - startTime;
+    if (elapsed < minAnimationMs) {
+      await new Promise((resolve) => window.setTimeout(resolve, minAnimationMs - elapsed));
+    }
+
+    // If user tapped another card in the meantime, discard this stale navigation
+    if (reqId !== pendingSelectReqRef.current) return;
+
+    setLoadingCardKey(null);
+    const cur = navStateRef.current;
+    const nextStack = [...cur.cardStack, item];
     setCardStack(nextStack);
     pushNavHistory({
-      activeTab,
+      activeTab: cur.activeTab,
       cardStack: nextStack,
-      genreFilter,
-      collectionFilter,
-      letterFilter,
+      genreFilter: cur.genreFilter,
+      collectionFilter: cur.collectionFilter,
+      letterFilter: cur.letterFilter,
     });
   };
 
+  const cancelPendingCardLoad = () => {
+    pendingSelectReqRef.current += 1;
+    setLoadingCardKey(null);
+  };
+
   const handleBackFromCard = () => {
+    cancelPendingCardLoad();
     if (!Capacitor.isNativePlatform() && window.history.state?.imwbd && (window.history.state?.cardStack?.length || 0) > 0) {
       window.history.back();
       return;
@@ -302,6 +376,7 @@ export default function App() {
   };
 
   const handleTabChange = (tab: NavTab) => {
+    cancelPendingCardLoad();
     let nextGenre = genreFilter;
     let nextCol = collectionFilter;
     let nextLetter = letterFilter;
@@ -331,6 +406,7 @@ export default function App() {
   };
 
   const handleBrowseGenre = (slug: string) => {
+    cancelPendingCardLoad();
     pushNavHistory({
       activeTab: 'all',
       cardStack: [],
@@ -398,6 +474,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col transition-colors duration-200">
+      <div className="imwbd-scroll-bar" aria-hidden="true" />
       {/* Desktop Top Navigation (Centered Logo) */}
       <header
         className={`imwbd-header ${scrolled ? 'is-scrolled' : ''} hidden md:block sticky top-0 z-40 bg-[var(--bg-header)] backdrop-blur-md border-b border-[var(--border-subtle)]`}
@@ -651,9 +728,11 @@ export default function App() {
           </div>
         )}
 
+        <CardLoadingContext.Provider value={loadingCardKey}>
         {selectedCard ? (
           <DetailsView
             card={selectedCard}
+            preloadedDetail={preloadedDetailsRef.current.get(getCardKey(selectedCard)) || null}
             preferredServer={settings.preferredServer}
             authUser={authSession?.user || null}
             authToken={authSession?.token || null}
@@ -921,6 +1000,7 @@ export default function App() {
             }}
           />
         )}
+        </CardLoadingContext.Provider>
       </main>
 
       {/* Mobile Bottom Navigation Bar */}

@@ -1,18 +1,32 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Film, Play, Star, Tv } from 'lucide-react';
 import type { CardItem } from '../types/imwbd.ts';
+
+export function getCardKey(item: Pick<CardItem, 'id' | 'type' | 'web_url'>): string {
+  return `${item.id}:${item.type}:${item.web_url || ''}`;
+}
+
+export const CardLoadingContext = createContext<string | null>(null);
 
 interface PosterCardProps {
   item: CardItem;
   onSelect: (item: CardItem) => void;
   compact?: boolean;
+  staggerIndex?: number;
 }
 
-export const PosterCard: React.FC<PosterCardProps> = ({ item, onSelect, compact = false }) => {
+export const PosterCard: React.FC<PosterCardProps> = ({
+  item,
+  onSelect,
+  compact = false,
+  staggerIndex,
+}) => {
   const [imgError, setImgError] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
   const posterRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
+  const loadingKey = useContext(CardLoadingContext);
+  const isLoading = Boolean(loadingKey && loadingKey === getCardKey(item));
 
   useEffect(() => {
     setImgError(false);
@@ -30,8 +44,8 @@ export const PosterCard: React.FC<PosterCardProps> = ({ item, onSelect, compact 
     const r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / Math.max(1, r.width);
     const y = (e.clientY - r.top) / Math.max(1, r.height);
-    el.style.setProperty('--ry', `${((x - 0.5) * 10).toFixed(2)}deg`);
-    el.style.setProperty('--rx', `${((0.5 - y) * 10).toFixed(2)}deg`);
+    el.style.setProperty('--ry', `${((x - 0.5) * 12).toFixed(2)}deg`);
+    el.style.setProperty('--rx', `${((0.5 - y) * 12).toFixed(2)}deg`);
     el.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
     el.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
   };
@@ -45,12 +59,18 @@ export const PosterCard: React.FC<PosterCardProps> = ({ item, onSelect, compact 
 
   const showFallback = !item.poster || imgError;
   const typeLabel = item.anime ? 'Anime' : item.type === 'tvshows' ? 'Series' : 'Movie';
+  const hasStagger = typeof staggerIndex === 'number';
+  const staggerStyle = hasStagger
+    ? ({ '--i': Math.min(staggerIndex, 10) } as React.CSSProperties)
+    : undefined;
 
   return (
     <button
       type="button"
       onClick={() => onSelect(item)}
-      className="imwbd-card group text-left flex flex-col w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b7ba] active:scale-[0.97] transition-transform duration-150 cursor-pointer"
+      aria-busy={isLoading}
+      style={staggerStyle}
+      className={`imwbd-card ${isLoading ? 'is-loading' : ''} ${hasStagger ? 'imwbd-card-stagger' : ''} group text-left flex flex-col w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b7ba] active:scale-[0.97] transition-transform duration-150 cursor-pointer`}
     >
       <div
         ref={posterRef}
@@ -85,13 +105,16 @@ export const PosterCard: React.FC<PosterCardProps> = ({ item, onSelect, compact 
           </div>
         )}
 
-        {/* Centered Play Icon Overlay on Hover */}
+        {/* Centered Play Icon Overlay on Hover / Tap / Preloading */}
         <div
           aria-hidden="true"
           className="imwbd-play-overlay absolute inset-0 z-[2] flex items-center justify-center pointer-events-none"
         >
-          <span className="imwbd-play-ring w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#00b7ba] text-[#04171a] flex items-center justify-center">
-            <Play className="w-5 h-5 fill-current ml-0.5" />
+          <span className="relative flex items-center justify-center">
+            {isLoading && <span className="imwbd-play-spinner" />}
+            <span className="imwbd-play-ring w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#00b7ba] text-[#04171a] flex items-center justify-center">
+              <Play className="w-5 h-5 fill-current ml-0.5" />
+            </span>
           </span>
         </div>
 
@@ -118,7 +141,9 @@ export const PosterCard: React.FC<PosterCardProps> = ({ item, onSelect, compact 
         <h3
           className={`${
             compact ? 'text-xs' : 'text-[13px]'
-          } font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 group-hover:text-[#00b7ba] transition-colors duration-200`}
+          } font-semibold leading-snug line-clamp-2 transition-colors duration-200 ${
+            isLoading ? 'text-[#00b7ba]' : 'text-[var(--text-primary)] group-hover:text-[#00b7ba]'
+          }`}
         >
           {item.title}
         </h3>
