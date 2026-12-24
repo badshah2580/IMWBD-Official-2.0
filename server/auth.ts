@@ -658,7 +658,7 @@ export async function handleRegister(req: Request, res: Response): Promise<void>
   const envAdminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   if (envAdminEmail && email === envAdminEmail) {
     res.status(403).json({
-      error: 'Administrator accounts must sign in with WordPress credentials.',
+      error: 'An account with this email already exists. Please sign in instead.',
     });
     return;
   }

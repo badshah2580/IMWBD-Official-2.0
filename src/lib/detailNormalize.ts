@@ -164,8 +164,9 @@ function normalizeServer(raw: Partial<ServerSource>): ServerSource | null {
   return server;
 }
 
-function normalizeLink(raw: Partial<DownloadLink>): DownloadLink | null {
-  const url = sanitizeUrl(decodeEntities(String(raw.url || '')));
+function normalizeLink(raw: Partial<DownloadLink> & { raw_url?: string }): DownloadLink | null {
+  const directUrl = sanitizeUrl(decodeEntities(String(raw.direct_url || raw.raw_url || '')));
+  const url = sanitizeUrl(decodeEntities(String(raw.url || ''))) || directUrl;
   if (!url) return null;
   const label = decodeEntities(String(raw.label || 'Download')).trim() || 'Download';
   const quality = decodeEntities(String(raw.quality || ''));
@@ -182,6 +183,7 @@ function normalizeLink(raw: Partial<DownloadLink>): DownloadLink | null {
     ...raw,
     label,
     url,
+    ...(directUrl ? { direct_url: directUrl } : {}),
     quality,
     lang,
     size,

@@ -15,6 +15,7 @@ import {
   Tv,
   X,
 } from 'lucide-react';
+import { AppAdGateModal } from './components/AppAdGateModal.tsx';
 import { AuthModal } from './components/AuthModal.tsx';
 import { BrowseView } from './components/BrowseView.tsx';
 import { ControlCenterView } from './components/ControlCenterView.tsx';
@@ -39,6 +40,8 @@ import {
   type DesktopDownloadsBridge,
 } from './lib/downloads.ts';
 import { applyTheme, getHistory, getSettings } from './lib/storage.ts';
+import { fetchAppAds, getCachedAppAds, hasActiveAppAds, subscribeAppAds } from './lib/appAds.ts';
+import type { AppAdsConfig } from './types/appAds.ts';
 import type { CcSection } from './types/controlCenter.ts';
 import type {
   AppSettings,
@@ -108,8 +111,19 @@ export default function App() {
   const [downloadsSnap, setDownloadsSnap] = useState(() => getDownloadsSnapshot());
   const [scrolled, setScrolled] = useState(false);
   const [loadingCardKey, setLoadingCardKey] = useState<string | null>(null);
+  const [appAds, setAppAds] = useState<AppAdsConfig>(() => getCachedAppAds());
+  const [contentAdGate, setContentAdGate] = useState<{
+    card: CardItem;
+    reqId: number;
+    ready: boolean;
+  } | null>(null);
   const preloadedDetailsRef = useRef<Map<string, ItemDetail>>(new Map());
   const pendingSelectReqRef = useRef(0);
+
+  useEffect(() => {
+    fetchAppAds().then(setAppAds).catch(() => {});
+    return subscribeAppAds(setAppAds);
+  }, []);
 
   useEffect(() => {
     applyTheme(settings.theme);
@@ -180,6 +194,7 @@ export default function App() {
     collectionFilter,
     letterFilter,
     showAuthModal,
+    contentAdGate,
   });
   navStateRef.current = {
     activeTab,
@@ -188,6 +203,7 @@ export default function App() {
     collectionFilter,
     letterFilter,
     showAuthModal,
+    contentAdGate,
   };
 
   const pushNavHistory = useCallback((next: Omit<NavHistoryState, 'imwbd'>) => {
@@ -257,6 +273,12 @@ export default function App() {
         document.exitFullscreen().catch(() => {});
         return true;
       }
+      if (navStateRef.current.contentAdGate) {
+        pendingSelectReqRef.current += 1;
+        setContentAdGate(null);
+        setLoadingCardKey(null);
+        return true;
+      }
       if (navStateRef.current.showAuthModal) {
         setShowAuthModal(false);
         return true;
@@ -319,6 +341,22 @@ export default function App() {
     setHistory(getHistory());
   };
 
+  const pushSelectedCard = useCallback(
+    (item: CardItem) => {
+      const cur = navStateRef.current;
+      const nextStack = [...cur.cardStack, item];
+      setCardStack(nextStack);
+      pushNavHistory({
+        activeTab: cur.activeTab,
+        cardStack: nextStack,
+        genreFilter: cur.genreFilter,
+        collectionFilter: cur.collectionFilter,
+        letterFilter: cur.letterFilter,
+      });
+    },
+    [pushNavHistory],
+  );
+
   const handleSelectCard = async (item: CardItem) => {
     const key = getCardKey(item);
     // Ignore duplicate tap on the card already loading
@@ -327,13 +365,26 @@ export default function App() {
     const reqId = ++pendingSelectReqRef.current;
     setLoadingCardKey(key);
 
+    if (hasActiveAppAds(appAds)) {
+      setContentAdGate({ card: item, reqId, ready: false });
+      try {
+        const loadedDetail = await getItemDetail(item.id, item.type, item.web_url);
+        preloadedDetailsRef.current.set(key, loadedDetail);
+      } catch {
+        // Fall through cleanly so DetailsView shows its normal error/retry UI
+      }
+      if (reqId !== pendingSelectReqRef.current) return;
+      setLoadingCardKey(null);
+      setContentAdGate((prev) => (prev && prev.reqId === reqId ? { ...prev, ready: true } : prev));
+      return;
+    }
+
     // Keep the card animation visible briefly even when data is cached/ultra-fast
     const minAnimationMs = 420;
     const startTime = Date.now();
-    let loadedDetail: ItemDetail | null = null;
 
     try {
-      loadedDetail = await getItemDetail(item.id, item.type, item.web_url);
+      const loadedDetail = await getItemDetail(item.id, item.type, item.web_url);
       preloadedDetailsRef.current.set(key, loadedDetail);
     } catch {
       // Fall through cleanly so DetailsView can display its normal error/retry UI
@@ -348,22 +399,29 @@ export default function App() {
     if (reqId !== pendingSelectReqRef.current) return;
 
     setLoadingCardKey(null);
-    const cur = navStateRef.current;
-    const nextStack = [...cur.cardStack, item];
-    setCardStack(nextStack);
-    pushNavHistory({
-      activeTab: cur.activeTab,
-      cardStack: nextStack,
-      genreFilter: cur.genreFilter,
-      collectionFilter: cur.collectionFilter,
-      letterFilter: cur.letterFilter,
-    });
+    pushSelectedCard(item);
   };
 
   const cancelPendingCardLoad = () => {
     pendingSelectReqRef.current += 1;
     setLoadingCardKey(null);
+    setContentAdGate(null);
   };
+
+  const handleCompleteContentAd = useCallback(() => {
+    const pending = navStateRef.current.contentAdGate;
+    setContentAdGate(null);
+    setLoadingCardKey(null);
+    if (pending && pending.reqId === pendingSelectReqRef.current) {
+      pushSelectedCard(pending.card);
+    }
+  }, [pushSelectedCard]);
+
+  const handleCancelContentAd = useCallback(() => {
+    pendingSelectReqRef.current += 1;
+    setContentAdGate(null);
+    setLoadingCardKey(null);
+  }, []);
 
   const handleBackFromCard = () => {
     cancelPendingCardLoad();
@@ -736,6 +794,7 @@ export default function App() {
             preferredServer={settings.preferredServer}
             authUser={authSession?.user || null}
             authToken={authSession?.token || null}
+            appAds={appAds}
             onBack={handleBackFromCard}
             onSelectCard={handleSelectCard}
             onBrowseGenre={handleBrowseGenre}
@@ -1050,6 +1109,17 @@ export default function App() {
               recordWebDownloadEntry(downloadsSnap.viewer.url, downloadsSnap.viewer.title);
             }
           }}
+        />
+      )}
+
+      {contentAdGate && (
+        <AppAdGateModal
+          mode="content"
+          title={contentAdGate.card.title}
+          config={appAds}
+          contentReady={contentAdGate.ready}
+          onComplete={handleCompleteContentAd}
+          onCancel={handleCancelContentAd}
         />
       )}
 

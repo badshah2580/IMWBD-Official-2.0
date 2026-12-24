@@ -11936,6 +11936,19 @@ var ArrowLeft = createLucideIcon("arrow-left", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ArrowRight = createLucideIcon("arrow-right", [["path", {
+	d: "M5 12h14",
+	key: "1ays0h"
+}], ["path", {
+	d: "m12 5 7 7-7 7",
+	key: "xquz4c"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var BookmarkCheck = createLucideIcon("bookmark-check", [["path", {
 	d: "m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z",
 	key: "169p4p"
@@ -12488,6 +12501,26 @@ var Maximize = createLucideIcon("maximize", [
 	["path", {
 		d: "M16 21h3a2 2 0 0 0 2-2v-3",
 		key: "18trek"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Megaphone = createLucideIcon("megaphone", [
+	["path", {
+		d: "M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
+		key: "q8bfy3"
+	}],
+	["path", {
+		d: "M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14",
+		key: "1853fq"
+	}],
+	["path", {
+		d: "M8 6v8",
+		key: "15ugcq"
 	}]
 ]);
 /**
@@ -13141,6 +13174,521 @@ var Youtube = createLucideIcon("youtube", [["path", {
 	d: "m10 15 5-3-5-3z",
 	key: "1jp15x"
 }]]);
+// src/types/appAds.ts
+var DEFAULT_APP_ADS = {
+	enabled: false,
+	interstitialCode: "",
+	interstitialLink: "",
+	step1Code: "",
+	step1Link: "",
+	step2Code: "",
+	step2Link: "",
+	step3Code: "",
+	step3Link: "",
+	updatedAt: 0
+};
+// src/lib/appAds.ts
+var STORAGE_KEY$1 = "imwbd_app_ads_v1";
+var UPDATE_EVENT = "imwbd:app-ads-updated";
+var API_BASE$3 = "bdruby55@".trim().replace(/\/$/, "");
+var MAX_CODE_LEN = 3e4;
+var MAX_LINK_LEN = 2e3;
+function sanitizeHttpUrl(raw) {
+	const trimmed = (raw || "").trim();
+	if (!trimmed) return "";
+	try {
+		const parsed = new URL(trimmed);
+		return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.toString() : "";
+	} catch {
+		return "";
+	}
+}
+function isPlainImageUrl(raw) {
+	const trimmed = (raw || "").trim();
+	if (!trimmed || /[\s<>]/.test(trimmed)) return false;
+	const safe = sanitizeHttpUrl(trimmed);
+	if (!safe) return false;
+	try {
+		const parsed = new URL(safe);
+		return /\.(png|jpe?g|webp|gif|avif|svg)$/i.test(parsed.pathname);
+	} catch {
+		return false;
+	}
+}
+function normalizeAppAdsConfig(raw) {
+	if (!raw || typeof raw !== "object") return { ...DEFAULT_APP_ADS };
+	const obj = raw;
+	const str = (key, max) => typeof obj[key] === "string" ? obj[key].trim().slice(0, max) : "";
+	return {
+		enabled: Boolean(obj.enabled),
+		interstitialCode: str("interstitialCode", MAX_CODE_LEN),
+		interstitialLink: sanitizeHttpUrl(str("interstitialLink", MAX_LINK_LEN)),
+		step1Code: str("step1Code", MAX_CODE_LEN),
+		step1Link: sanitizeHttpUrl(str("step1Link", MAX_LINK_LEN)),
+		step2Code: str("step2Code", MAX_CODE_LEN),
+		step2Link: sanitizeHttpUrl(str("step2Link", MAX_LINK_LEN)),
+		step3Code: str("step3Code", MAX_CODE_LEN),
+		step3Link: sanitizeHttpUrl(str("step3Link", MAX_LINK_LEN)),
+		updatedAt: typeof obj.updatedAt === "number" && Number.isFinite(obj.updatedAt) ? obj.updatedAt : 0
+	};
+}
+function hasActiveAppAds(cfg) {
+	if (!cfg || !cfg.enabled) return false;
+	return Boolean(cfg.interstitialCode.trim() || cfg.step1Code.trim() || cfg.step2Code.trim() || cfg.step3Code.trim());
+}
+function getCachedAppAds() {
+	if (typeof window === "undefined") return { ...DEFAULT_APP_ADS };
+	try {
+		const raw = window.localStorage.getItem(STORAGE_KEY$1);
+		if (!raw) return { ...DEFAULT_APP_ADS };
+		return normalizeAppAdsConfig(JSON.parse(raw));
+	} catch {
+		return { ...DEFAULT_APP_ADS };
+	}
+}
+function setCachedAppAds(cfg) {
+	if (typeof window === "undefined") return;
+	try {
+		window.localStorage.setItem(STORAGE_KEY$1, JSON.stringify(cfg));
+	} catch {}
+	window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: cfg }));
+}
+function subscribeAppAds(listener) {
+	if (typeof window === "undefined") return () => {};
+	const handler = (ev) => {
+		const custom = ev;
+		listener(custom.detail ? normalizeAppAdsConfig(custom.detail) : getCachedAppAds());
+	};
+	window.addEventListener(UPDATE_EVENT, handler);
+	return () => window.removeEventListener(UPDATE_EVENT, handler);
+}
+function hasServerApi() {
+	return !Capacitor.isNativePlatform() || Boolean(API_BASE$3);
+}
+async function fetchAppAds() {
+	const cached = getCachedAppAds();
+	if (!hasServerApi()) return cached;
+	try {
+		const res = await fetch(`${API_BASE$3}/api/app-ads`, {
+			method: "GET",
+			cache: "no-store",
+			headers: { Accept: "application/json" }
+		});
+		if (!res.ok) return cached;
+		if (!(res.headers.get("content-type") || "").toLowerCase().includes("application/json")) return cached;
+		const normalized = normalizeAppAdsConfig(await res.json());
+		setCachedAppAds(normalized);
+		return normalized;
+	} catch {
+		return cached;
+	}
+}
+async function saveAppAds(token, draft) {
+	const normalized = normalizeAppAdsConfig({
+		...draft,
+		updatedAt: Date.now()
+	});
+	if (!hasServerApi()) {
+		setCachedAppAds(normalized);
+		return {
+			config: normalized,
+			savedToServer: false
+		};
+	}
+	if (!token) {
+		setCachedAppAds(normalized);
+		return {
+			config: normalized,
+			savedToServer: false
+		};
+	}
+	const res = await fetch(`${API_BASE$3}/api/app-ads`, {
+		method: "POST",
+		cache: "no-store",
+		credentials: "same-origin",
+		headers: {
+			Authorization: `Bearer ${token}`,
+			"Content-Type": "application/json",
+			Accept: "application/json"
+		},
+		body: JSON.stringify(normalized)
+	});
+	if (!res.ok) {
+		const text = await res.text().catch(() => "");
+		let msg = "Could not save app ad settings.";
+		try {
+			const parsed = JSON.parse(text);
+			if (parsed.error) msg = parsed.error;
+		} catch {}
+		throw new Error(msg);
+	}
+	const savedJson = await res.json().catch(() => normalized);
+	const finalCfg = normalizeAppAdsConfig(savedJson?.config ?? savedJson);
+	setCachedAppAds(finalCfg);
+	return {
+		config: finalCfg,
+		savedToServer: true
+	};
+}
+// node_modules/react/cjs/react-jsx-runtime.production.js
+/**
+* @license React
+* react-jsx-runtime.production.js
+*
+* Copyright (c) Meta Platforms, Inc. and affiliates.
+*
+* This source code is licensed under the MIT license found in the
+* LICENSE file in the root directory of this source tree.
+*/
+var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
+	function jsxProd(type, config, maybeKey) {
+		var key = null;
+		void 0 !== maybeKey && (key = "" + maybeKey);
+		void 0 !== config.key && (key = "" + config.key);
+		if ("key" in config) {
+			maybeKey = {};
+			for (var propName in config) "key" !== propName && (maybeKey[propName] = config[propName]);
+		} else maybeKey = config;
+		config = maybeKey.ref;
+		return {
+			$$typeof: REACT_ELEMENT_TYPE,
+			type,
+			key,
+			ref: void 0 !== config ? config : null,
+			props: maybeKey
+		};
+	}
+	exports.Fragment = Symbol.for("react.fragment");
+	exports.jsx = jsxProd;
+	exports.jsxs = jsxProd;
+}));
+// src/components/AppAdGateModal.tsx
+var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
+	module.exports = require_react_jsx_runtime_production();
+})))();
+function buildAdDocument(rawCode) {
+	return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: #e9edf0;
+    font-family: system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+  img, iframe, video {
+    max-width: 100%;
+    max-height: 100%;
+    height: auto;
+    border: 0;
+  }
+</style>
+</head>
+<body>${rawCode}</body>
+</html>`;
+}
+function resolveFirstAd(cfg) {
+	const candidates = [
+		[cfg.interstitialCode, cfg.interstitialLink],
+		[cfg.step1Code, cfg.step1Link],
+		[cfg.step2Code, cfg.step2Link],
+		[cfg.step3Code, cfg.step3Link]
+	];
+	for (const [code, link] of candidates) if (code.trim()) return {
+		code: code.trim(),
+		link: link.trim()
+	};
+	return {
+		code: "",
+		link: ""
+	};
+}
+function buildSteps(mode, cfg) {
+	const fallback = resolveFirstAd(cfg);
+	const introCode = cfg.interstitialCode.trim() || fallback.code;
+	const introLink = cfg.interstitialCode.trim() ? cfg.interstitialLink : fallback.link;
+	if (mode === "content") return [{
+		key: "content-intro",
+		label: "Sponsored",
+		heading: "Opening content in a moment",
+		seconds: 8,
+		code: introCode,
+		link: introLink
+	}];
+	return [
+		{
+			key: "dl-intro",
+			label: "Sponsored",
+			heading: "Preparing your download",
+			seconds: 8,
+			code: introCode,
+			link: introLink
+		},
+		{
+			key: "dl-step-1",
+			label: "Step 1 of 3",
+			heading: "Generating download link",
+			seconds: 10,
+			code: cfg.step1Code.trim() || introCode,
+			link: cfg.step1Code.trim() ? cfg.step1Link : introLink
+		},
+		{
+			key: "dl-step-2",
+			label: "Step 2 of 3",
+			heading: "Verifying download mirror",
+			seconds: 10,
+			code: cfg.step2Code.trim() || introCode,
+			link: cfg.step2Code.trim() ? cfg.step2Link : introLink
+		},
+		{
+			key: "dl-step-3",
+			label: "Step 3 of 3",
+			heading: "Almost ready to download",
+			seconds: 10,
+			code: cfg.step3Code.trim() || introCode,
+			link: cfg.step3Code.trim() ? cfg.step3Link : introLink
+		}
+	];
+}
+var AppAdGateModal = ({ mode, title, config, contentReady = true, onComplete, onCancel }) => {
+	const steps = import_react.useMemo(() => buildSteps(mode, config), [mode, config]);
+	const [stepIndex, setStepIndex] = import_react.useState(0);
+	const [remaining, setRemaining] = import_react.useState(steps[0]?.seconds ?? 8);
+	const finishedRef = import_react.useRef(false);
+	const step = steps[stepIndex] || steps[0];
+	const isLastStep = stepIndex >= steps.length - 1;
+	import_react.useEffect(() => {
+		const prev = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") onCancel();
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.body.style.overflow = prev;
+			window.removeEventListener("keydown", onKeyDown);
+		};
+	}, [onCancel]);
+	import_react.useEffect(() => {
+		setRemaining(step.seconds);
+	}, [stepIndex, step.seconds]);
+	import_react.useEffect(() => {
+		if (remaining <= 0) return;
+		const timer = window.setTimeout(() => {
+			setRemaining((prev) => Math.max(0, prev - 1));
+		}, 1e3);
+		return () => window.clearTimeout(timer);
+	}, [remaining]);
+	import_react.useEffect(() => {
+		if (remaining > 0) return;
+		if (mode === "content") {
+			if (!contentReady) return;
+			if (!finishedRef.current) {
+				finishedRef.current = true;
+				onComplete();
+			}
+			return;
+		}
+		const advanceTimer = window.setTimeout(() => {
+			if (isLastStep) {
+				if (!finishedRef.current) {
+					finishedRef.current = true;
+					onComplete();
+				}
+			} else setStepIndex((prev) => Math.min(steps.length - 1, prev + 1));
+		}, 350);
+		return () => window.clearTimeout(advanceTimer);
+	}, [
+		remaining,
+		mode,
+		contentReady,
+		isLastStep,
+		steps.length,
+		onComplete
+	]);
+	const handleManualNext = () => {
+		if (remaining > 0) return;
+		if (isLastStep) {
+			if (mode === "content" && !contentReady) return;
+			if (!finishedRef.current) {
+				finishedRef.current = true;
+				onComplete();
+			}
+		} else setStepIndex((prev) => Math.min(steps.length - 1, prev + 1));
+	};
+	const progressPct = step.seconds > 0 ? Math.min(100, Math.round((step.seconds - remaining) / step.seconds * 100)) : 100;
+	const ringRadius = 22;
+	const ringCirc = 2 * Math.PI * ringRadius;
+	const ringOffset = ringCirc * (1 - progressPct / 100);
+	const safeBannerLink = sanitizeHttpUrl(step.link);
+	const isImage = isPlainImageUrl(step.code);
+	const adSrcDoc = import_react.useMemo(() => isImage ? "" : buildAdDocument(step.code), [isImage, step.code]);
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 imwbd-view-in",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": step.heading,
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "w-full max-w-xl rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] overflow-hidden shadow-2xl flex flex-col max-h-[92vh]",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "px-4 py-3 bg-[var(--bg-surface-2)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00b7ba]",
+							children: step.label
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-sm font-bold text-[var(--text-primary)] truncate",
+							children: title
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onCancel,
+						"aria-label": "Cancel",
+						className: "min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-3)] cursor-pointer shrink-0",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-5 h-5" })
+					})]
+				}),
+				steps.length > 1 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "px-4 pt-3.5 flex items-center gap-2",
+					children: steps.map((s, idx) => {
+						const done = idx < stepIndex;
+						const current = idx === stepIndex;
+						return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "flex-1 h-1.5 rounded-full overflow-hidden bg-[var(--bg-surface-2)]",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: `h-full rounded-full transition-all duration-300 ${done ? "bg-[#00b7ba] w-full" : current ? "bg-[#00b7ba]" : "w-0"}`,
+								style: current ? { width: `${progressPct}%` } : void 0
+							})
+						}, s.key);
+					})
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "p-4 sm:p-5 space-y-4 overflow-y-auto flex-1",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-3.5 p-3.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "relative w-14 h-14 shrink-0 flex items-center justify-center",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+								className: "w-14 h-14 -rotate-90",
+								viewBox: "0 0 56 56",
+								"aria-hidden": "true",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+									cx: "28",
+									cy: "28",
+									r: ringRadius,
+									fill: "none",
+									stroke: "currentColor",
+									strokeWidth: "4",
+									className: "text-[var(--bg-surface-2)]"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+									cx: "28",
+									cy: "28",
+									r: ringRadius,
+									fill: "none",
+									stroke: "#00b7ba",
+									strokeWidth: "4",
+									strokeLinecap: "round",
+									strokeDasharray: ringCirc,
+									strokeDashoffset: ringOffset,
+									className: "transition-all duration-500 ease-linear"
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "absolute inset-0 flex items-center justify-center text-base font-bold text-[var(--text-primary)] tabular-nums",
+								children: remaining > 0 ? remaining : !contentReady && mode === "content" ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin text-[#00b7ba]" }) : "0"
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "min-w-0 flex-1 space-y-1",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-sm font-bold text-[var(--text-primary)]",
+									children: remaining > 0 ? step.heading : mode === "content" && !contentReady ? "Finishing load…" : isLastStep ? mode === "download" ? "Redirecting to download…" : "Opening content…" : "Moving to next step…"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-[var(--text-muted)] tabular-nums",
+									children: remaining > 0 ? `Please wait ${remaining} second${remaining === 1 ? "" : "s"}` : mode === "content" && !contentReady ? "Almost ready" : "Ready to continue"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "w-full h-1.5 rounded-full bg-[var(--bg-surface-2)] overflow-hidden",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "h-full bg-[#00b7ba] rounded-full transition-all duration-500 ease-linear",
+										style: { width: `${progressPct}%` }
+									})
+								})
+							]
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "w-full min-h-[220px] sm:min-h-[260px] rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] overflow-hidden flex items-center justify-center",
+						children: isImage ? safeBannerLink ? /* @__PURE__ */ import_jsx_runtime.jsx("a", {
+							href: safeBannerLink,
+							target: "_blank",
+							rel: "noopener noreferrer",
+							className: "block w-full h-full flex items-center justify-center",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+								src: step.code,
+								alt: "Sponsored",
+								referrerPolicy: "no-referrer",
+								className: "max-w-full max-h-[340px] object-contain"
+							})
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+							src: step.code,
+							alt: "Sponsored",
+							referrerPolicy: "no-referrer",
+							className: "max-w-full max-h-[340px] object-contain"
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("iframe", {
+							title: step.label,
+							srcDoc: adSrcDoc,
+							sandbox: "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms",
+							referrerPolicy: "no-referrer",
+							className: "w-full h-[260px] sm:h-[300px] border-0 bg-transparent"
+						}, step.key)
+					})]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "px-4 py-3 bg-[var(--bg-surface-2)] border-t border-[var(--border-subtle)] flex items-center justify-between gap-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onCancel,
+						className: "min-h-[40px] px-4 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer",
+						children: "Cancel"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						disabled: remaining > 0 || mode === "content" && !contentReady,
+						onClick: handleManualNext,
+						className: "inline-flex items-center gap-1.5 min-h-[40px] px-5 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs sm:text-sm font-semibold hover:bg-[#19c8cb] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer",
+						children: remaining > 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+							className: "tabular-nums",
+							children: [
+								"Wait ",
+								remaining,
+								"s…"
+							]
+						}) : isLastStep ? mode === "download" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-4 h-4" }), "Go to Download"] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-4 h-4" }), "Open Content"] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
+							"Next (",
+							stepIndex + 2,
+							"/",
+							steps.length,
+							")",
+							/* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-4 h-4" })
+						] })
+					})]
+				})
+			]
+		})
+	});
+};
 // src/lib/detailNormalize.ts
 var SITE_BASE$2 = "https://imwbd.zhlaundry.com";
 var DEFAULT_IFRAME_SANDBOX = "allow-scripts allow-same-origin allow-forms allow-presentation";
@@ -13272,7 +13820,8 @@ function normalizeServer(raw) {
 	return server;
 }
 function normalizeLink(raw) {
-	const url = sanitizeUrl$2(decodeEntities$2(String(raw.url || "")));
+	const directUrl = sanitizeUrl$2(decodeEntities$2(String(raw.direct_url || raw.raw_url || "")));
+	const url = sanitizeUrl$2(decodeEntities$2(String(raw.url || ""))) || directUrl;
 	if (!url) return null;
 	const label = decodeEntities$2(String(raw.label || "Download")).trim() || "Download";
 	const quality = decodeEntities$2(String(raw.quality || ""));
@@ -13287,6 +13836,7 @@ function normalizeLink(raw) {
 		...raw,
 		label,
 		url,
+		...directUrl ? { direct_url: directUrl } : {},
 		quality,
 		lang,
 		size,
@@ -14656,43 +15206,7 @@ async function logoutAccount(token) {
 		headers: { Authorization: `Bearer ${token}` }
 	}).catch(() => {});
 }
-// node_modules/react/cjs/react-jsx-runtime.production.js
-/**
-* @license React
-* react-jsx-runtime.production.js
-*
-* Copyright (c) Meta Platforms, Inc. and affiliates.
-*
-* This source code is licensed under the MIT license found in the
-* LICENSE file in the root directory of this source tree.
-*/
-var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((exports) => {
-	var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
-	function jsxProd(type, config, maybeKey) {
-		var key = null;
-		void 0 !== maybeKey && (key = "" + maybeKey);
-		void 0 !== config.key && (key = "" + config.key);
-		if ("key" in config) {
-			maybeKey = {};
-			for (var propName in config) "key" !== propName && (maybeKey[propName] = config[propName]);
-		} else maybeKey = config;
-		config = maybeKey.ref;
-		return {
-			$$typeof: REACT_ELEMENT_TYPE,
-			type,
-			key,
-			ref: void 0 !== config ? config : null,
-			props: maybeKey
-		};
-	}
-	exports.Fragment = Symbol.for("react.fragment");
-	exports.jsx = jsxProd;
-	exports.jsxs = jsxProd;
-}));
 // src/components/AuthModal.tsx
-var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
-	module.exports = require_react_jsx_runtime_production();
-})))();
 var AuthModal = ({ onClose, onAuthenticated }) => {
 	const [mode, setMode] = import_react.useState("login");
 	const [name, setName] = import_react.useState("");
@@ -14729,7 +15243,7 @@ var AuthModal = ({ onClose, onAuthenticated }) => {
 						children: mode === "login" ? /* @__PURE__ */ import_jsx_runtime.jsx(LogIn, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(UserPlus, { className: "w-4 h-4" })
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 						className: "text-base font-bold text-[var(--text-primary)]",
-						children: mode === "login" ? "Sign In to IMWBD" : "Create App Account"
+						children: mode === "login" ? "Sign In to IMWBD" : "Create Account"
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
@@ -14788,7 +15302,7 @@ var AuthModal = ({ onClose, onAuthenticated }) => {
 								className: "block space-y-1.5",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-xs font-medium text-[var(--text-muted)]",
-									children: mode === "login" ? "Email or WordPress Username" : "Email Address"
+									children: mode === "login" ? "Email or Username" : "Email Address"
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "relative flex items-center",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Mail, { className: "w-4 h-4 text-[var(--text-muted)] absolute left-3.5 pointer-events-none" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
@@ -14842,7 +15356,7 @@ var AuthModal = ({ onClose, onAuthenticated }) => {
 								type: "submit",
 								disabled: loading,
 								className: "w-full min-h-[46px] rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] disabled:opacity-60 transition-colors cursor-pointer",
-								children: loading ? "Verifying…" : mode === "login" ? "Sign In" : "Create User Account"
+								children: loading ? "Verifying…" : mode === "login" ? "Sign In" : "Create Account"
 							})
 						]
 					}),
@@ -14850,7 +15364,7 @@ var AuthModal = ({ onClose, onAuthenticated }) => {
 						className: "p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-start gap-2.5",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-4 h-4 text-[#00b7ba] shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-[11px] text-[var(--text-muted)] leading-relaxed",
-							children: "WordPress accounts are verified directly against IMWBD. Admin accounts unlock the Admin Control Panel inside Settings; regular accounts keep all their existing app data."
+							children: "Sign in to sync your account and continue watching across your devices."
 						})]
 					})
 				]
@@ -17121,14 +17635,18 @@ var CcSettingsView = ({ token, onHasKeyChange, onToast, onSessionExpired }) => {
 	const [dirty, setDirty] = import_react.useState(false);
 	const [error, setError] = import_react.useState("");
 	const [form, setForm] = import_react.useState({});
+	const [appAds, setAppAds] = import_react.useState({ ...DEFAULT_APP_ADS });
+	const [adsDirty, setAdsDirty] = import_react.useState(false);
 	import_react.useEffect(() => {
 		let active = true;
 		setLoading(true);
 		setError("");
-		ccAction(token, "settings_get").then((res) => {
+		Promise.all([ccAction(token, "settings_get"), fetchAppAds().catch(() => ({ ...DEFAULT_APP_ADS }))]).then(([res, adsCfg]) => {
 			if (!active) return;
 			setForm(res || {});
+			setAppAds(adsCfg || { ...DEFAULT_APP_ADS });
 			setDirty(false);
+			setAdsDirty(false);
 		}).catch((err) => {
 			if (!active) return;
 			const msg = err instanceof Error ? err.message : "Could not load settings.";
@@ -17151,16 +17669,28 @@ var CcSettingsView = ({ token, onHasKeyChange, onToast, onSessionExpired }) => {
 		}));
 		setDirty(true);
 	};
+	const setAdVal = (key, value) => {
+		setAppAds((prev) => ({
+			...prev,
+			[key]: value
+		}));
+		setAdsDirty(true);
+	};
 	const handleSave = async () => {
 		setSaving(true);
 		try {
 			const payload = {};
 			for (const [k, v] of Object.entries(form)) payload[k] = v === void 0 ? "" : String(v);
-			const saved = await ccAction(token, "settings_save", payload);
+			const [saved, savedAds] = await Promise.all([dirty ? ccAction(token, "settings_save", payload) : Promise.resolve(form), adsDirty ? saveAppAds(token, appAds) : Promise.resolve({
+				config: appAds,
+				savedToServer: true
+			})]);
 			setForm(saved || form);
+			setAppAds(savedAds.config);
 			setDirty(false);
+			setAdsDirty(false);
 			onHasKeyChange(Boolean(String(saved?.tmdb_key || "").trim()));
-			onToast("Site settings saved");
+			onToast(adsDirty && !savedAds.savedToServer ? "Settings saved (app ads saved on this device)" : "Site settings saved");
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : "Could not save settings.";
 			if (err instanceof Error && err.name === "CcSessionExpiredError") {
@@ -17254,14 +17784,109 @@ var CcSettingsView = ({ token, onHasKeyChange, onToast, onSessionExpired }) => {
 							className: "sm:col-span-2",
 							children: checkField("fj_auto", "Fetch links automatically after import and on publish")
 						}),
-						inputField("sh_api", "Shortener API URL ({key} = API key, {url} = long link)", "https://yourshortener.com/api?api={key}&url={url}&format=text", true),
-						inputField("sh_key", "Shortener API key", "", true),
+						inputField("sh_api", "Website Shortener API URL ({key} = API key, {url} = long link)", "https://yourshortener.com/api?api={key}&url={url}&format=text", true),
+						inputField("sh_key", "Website Shortener API key", "", true),
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "sm:col-span-2",
-							children: checkField("sh_on", "Send every download button through shortener first")
+							children: checkField("sh_on", "Use shortener on website download buttons")
 						})
 					]
 				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[#00b7ba]/40 space-y-4",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-center justify-between gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Megaphone, { className: "w-4 h-4 text-[#00b7ba]" }), /* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "text-sm font-bold text-[var(--text-primary)]",
+								children: "App Ads & Countdown"
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-[11px] font-medium text-[var(--text-muted)]",
+							children: "App only (no short links)"
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-xs text-[var(--text-muted)] leading-relaxed",
+						children: "When enabled with ad code or a banner image URL, tapping a title shows an 8-second ad before opening, and tapping Download shows the 8-second ad followed by three 10-second countdown ad pages before going straight to download. When off or empty, no ads or countdown pages are shown."
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+						className: "flex items-center gap-2.5 text-xs font-semibold text-[var(--text-primary)] cursor-pointer py-1",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "checkbox",
+							checked: appAds.enabled,
+							onChange: (e) => setAdVal("enabled", e.target.checked),
+							className: "w-4 h-4 accent-[#00b7ba]"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Enable in-app ad countdowns" })]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-1 gap-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "p-3.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-2.5",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-xs font-semibold text-[var(--text-primary)]",
+									children: "8-Second Ad (before Content Page & start of Download)"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+									rows: 3,
+									value: appAds.interstitialCode,
+									onChange: (e) => setAdVal("interstitialCode", e.target.value),
+									placeholder: "Paste HTML/JS ad code OR a banner image URL (https://.../banner.jpg)",
+									className: "w-full p-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)] placeholder:font-sans focus:outline-none focus:border-[#00b7ba]"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "url",
+									value: appAds.interstitialLink,
+									onChange: (e) => setAdVal("interstitialLink", e.target.value),
+									placeholder: "Optional click URL (used when pasting a banner image URL)",
+									className: "w-full min-h-[38px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
+								})
+							]
+						}), [
+							[
+								"step1Code",
+								"step1Link",
+								"Countdown Page 1 / 3 (10 seconds)"
+							],
+							[
+								"step2Code",
+								"step2Link",
+								"Countdown Page 2 / 3 (10 seconds)"
+							],
+							[
+								"step3Code",
+								"step3Link",
+								"Countdown Page 3 / 3 (10 seconds)"
+							]
+						].map(([codeKey, linkKey, label]) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "p-3.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-2.5",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-xs font-semibold text-[var(--text-primary)]",
+									children: label
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+									rows: 2,
+									value: appAds[codeKey],
+									onChange: (e) => setAdVal(codeKey, e.target.value),
+									placeholder: "Optional HTML/JS ad code or image URL (reuses 8s ad if empty)",
+									className: "w-full p-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)] placeholder:font-sans focus:outline-none focus:border-[#00b7ba]"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "url",
+									value: appAds[linkKey],
+									onChange: (e) => setAdVal(linkKey, e.target.value),
+									placeholder: "Optional click URL (for banner image URL)",
+									className: "w-full min-h-[38px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
+								})
+							]
+						}, codeKey))]
+					})
+				]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 				className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3.5",
@@ -17429,7 +18054,7 @@ var CcSettingsView = ({ token, onHasKeyChange, onToast, onSessionExpired }) => {
 				className: "sticky bottom-2 z-20 p-3 rounded-2xl bg-[var(--bg-surface-1)]/95 backdrop-blur-md border border-[var(--border-strong)] shadow-xl flex flex-wrap items-center justify-between gap-3",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 					className: "text-xs text-[var(--text-muted)] pl-1",
-					children: dirty ? "Unsaved changes" : "All settings saved"
+					children: dirty || adsDirty ? "Unsaved changes" : "All settings saved"
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "button",
 					disabled: saving,
@@ -19535,7 +20160,7 @@ function groupLinks(links, isSeries) {
 		items
 	}));
 }
-var DetailsView = ({ card, preloadedDetail, preferredServer, authUser, authToken, onBack, onSelectCard, onBrowseGenre, onBrowseCollection, onWatchlistChange, onRegisterOverlayBack }) => {
+var DetailsView = ({ card, preloadedDetail, preferredServer, authUser, authToken, appAds, onBack, onSelectCard, onBrowseGenre, onBrowseCollection, onWatchlistChange, onRegisterOverlayBack }) => {
 	const initialMatched = doesDetailMatchCard(preloadedDetail, card) ? preloadedDetail : null;
 	const initialPlayback = initialMatched ? resolveInitialPlayback(initialMatched, preferredServer) : null;
 	const [detail, setDetail] = import_react.useState(initialMatched);
@@ -19546,6 +20171,7 @@ var DetailsView = ({ card, preloadedDetail, preferredServer, authUser, authToken
 	const [showPlayer, setShowPlayer] = import_react.useState(false);
 	const [showTrailer, setShowTrailer] = import_react.useState(false);
 	const [lightboxShot, setLightboxShot] = import_react.useState(null);
+	const [downloadAdGate, setDownloadAdGate] = import_react.useState(null);
 	const [shareNotice, setShareNotice] = import_react.useState("");
 	const [copiedLink, setCopiedLink] = import_react.useState(false);
 	const [activeServer, setActiveServer] = import_react.useState(initialPlayback?.initialSrv);
@@ -19604,6 +20230,10 @@ var DetailsView = ({ card, preloadedDetail, preferredServer, authUser, authToken
 	import_react.useEffect(() => {
 		if (!onRegisterOverlayBack) return;
 		onRegisterOverlayBack(() => {
+			if (downloadAdGate) {
+				setDownloadAdGate(null);
+				return true;
+			}
 			if (showPlayer) {
 				setShowPlayer(false);
 				return true;
@@ -19621,6 +20251,7 @@ var DetailsView = ({ card, preloadedDetail, preferredServer, authUser, authToken
 		return () => onRegisterOverlayBack(null);
 	}, [
 		onRegisterOverlayBack,
+		downloadAdGate,
 		showPlayer,
 		showTrailer,
 		lightboxShot
@@ -19893,7 +20524,15 @@ var DetailsView = ({ card, preloadedDetail, preferredServer, authUser, authToken
 		const q = link.quality && !/^all$/i.test(link.quality.trim()) ? link.quality.trim() : "";
 		const suffix = [link.label, q].filter(Boolean).join(" · ");
 		const displayTitle = suffix && !suffix.toLowerCase().includes(baseTitle.toLowerCase()) ? `${baseTitle} — ${suffix}` : suffix || baseTitle;
-		handleInAppDownloadLink(link.url, displayTitle).catch(() => {});
+		const targetUrl = link.direct_url || link.url;
+		if (hasActiveAppAds(appAds)) {
+			setDownloadAdGate({
+				url: targetUrl,
+				title: displayTitle
+			});
+			return;
+		}
+		handleInAppDownloadLink(targetUrl, displayTitle).catch(() => {});
 	};
 	const handleCommentSubmit = async (e) => {
 		e.preventDefault();
@@ -20757,6 +21396,17 @@ var DetailsView = ({ card, preloadedDetail, preferredServer, authUser, authToken
 					referrerPolicy: "no-referrer",
 					className: "max-w-full max-h-[90vh] rounded-xl object-contain"
 				})]
+			}),
+			downloadAdGate && appAds && /* @__PURE__ */ import_jsx_runtime.jsx(AppAdGateModal, {
+				mode: "download",
+				title: downloadAdGate.title,
+				config: appAds,
+				onComplete: () => {
+					const target = downloadAdGate;
+					setDownloadAdGate(null);
+					if (target) handleInAppDownloadLink(target.url, target.title).catch(() => {});
+				},
+				onCancel: () => setDownloadAdGate(null)
 			})
 		]
 	});
@@ -21649,7 +22299,7 @@ var SettingsView = ({ config, authUser, authToken, onOpenAuth, onLogout, onDataC
 										children: "Sign In / Account"
 									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "text-xs text-[var(--text-muted)]",
-										children: "Sign in with your WordPress email or IMWBD User account."
+										children: "Sign in with your email or username."
 									})]
 								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
@@ -22039,8 +22689,14 @@ function App() {
 	const [downloadsSnap, setDownloadsSnap] = import_react.useState(() => getDownloadsSnapshot());
 	const [scrolled, setScrolled] = import_react.useState(false);
 	const [loadingCardKey, setLoadingCardKey] = import_react.useState(null);
+	const [appAds, setAppAds] = import_react.useState(() => getCachedAppAds());
+	const [contentAdGate, setContentAdGate] = import_react.useState(null);
 	const preloadedDetailsRef = import_react.useRef(/* @__PURE__ */ new Map());
 	const pendingSelectReqRef = import_react.useRef(0);
+	import_react.useEffect(() => {
+		fetchAppAds().then(setAppAds).catch(() => {});
+		return subscribeAppAds(setAppAds);
+	}, []);
 	import_react.useEffect(() => {
 		applyTheme(settings.theme);
 	}, [settings.theme]);
@@ -22103,7 +22759,8 @@ function App() {
 		genreFilter,
 		collectionFilter,
 		letterFilter,
-		showAuthModal
+		showAuthModal,
+		contentAdGate
 	});
 	navStateRef.current = {
 		activeTab,
@@ -22111,7 +22768,8 @@ function App() {
 		genreFilter,
 		collectionFilter,
 		letterFilter,
-		showAuthModal
+		showAuthModal,
+		contentAdGate
 	};
 	const pushNavHistory = import_react.useCallback((next) => {
 		try {
@@ -22160,6 +22818,12 @@ function App() {
 		window.__imwbdHandleBack = () => {
 			if (document.fullscreenElement) {
 				document.exitFullscreen().catch(() => {});
+				return true;
+			}
+			if (navStateRef.current.contentAdGate) {
+				pendingSelectReqRef.current += 1;
+				setContentAdGate(null);
+				setLoadingCardKey(null);
 				return true;
 			}
 			if (navStateRef.current.showAuthModal) {
@@ -22219,22 +22883,7 @@ function App() {
 	const refreshHistoryState = () => {
 		setHistory(getHistory());
 	};
-	const handleSelectCard = async (item) => {
-		const key = getCardKey(item);
-		if (loadingCardKey === key) return;
-		const reqId = ++pendingSelectReqRef.current;
-		setLoadingCardKey(key);
-		const minAnimationMs = 420;
-		const startTime = Date.now();
-		let loadedDetail = null;
-		try {
-			loadedDetail = await getItemDetail(item.id, item.type, item.web_url);
-			preloadedDetailsRef.current.set(key, loadedDetail);
-		} catch {}
-		const elapsed = Date.now() - startTime;
-		if (elapsed < minAnimationMs) await new Promise((resolve) => window.setTimeout(resolve, minAnimationMs - elapsed));
-		if (reqId !== pendingSelectReqRef.current) return;
-		setLoadingCardKey(null);
+	const pushSelectedCard = import_react.useCallback((item) => {
 		const cur = navStateRef.current;
 		const nextStack = [...cur.cardStack, item];
 		setCardStack(nextStack);
@@ -22245,11 +22894,58 @@ function App() {
 			collectionFilter: cur.collectionFilter,
 			letterFilter: cur.letterFilter
 		});
+	}, [pushNavHistory]);
+	const handleSelectCard = async (item) => {
+		const key = getCardKey(item);
+		if (loadingCardKey === key) return;
+		const reqId = ++pendingSelectReqRef.current;
+		setLoadingCardKey(key);
+		if (hasActiveAppAds(appAds)) {
+			setContentAdGate({
+				card: item,
+				reqId,
+				ready: false
+			});
+			try {
+				const loadedDetail = await getItemDetail(item.id, item.type, item.web_url);
+				preloadedDetailsRef.current.set(key, loadedDetail);
+			} catch {}
+			if (reqId !== pendingSelectReqRef.current) return;
+			setLoadingCardKey(null);
+			setContentAdGate((prev) => prev && prev.reqId === reqId ? {
+				...prev,
+				ready: true
+			} : prev);
+			return;
+		}
+		const minAnimationMs = 420;
+		const startTime = Date.now();
+		try {
+			const loadedDetail = await getItemDetail(item.id, item.type, item.web_url);
+			preloadedDetailsRef.current.set(key, loadedDetail);
+		} catch {}
+		const elapsed = Date.now() - startTime;
+		if (elapsed < minAnimationMs) await new Promise((resolve) => window.setTimeout(resolve, minAnimationMs - elapsed));
+		if (reqId !== pendingSelectReqRef.current) return;
+		setLoadingCardKey(null);
+		pushSelectedCard(item);
 	};
 	const cancelPendingCardLoad = () => {
 		pendingSelectReqRef.current += 1;
 		setLoadingCardKey(null);
+		setContentAdGate(null);
 	};
+	const handleCompleteContentAd = import_react.useCallback(() => {
+		const pending = navStateRef.current.contentAdGate;
+		setContentAdGate(null);
+		setLoadingCardKey(null);
+		if (pending && pending.reqId === pendingSelectReqRef.current) pushSelectedCard(pending.card);
+	}, [pushSelectedCard]);
+	const handleCancelContentAd = import_react.useCallback(() => {
+		pendingSelectReqRef.current += 1;
+		setContentAdGate(null);
+		setLoadingCardKey(null);
+	}, []);
 	const handleBackFromCard = () => {
 		cancelPendingCardLoad();
 		if (!Capacitor.isNativePlatform() && window.history.state?.imwbd && (window.history.state?.cardStack?.length || 0) > 0) {
@@ -22583,6 +23279,7 @@ function App() {
 						preferredServer: settings.preferredServer,
 						authUser: authSession?.user || null,
 						authToken: authSession?.token || null,
+						appAds,
 						onBack: handleBackFromCard,
 						onSelectCard: handleSelectCard,
 						onBrowseGenre: handleBrowseGenre,
@@ -22836,6 +23533,14 @@ function App() {
 				onContinueExternal: () => {
 					if (downloadsSnap.viewer) recordWebDownloadEntry(downloadsSnap.viewer.url, downloadsSnap.viewer.title);
 				}
+			}),
+			contentAdGate && /* @__PURE__ */ import_jsx_runtime.jsx(AppAdGateModal, {
+				mode: "content",
+				title: contentAdGate.card.title,
+				config: appAds,
+				contentReady: contentAdGate.ready,
+				onComplete: handleCompleteContentAd,
+				onCancel: handleCancelContentAd
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx(OfflineIndicator, {})
 		]

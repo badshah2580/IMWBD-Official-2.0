@@ -205,7 +205,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       Sign In / Account
                     </h2>
                     <p className="text-xs text-[var(--text-muted)]">
-                      Sign in with your WordPress email or IMWBD User account.
+                      Sign in with your email or username.
                     </p>
                   </div>
                 </div>

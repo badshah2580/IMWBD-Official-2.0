@@ -113,6 +113,7 @@ export interface ServerSource {
 export interface DownloadLink {
   label: string;
   url: string;
+  direct_url?: string;
   quality: string;
   lang: string;
   size: string;

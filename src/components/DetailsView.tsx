@@ -40,6 +40,9 @@ import type {
   PersonInfo,
   ServerSource,
 } from '../types/imwbd.ts';
+import { hasActiveAppAds } from '../lib/appAds.ts';
+import type { AppAdsConfig } from '../types/appAds.ts';
+import { AppAdGateModal } from './AppAdGateModal.tsx';
 import { HorizontalRow } from './HorizontalRow.tsx';
 import { PlayerOverlay } from './PlayerOverlay.tsx';
 
@@ -49,6 +52,7 @@ interface DetailsViewProps {
   preferredServer: string;
   authUser: AuthUser | null;
   authToken: string | null;
+  appAds?: AppAdsConfig | null;
   onBack: () => void;
   onSelectCard: (item: CardItem) => void;
   onBrowseGenre: (slug: string) => void;
@@ -122,6 +126,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
   preferredServer,
   authUser,
   authToken,
+  appAds,
   onBack,
   onSelectCard,
   onBrowseGenre,
@@ -142,6 +147,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
   const [showPlayer, setShowPlayer] = useState(false);
   const [showTrailer, setShowTrailer] = useState(false);
   const [lightboxShot, setLightboxShot] = useState<string | null>(null);
+  const [downloadAdGate, setDownloadAdGate] = useState<{ url: string; title: string } | null>(null);
   const [shareNotice, setShareNotice] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -216,6 +222,10 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
   useEffect(() => {
     if (!onRegisterOverlayBack) return;
     onRegisterOverlayBack(() => {
+      if (downloadAdGate) {
+        setDownloadAdGate(null);
+        return true;
+      }
       if (showPlayer) {
         setShowPlayer(false);
         return true;
@@ -231,7 +241,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
       return false;
     });
     return () => onRegisterOverlayBack(null);
-  }, [onRegisterOverlayBack, showPlayer, showTrailer, lightboxShot]);
+  }, [onRegisterOverlayBack, downloadAdGate, showPlayer, showTrailer, lightboxShot]);
 
   useEffect(() => {
     const onFsChange = () => {
@@ -587,7 +597,12 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
     const displayTitle = suffix && !suffix.toLowerCase().includes(baseTitle.toLowerCase())
       ? `${baseTitle} — ${suffix}`
       : suffix || baseTitle;
-    handleInAppDownloadLink(link.url, displayTitle).catch(() => {});
+    const targetUrl = link.direct_url || link.url;
+    if (hasActiveAppAds(appAds)) {
+      setDownloadAdGate({ url: targetUrl, title: displayTitle });
+      return;
+    }
+    handleInAppDownloadLink(targetUrl, displayTitle).catch(() => {});
   };
 
   const handleCommentSubmit = async (e: React.FormEvent) => {
@@ -1643,6 +1658,21 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
             className="max-w-full max-h-[90vh] rounded-xl object-contain"
           />
         </div>
+      )}
+      {downloadAdGate && appAds && (
+        <AppAdGateModal
+          mode="download"
+          title={downloadAdGate.title}
+          config={appAds}
+          onComplete={() => {
+            const target = downloadAdGate;
+            setDownloadAdGate(null);
+            if (target) {
+              handleInAppDownloadLink(target.url, target.title).catch(() => {});
+            }
+          }}
+          onCancel={() => setDownloadAdGate(null)}
+        />
       )}
     </div>
   );

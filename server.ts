@@ -13,6 +13,7 @@ import {
   handleCcConfig,
   handleCcUpload,
 } from './server/controlCenter.ts';
+import { handleGetAppAds, handleSaveAppAds } from './server/appAds.ts';
 import type {
   AppPageInfo,
   AppReviewItem,
@@ -1260,6 +1261,10 @@ async function startServer() {
   app.get('/api/cc/config', handleCcConfig);
   app.post('/api/cc/action', express.json({ limit: '1mb' }), handleCcAction);
   app.post('/api/cc/upload', express.json({ limit: '10mb' }), handleCcUpload);
+
+  // In-app Ad & Countdown configuration (public read, admin-only write)
+  app.get('/api/app-ads', handleGetAppAds);
+  app.post('/api/app-ads', express.json({ limit: '256kb' }), handleSaveAppAds);
 
   app.get('/api/imwbd/config', async (_req, res) => {
     try {

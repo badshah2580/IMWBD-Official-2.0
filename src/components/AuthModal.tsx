@@ -49,7 +49,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthenticated }
               {mode === 'login' ? <LogIn className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
             </span>
             <h2 className="text-base font-bold text-[var(--text-primary)]">
-              {mode === 'login' ? 'Sign In to IMWBD' : 'Create App Account'}
+              {mode === 'login' ? 'Sign In to IMWBD' : 'Create Account'}
             </h2>
           </div>
           <button
@@ -116,7 +116,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthenticated }
 
             <label className="block space-y-1.5">
               <span className="text-xs font-medium text-[var(--text-muted)]">
-                {mode === 'login' ? 'Email or WordPress Username' : 'Email Address'}
+                {mode === 'login' ? 'Email or Username' : 'Email Address'}
               </span>
               <div className="relative flex items-center">
                 <Mail className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 pointer-events-none" />
@@ -175,16 +175,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthenticated }
                 ? 'Verifying…'
                 : mode === 'login'
                   ? 'Sign In'
-                  : 'Create User Account'}
+                  : 'Create Account'}
             </button>
           </form>
 
           <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-start gap-2.5">
             <ShieldCheck className="w-4 h-4 text-[#00b7ba] shrink-0 mt-0.5" />
             <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
-              WordPress accounts are verified directly against IMWBD. Admin accounts unlock the
-              Admin Control Panel inside Settings; regular accounts keep all their existing app
-              data.
+              Sign in to sync your account and continue watching across your devices.
             </p>
           </div>
         </div>
