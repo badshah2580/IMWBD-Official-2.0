@@ -63,9 +63,13 @@ export function hasActiveAppAds(cfg: AppAdsConfig | null | undefined): boolean {
   if (!cfg || !cfg.enabled) return false;
   return Boolean(
     cfg.interstitialCode.trim() ||
+      sanitizeHttpUrl(cfg.interstitialLink) ||
       cfg.step1Code.trim() ||
+      sanitizeHttpUrl(cfg.step1Link) ||
       cfg.step2Code.trim() ||
-      cfg.step3Code.trim(),
+      sanitizeHttpUrl(cfg.step2Link) ||
+      cfg.step3Code.trim() ||
+      sanitizeHttpUrl(cfg.step3Link),
   );
 }
 

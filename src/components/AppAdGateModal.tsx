@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Download, Loader2, X } from 'lucide-react';
+import { ArrowRight, Download, ExternalLink, Loader2, X } from 'lucide-react';
 import { isPlainImageUrl, sanitizeHttpUrl } from '../lib/appAds.ts';
 import type { AppAdsConfig } from '../types/appAds.ts';
 
@@ -22,35 +22,56 @@ interface AdStep {
   link: string;
 }
 
+function normalizeAdCode(rawCode: string): string {
+  return rawCode
+    .replace(/((?:src|href|data-src|action)\s*=\s*["'])\/\//gi, '$1https://')
+    .replace(/(["'])\/\/([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+\/)/g, '$1https://$2');
+}
+
 function buildAdDocument(rawCode: string): string {
+  const safeCode = normalizeAdCode(rawCode);
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<base href="https://imwbd.zhlaundry.com/" target="_blank" />
 <style>
+  * { box-sizing: border-box; }
   html, body {
     margin: 0;
     padding: 0;
     width: 100%;
     min-height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     background: transparent;
     color: #e9edf0;
     font-family: system-ui, -apple-system, sans-serif;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+  }
+  .ad-wrap {
+    width: 100%;
+    max-width: 100%;
+    text-align: center;
+  }
+  .ad-wrap > * {
+    margin-left: auto;
+    margin-right: auto;
   }
   img, iframe, video {
     max-width: 100%;
-    max-height: 100%;
-    height: auto;
     border: 0;
   }
 </style>
 </head>
-<body>${rawCode}</body>
+<body><div class="ad-wrap">${safeCode}</div></body>
 </html>`;
 }
 
@@ -62,15 +83,28 @@ function resolveFirstAd(cfg: AppAdsConfig): { code: string; link: string } {
     [cfg.step3Code, cfg.step3Link],
   ];
   for (const [code, link] of candidates) {
-    if (code.trim()) return { code: code.trim(), link: link.trim() };
+    if (code.trim() || sanitizeHttpUrl(link)) {
+      return { code: code.trim(), link: sanitizeHttpUrl(link) };
+    }
   }
   return { code: '', link: '' };
 }
 
+function resolveStepAd(
+  codeRaw: string,
+  linkRaw: string,
+  fallback: { code: string; link: string },
+): { code: string; link: string } {
+  const code = codeRaw.trim();
+  const link = sanitizeHttpUrl(linkRaw);
+  if (code) return { code, link };
+  if (link) return { code: '', link };
+  return fallback;
+}
+
 function buildSteps(mode: 'content' | 'download', cfg: AppAdsConfig): AdStep[] {
   const fallback = resolveFirstAd(cfg);
-  const introCode = cfg.interstitialCode.trim() || fallback.code;
-  const introLink = cfg.interstitialCode.trim() ? cfg.interstitialLink : fallback.link;
+  const intro = resolveStepAd(cfg.interstitialCode, cfg.interstitialLink, fallback);
 
   if (mode === 'content') {
     return [
@@ -79,11 +113,15 @@ function buildSteps(mode: 'content' | 'download', cfg: AppAdsConfig): AdStep[] {
         label: 'Sponsored',
         heading: 'Opening content in a moment',
         seconds: 8,
-        code: introCode,
-        link: introLink,
+        code: intro.code,
+        link: intro.link,
       },
     ];
   }
+
+  const s1 = resolveStepAd(cfg.step1Code, cfg.step1Link, intro);
+  const s2 = resolveStepAd(cfg.step2Code, cfg.step2Link, intro);
+  const s3 = resolveStepAd(cfg.step3Code, cfg.step3Link, intro);
 
   return [
     {
@@ -91,32 +129,32 @@ function buildSteps(mode: 'content' | 'download', cfg: AppAdsConfig): AdStep[] {
       label: 'Sponsored',
       heading: 'Preparing your download',
       seconds: 8,
-      code: introCode,
-      link: introLink,
+      code: intro.code,
+      link: intro.link,
     },
     {
       key: 'dl-step-1',
       label: 'Step 1 of 3',
       heading: 'Generating download link',
       seconds: 10,
-      code: cfg.step1Code.trim() || introCode,
-      link: cfg.step1Code.trim() ? cfg.step1Link : introLink,
+      code: s1.code,
+      link: s1.link,
     },
     {
       key: 'dl-step-2',
       label: 'Step 2 of 3',
       heading: 'Verifying download mirror',
       seconds: 10,
-      code: cfg.step2Code.trim() || introCode,
-      link: cfg.step2Code.trim() ? cfg.step2Link : introLink,
+      code: s2.code,
+      link: s2.link,
     },
     {
       key: 'dl-step-3',
       label: 'Step 3 of 3',
       heading: 'Almost ready to download',
       seconds: 10,
-      code: cfg.step3Code.trim() || introCode,
-      link: cfg.step3Code.trim() ? cfg.step3Link : introLink,
+      code: s3.code,
+      link: s3.link,
     },
   ];
 }
@@ -208,8 +246,13 @@ export const AppAdGateModal: React.FC<AppAdGateModalProps> = ({
   const ringOffset = ringCirc * (1 - progressPct / 100);
 
   const safeBannerLink = sanitizeHttpUrl(step.link);
-  const isImage = isPlainImageUrl(step.code);
-  const adSrcDoc = useMemo(() => (isImage ? '' : buildAdDocument(step.code)), [isImage, step.code]);
+  const hasCode = Boolean(step.code.trim());
+  const isImage = hasCode && isPlainImageUrl(step.code);
+  const isLinkOnly = !hasCode && Boolean(safeBannerLink);
+  const adSrcDoc = useMemo(
+    () => (!hasCode || isImage ? '' : buildAdDocument(step.code)),
+    [hasCode, isImage, step.code],
+  );
 
   return (
     <div
@@ -327,7 +370,7 @@ export const AppAdGateModal: React.FC<AppAdGateModalProps> = ({
           </div>
 
           {/* Isolated Ad Container */}
-          <div className="w-full min-h-[220px] sm:min-h-[260px] rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] overflow-hidden flex items-center justify-center">
+          <div className="w-full min-h-[260px] sm:min-h-[300px] rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] overflow-hidden flex items-center justify-center">
             {isImage ? (
               safeBannerLink ? (
                 <a
@@ -351,14 +394,40 @@ export const AppAdGateModal: React.FC<AppAdGateModalProps> = ({
                   className="max-w-full max-h-[340px] object-contain"
                 />
               )
+            ) : isLinkOnly ? (
+              <a
+                href={safeBannerLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full h-full min-h-[260px] sm:min-h-[300px] p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-4 bg-gradient-to-b from-[var(--bg-surface-1)] to-[var(--bg-canvas)] hover:from-[var(--bg-surface-2)] transition-colors group"
+              >
+                <div className="w-14 h-14 rounded-2xl bg-[#00b7ba]/15 border border-[#00b7ba]/30 flex items-center justify-center text-[#00b7ba] group-hover:scale-105 transition-transform">
+                  <ExternalLink className="w-6 h-6" />
+                </div>
+                <div className="space-y-1.5 max-w-sm">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#00b7ba]">
+                    Sponsored Partner
+                  </p>
+                  <p className="text-base sm:text-lg font-bold text-[var(--text-primary)]">
+                    Tap to view our sponsor
+                  </p>
+                  <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                    Opens in a new window while your download gets ready.
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-2 min-h-[42px] px-6 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold group-hover:bg-[#19c8cb] transition-colors">
+                  Open Sponsor Link
+                  <ExternalLink className="w-4 h-4" />
+                </span>
+              </a>
             ) : (
               <iframe
                 key={step.key}
                 title={step.label}
                 srcDoc={adSrcDoc}
                 sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms"
-                referrerPolicy="no-referrer"
-                className="w-full h-[260px] sm:h-[300px] border-0 bg-transparent"
+                referrerPolicy="strict-origin-when-cross-origin"
+                className="w-full h-[280px] sm:h-[320px] border-0 bg-transparent"
               />
             )}
           </div>
