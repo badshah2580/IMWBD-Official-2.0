@@ -19,6 +19,7 @@ import type {
   TaxonomiesResponse,
   TaxonomyTerm,
 } from '../types/imwbd.ts';
+import type { AppAdsConfig } from '../types/appAds.ts';
 import type { CcConfig } from '../types/controlCenter.ts';
 import { normalizePrimaryDetail, sortLinksLikeTheme } from './detailNormalize.ts';
 
@@ -1548,5 +1549,47 @@ export async function nativeCcUpload(file: File): Promise<{ id: number; url: str
     );
   }
   return { id: parsed.data.id, url: parsed.data.url || '' };
+}
+
+export async function nativeGetAppAds(): Promise<AppAdsConfig | null> {
+  try {
+    const res = await CapacitorHttp.request({
+      url: `${API_V1}/app-ads`,
+      method: 'GET',
+      connectTimeout: 8000,
+      readTimeout: 8000,
+      headers: {
+        'User-Agent': 'IMWBD-App/2.0',
+        Accept: 'application/json',
+        'Cache-Control': 'no-cache',
+        Pragma: 'no-cache',
+        Cookie: 'hc_js_gate=1',
+      },
+    });
+    if (res.status < 200 || res.status >= 300) return null;
+    const parsed = parseJsonData<unknown>(res, null);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    if ('code' in (parsed as Record<string, unknown>)) return null;
+    return parsed as AppAdsConfig;
+  } catch {
+    return null;
+  }
+}
+
+export async function nativeSaveAppAds(
+  payload: AppAdsConfig,
+): Promise<Record<string, unknown>> {
+  return nativeCcAction<Record<string, unknown>>('ads_save', {
+    enabled: payload.enabled,
+    interstitialCode: payload.interstitialCode,
+    interstitialLink: payload.interstitialLink,
+    step1Code: payload.step1Code,
+    step1Link: payload.step1Link,
+    step2Code: payload.step2Code,
+    step2Link: payload.step2Link,
+    step3Code: payload.step3Code,
+    step3Link: payload.step3Link,
+    updatedAt: payload.updatedAt,
+  });
 }
 

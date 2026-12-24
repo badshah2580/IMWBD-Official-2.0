@@ -3,7 +3,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Request, Response } from 'express';
 import { DEFAULT_APP_ADS, type AppAdsConfig } from '../src/types/appAds.ts';
-import { getWpSessionByAuthHeader } from './auth.ts';
+import { fetchWithTimeout, getWpSessionByAuthHeader } from './auth.ts';
+import { executeCcAction } from './controlCenter.ts';
+
+const SITE_BASE = 'https://imwbd.zhlaundry.com';
+const WP_APP_ADS_URL = `${SITE_BASE}/wp-json/imwbd/v1/app-ads`;
 
 const resolvedDir =
   typeof __dirname === 'string' && __dirname
@@ -45,7 +49,11 @@ function normalizeConfig(raw: unknown): AppAdsConfig {
   }
   const obj = raw as Record<string, unknown>;
   return {
-    enabled: Boolean(obj.enabled),
+    enabled:
+      obj.enabled === true ||
+      obj.enabled === 1 ||
+      obj.enabled === '1' ||
+      obj.enabled === 'true',
     interstitialCode: sanitizeCode(obj.interstitialCode),
     interstitialLink: sanitizeLink(obj.interstitialLink),
     step1Code: sanitizeCode(obj.step1Code),
@@ -78,10 +86,44 @@ async function writeAppAds(config: AppAdsConfig): Promise<void> {
   await fs.rename(tmpFile, APP_ADS_FILE);
 }
 
+async function fetchWpAppAds(): Promise<AppAdsConfig | null> {
+  try {
+    const res = await fetchWithTimeout(
+      WP_APP_ADS_URL,
+      {
+        method: 'GET',
+        headers: {
+          'User-Agent': 'IMWBD-App/2.0',
+          Accept: 'application/json',
+          'Cache-Control': 'no-cache',
+          Pragma: 'no-cache',
+          Cookie: 'hc_js_gate=1',
+        },
+      },
+      8000,
+    );
+    if (!res.ok) return null;
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (!ct.includes('application/json')) return null;
+    const parsed = (await res.json()) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    if ('code' in (parsed as Record<string, unknown>)) return null;
+    return normalizeConfig(parsed);
+  } catch {
+    return null;
+  }
+}
+
 export async function handleGetAppAds(_req: Request, res: Response): Promise<void> {
-  const cfg = await readAppAds();
   res.setHeader('Cache-Control', 'no-store');
-  res.json(cfg);
+  const remote = await fetchWpAppAds();
+  if (remote) {
+    await writeAppAds(remote).catch(() => {});
+    res.json(remote);
+    return;
+  }
+  const fallback = await readAppAds();
+  res.json(fallback);
 }
 
 export async function handleSaveAppAds(req: Request, res: Response): Promise<void> {
@@ -103,10 +145,39 @@ export async function handleSaveAppAds(req: Request, res: Response): Promise<voi
     updatedAt: Date.now(),
   });
 
-  try {
-    await writeAppAds(next);
-    res.json({ ok: true, config: next });
-  } catch {
-    res.status(500).json({ error: 'Could not save app ad settings.' });
+  const reply = await executeCcAction(
+    found.sid,
+    found.session,
+    'ads_save',
+    next as unknown as Record<string, unknown>,
+  );
+
+  if (reply.networkError) {
+    res.status(502).json({ error: reply.networkError });
+    return;
   }
+
+  if (!reply.ok) {
+    res.status(reply.staleNonce ? 401 : 400).json({
+      error: reply.msg || 'Could not save app ad settings.',
+      code: reply.staleNonce ? 'session_expired' : undefined,
+    });
+    return;
+  }
+
+  const rawData = reply.data;
+  const candidate =
+    rawData && typeof rawData === 'object' && !Array.isArray(rawData)
+      ? 'config' in (rawData as Record<string, unknown>) &&
+        (rawData as Record<string, unknown>).config &&
+        typeof (rawData as Record<string, unknown>).config === 'object'
+        ? (rawData as Record<string, unknown>).config
+        : 'enabled' in (rawData as Record<string, unknown>)
+          ? rawData
+          : next
+      : next;
+
+  const finalCfg = normalizeConfig(candidate);
+  await writeAppAds(finalCfg).catch(() => {});
+  res.json({ ok: true, config: finalCfg });
 }

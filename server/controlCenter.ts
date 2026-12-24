@@ -36,6 +36,7 @@ const ALLOWED_OPS = new Set([
   'refetch_bulk',
   'settings_get',
   'settings_save',
+  'ads_save',
 ]);
 
 const ALLOWED_IMAGE_TYPES = new Set([
@@ -188,6 +189,51 @@ export async function handleCcConfig(req: Request, res: Response): Promise<void>
   });
 }
 
+export async function executeCcAction(
+  sid: string,
+  initialSession: WpServerSession,
+  op: string,
+  dataObj: Record<string, unknown>,
+): Promise<{
+  ok: boolean;
+  staleNonce?: boolean;
+  data?: unknown;
+  msg?: string;
+  networkError?: string;
+}> {
+  let session = await ensureSessionNonce(sid, initialSession);
+  if (!session) {
+    return {
+      ok: false,
+      networkError: 'Could not open a Control Center session on IMWBD. Please sign in again.',
+    };
+  }
+
+  try {
+    const first = await sendWpAjax(session, op, dataObj);
+    let reply = parseWpAjaxReply(first.text, first.status);
+
+    if (reply.staleNonce) {
+      const renewed = await refreshWpSessionNonce(sid);
+      if (renewed) {
+        session = renewed;
+        const retry = await sendWpAjax(session, op, dataObj);
+        reply = parseWpAjaxReply(retry.text, retry.status);
+      }
+    }
+
+    return reply;
+  } catch (err) {
+    const isAbort = err instanceof Error && err.name === 'AbortError';
+    return {
+      ok: false,
+      networkError: isAbort
+        ? 'The IMWBD server took too long to respond.'
+        : 'Failed to reach IMWBD Control Center.',
+    };
+  }
+}
+
 export async function handleCcAction(req: Request, res: Response): Promise<void> {
   const found = requireAdminSession(req, res);
   if (!found) return;
@@ -204,47 +250,22 @@ export async function handleCcAction(req: Request, res: Response): Promise<void>
     return;
   }
 
-  let session = await ensureSessionNonce(found.sid, found.session);
-  if (!session) {
-    res.status(502).json({
-      error: 'Could not open a Control Center session on IMWBD. Please sign in again.',
+  const reply = await executeCcAction(found.sid, found.session, op, dataObj);
+  if (reply.networkError) {
+    res.status(502).json({ error: reply.networkError });
+    return;
+  }
+
+  if (!reply.ok) {
+    res.status(reply.staleNonce ? 401 : 400).json({
+      error: reply.msg || 'Control Center request failed.',
+      data: reply.data,
+      code: reply.staleNonce ? 'session_expired' : undefined,
     });
     return;
   }
 
-  try {
-    let reply = parseWpAjaxReply(...(await (async () => {
-      const r = await sendWpAjax(session!, op, dataObj);
-      return [r.text, r.status] as const;
-    })()));
-
-    if (reply.staleNonce) {
-      const renewed = await refreshWpSessionNonce(found.sid);
-      if (renewed) {
-        session = renewed;
-        const retry = await sendWpAjax(session, op, dataObj);
-        reply = parseWpAjaxReply(retry.text, retry.status);
-      }
-    }
-
-    if (!reply.ok) {
-      res.status(reply.staleNonce ? 401 : 400).json({
-        error: reply.msg || 'Control Center request failed.',
-        data: reply.data,
-        code: reply.staleNonce ? 'session_expired' : undefined,
-      });
-      return;
-    }
-
-    res.json({ ok: true, data: reply.data });
-  } catch (err) {
-    const isAbort = err instanceof Error && err.name === 'AbortError';
-    res.status(502).json({
-      error: isAbort
-        ? 'The IMWBD server took too long to respond.'
-        : 'Failed to reach IMWBD Control Center.',
-    });
-  }
+  res.json({ ok: true, data: reply.data });
 }
 
 export async function handleCcUpload(req: Request, res: Response): Promise<void> {

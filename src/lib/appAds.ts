@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { DEFAULT_APP_ADS, type AppAdsConfig } from '../types/appAds.ts';
+import { nativeGetAppAds, nativeSaveAppAds } from './nativeWpClient.ts';
 
 const STORAGE_KEY = 'imwbd_app_ads_v1';
 const UPDATE_EVENT = 'imwbd:app-ads-updated';
@@ -41,7 +42,11 @@ export function normalizeAppAdsConfig(raw: unknown): AppAdsConfig {
     typeof obj[key] === 'string' ? obj[key].trim().slice(0, max) : '';
 
   return {
-    enabled: Boolean(obj.enabled),
+    enabled:
+      obj.enabled === true ||
+      obj.enabled === 1 ||
+      obj.enabled === '1' ||
+      obj.enabled === 'true',
     interstitialCode: str('interstitialCode', MAX_CODE_LEN),
     interstitialLink: sanitizeHttpUrl(str('interstitialLink', MAX_LINK_LEN)),
     step1Code: str('step1Code', MAX_CODE_LEN),
@@ -95,13 +100,19 @@ export function subscribeAppAds(listener: (cfg: AppAdsConfig) => void): () => vo
   return () => window.removeEventListener(UPDATE_EVENT, handler);
 }
 
-function hasServerApi(): boolean {
-  return !Capacitor.isNativePlatform() || Boolean(API_BASE);
+function useNativeDirect(): boolean {
+  return Capacitor.isNativePlatform() && !API_BASE;
 }
 
 export async function fetchAppAds(): Promise<AppAdsConfig> {
   const cached = getCachedAppAds();
-  if (!hasServerApi()) return cached;
+  if (useNativeDirect()) {
+    const data = await nativeGetAppAds();
+    if (!data) return cached;
+    const normalized = normalizeAppAdsConfig(data);
+    setCachedAppAds(normalized);
+    return normalized;
+  }
 
   try {
     const res = await fetch(`${API_BASE}/api/app-ads`, {
@@ -127,9 +138,19 @@ export async function saveAppAds(
 ): Promise<{ config: AppAdsConfig; savedToServer: boolean }> {
   const normalized = normalizeAppAdsConfig({ ...draft, updatedAt: Date.now() });
 
-  if (!hasServerApi()) {
-    setCachedAppAds(normalized);
-    return { config: normalized, savedToServer: false };
+  if (useNativeDirect()) {
+    const savedRaw = await nativeSaveAppAds(normalized);
+    const candidate =
+      savedRaw && typeof savedRaw === 'object'
+        ? 'config' in savedRaw && savedRaw.config && typeof savedRaw.config === 'object'
+          ? savedRaw.config
+          : 'enabled' in savedRaw
+            ? savedRaw
+            : normalized
+        : normalized;
+    const finalCfg = normalizeAppAdsConfig(candidate);
+    setCachedAppAds(finalCfg);
+    return { config: finalCfg, savedToServer: true };
   }
 
   if (!token) {
