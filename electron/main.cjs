@@ -1,9 +1,345 @@
-const { app, BrowserWindow, Menu, shell, globalShortcut } = require('electron');
+const { app, BrowserWindow, Menu, shell, globalShortcut, ipcMain, session } = require('electron');
+const fs = require('node:fs');
 const http = require('node:http');
 const net = require('node:net');
 const path = require('node:path');
 
 let mainWindow = null;
+let viewerWindow = null;
+let pendingTitle = 'IMWBD Download';
+let downloadsFile = '';
+let downloadsDir = '';
+
+const activeItems = new Map(); // id -> Electron.DownloadItem
+const records = new Map(); // id -> DownloadEntry
+
+function getDownloadsDir() {
+  if (!downloadsDir) {
+    downloadsDir = path.join(app.getPath('downloads'), 'IMWBD Downloads');
+  }
+  fs.mkdirSync(downloadsDir, { recursive: true });
+  return downloadsDir;
+}
+
+function getDownloadsHistoryFile() {
+  if (!downloadsFile) {
+    downloadsFile = path.join(app.getPath('userData'), 'downloads.json');
+  }
+  return downloadsFile;
+}
+
+function loadRecords() {
+  try {
+    const file = getDownloadsHistoryFile();
+    if (!fs.existsSync(file)) return;
+    const raw = fs.readFileSync(file, 'utf8');
+    const list = JSON.parse(raw);
+    if (!Array.isArray(list)) return;
+    for (const item of list) {
+      if (item && typeof item.id === 'string') {
+        if (item.status === 'downloading' || item.status === 'queued' || item.status === 'paused') {
+          item.status = 'cancelled';
+          item.speedBps = 0;
+        }
+        records.set(item.id, item);
+      }
+    }
+  } catch {
+    // ignore corrupt history
+  }
+}
+
+function saveRecords() {
+  try {
+    const list = Array.from(records.values())
+      .sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0))
+      .slice(0, 120);
+    fs.mkdirSync(path.dirname(getDownloadsHistoryFile()), { recursive: true });
+    fs.writeFileSync(getDownloadsHistoryFile(), JSON.stringify(list, null, 2), 'utf8');
+  } catch {
+    // ignore write failures
+  }
+}
+
+function emitUpdate(entry) {
+  records.set(entry.id, entry);
+  saveRecords();
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('imwbd-dl:update', entry);
+  }
+}
+
+function emitOpenDownloads() {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('imwbd-dl:open-section');
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
+  }
+}
+
+function sanitizeFilename(rawName) {
+  const base = path.basename(String(rawName || 'download')).trim();
+  const cleaned = base.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/\.+$/g, '').trim();
+  return cleaned.slice(0, 160) || 'IMWBD_Download';
+}
+
+function uniqueSavePath(dir, filename) {
+  const safe = sanitizeFilename(filename);
+  const ext = path.extname(safe);
+  const stem = ext ? safe.slice(0, -ext.length) : safe;
+  let candidate = path.join(dir, safe);
+  let counter = 1;
+  while (fs.existsSync(candidate) && counter < 500) {
+    candidate = path.join(dir, `${stem} (${counter})${ext}`);
+    counter += 1;
+  }
+  return candidate;
+}
+
+function isPathInsideDownloads(targetPath) {
+  try {
+    const root = path.resolve(getDownloadsDir()) + path.sep;
+    const resolved = path.resolve(String(targetPath || ''));
+    return resolved.startsWith(root);
+  } catch {
+    return false;
+  }
+}
+
+function isSafeHttpUrl(targetUrl) {
+  try {
+    const parsed = new URL(String(targetUrl || ''));
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function attachDownloadListener(targetSession) {
+  if (!targetSession || targetSession.__imwbdListenerAttached) return;
+  targetSession.__imwbdListenerAttached = true;
+
+  targetSession.on('will-download', (_event, item) => {
+    const dir = getDownloadsDir();
+    const savePath = uniqueSavePath(dir, item.getFilename());
+    const finalName = path.basename(savePath);
+    item.setSavePath(savePath);
+
+    const id = `win-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const now = Date.now();
+    const title = pendingTitle || finalName;
+    pendingTitle = 'IMWBD Download';
+
+    const entry = {
+      id,
+      title,
+      filename: finalName,
+      url: item.getURL(),
+      savePath,
+      receivedBytes: item.getReceivedBytes(),
+      totalBytes: item.getTotalBytes(),
+      speedBps: 0,
+      status: 'downloading',
+      startedAt: now,
+      updatedAt: now,
+      source: 'electron',
+    };
+
+    activeItems.set(id, item);
+    emitUpdate({ ...entry });
+
+    // Close short-link viewer as soon as the real download starts
+    if (viewerWindow && !viewerWindow.isDestroyed()) {
+      viewerWindow.close();
+      viewerWindow = null;
+    }
+    emitOpenDownloads();
+
+    let lastBytes = entry.receivedBytes;
+    let lastTime = now;
+
+    item.on('updated', (_e, state) => {
+      const t = Date.now();
+      const rec = item.getReceivedBytes();
+      const tot = item.getTotalBytes();
+      const dt = Math.max(1, t - lastTime);
+      let speed = entry.speedBps;
+      if (state === 'progressing' && !item.isPaused() && dt >= 300) {
+        speed = Math.max(0, Math.round(((rec - lastBytes) * 1000) / dt));
+        lastBytes = rec;
+        lastTime = t;
+      }
+
+      entry.receivedBytes = rec;
+      entry.totalBytes = tot;
+      entry.updatedAt = t;
+      if (item.isPaused()) {
+        entry.status = 'paused';
+        entry.speedBps = 0;
+      } else if (state === 'interrupted') {
+        entry.status = 'failed';
+        entry.speedBps = 0;
+        entry.error = 'Download interrupted';
+      } else {
+        entry.status = 'downloading';
+        entry.speedBps = speed;
+      }
+      emitUpdate({ ...entry });
+    });
+
+    item.once('done', (_e, state) => {
+      activeItems.delete(id);
+      const t = Date.now();
+      entry.receivedBytes = item.getReceivedBytes();
+      entry.totalBytes = item.getTotalBytes() || entry.receivedBytes;
+      entry.speedBps = 0;
+      entry.updatedAt = t;
+      if (state === 'completed') {
+        entry.status = 'completed';
+        entry.completedAt = t;
+      } else if (state === 'cancelled') {
+        entry.status = 'cancelled';
+      } else {
+        entry.status = 'failed';
+        entry.error = `Download ${state}`;
+      }
+      emitUpdate({ ...entry });
+    });
+  });
+}
+
+function getDownloadSession() {
+  const dlSession = session.fromPartition('persist:imwbd-dl');
+  attachDownloadListener(dlSession);
+  return dlSession;
+}
+
+function openDownloadViewer(url, title) {
+  if (!isSafeHttpUrl(url)) return;
+  pendingTitle = String(title || 'IMWBD Download').trim() || 'IMWBD Download';
+  const dlSession = getDownloadSession();
+
+  if (viewerWindow && !viewerWindow.isDestroyed()) {
+    viewerWindow.setTitle(pendingTitle);
+    viewerWindow.loadURL(url).catch(() => {});
+    viewerWindow.focus();
+    return;
+  }
+
+  viewerWindow = new BrowserWindow({
+    parent: mainWindow || undefined,
+    title: pendingTitle,
+    icon: path.join(__dirname, '..', 'public', 'pwa-512x512.png'),
+    backgroundColor: '#0e1215',
+    width: 1080,
+    height: 760,
+    minWidth: 520,
+    minHeight: 420,
+    autoHideMenuBar: true,
+    webPreferences: {
+      session: dlSession,
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+
+  // Never show browser address bar or menu bar
+  viewerWindow.setMenu(null);
+  viewerWindow.setMenuBarVisibility(false);
+
+  // Lock window title so raw URLs are never shown in the title bar
+  viewerWindow.on('page-title-updated', (event) => {
+    event.preventDefault();
+  });
+
+  viewerWindow.webContents.setWindowOpenHandler(({ url: nextUrl }) => {
+    if (isSafeHttpUrl(nextUrl) && viewerWindow && !viewerWindow.isDestroyed()) {
+      viewerWindow.loadURL(nextUrl).catch(() => {});
+    }
+    return { action: 'deny' };
+  });
+
+  viewerWindow.webContents.on('will-navigate', (event, nextUrl) => {
+    if (!isSafeHttpUrl(nextUrl)) {
+      event.preventDefault();
+    }
+  });
+
+  viewerWindow.webContents.on('before-input-event', (event, input) => {
+    if (!viewerWindow || input.type !== 'keyDown') return;
+    if (input.alt && input.key === 'ArrowLeft' && viewerWindow.webContents.canGoBack()) {
+      event.preventDefault();
+      viewerWindow.webContents.goBack();
+    } else if (input.key === 'Escape') {
+      event.preventDefault();
+      viewerWindow.close();
+    }
+  });
+
+  viewerWindow.on('closed', () => {
+    viewerWindow = null;
+  });
+
+  viewerWindow.loadURL(url).catch(() => {});
+}
+
+function registerIpcHandlers() {
+  ipcMain.handle('imwbd-dl:open-viewer', (_event, payload) => {
+    if (payload && isSafeHttpUrl(payload.url)) {
+      openDownloadViewer(payload.url, payload.title);
+    }
+  });
+
+  ipcMain.handle('imwbd-dl:start', (_event, payload) => {
+    if (!payload || !isSafeHttpUrl(payload.url)) return { id: '' };
+    pendingTitle = String(payload.title || payload.filename || 'IMWBD Download').trim();
+    const dlSession = getDownloadSession();
+    dlSession.downloadURL(payload.url);
+    return { id: 'pending' };
+  });
+
+  ipcMain.handle('imwbd-dl:pause', (_event, id) => {
+    const item = activeItems.get(String(id || ''));
+    if (item && !item.isPaused()) item.pause();
+  });
+
+  ipcMain.handle('imwbd-dl:resume', (_event, id) => {
+    const item = activeItems.get(String(id || ''));
+    if (item && item.canResume()) item.resume();
+  });
+
+  ipcMain.handle('imwbd-dl:cancel', (_event, id) => {
+    const item = activeItems.get(String(id || ''));
+    if (item) item.cancel();
+  });
+
+  ipcMain.handle('imwbd-dl:open-file', async (_event, id) => {
+    const entry = records.get(String(id || ''));
+    if (!entry || !entry.savePath || !isPathInsideDownloads(entry.savePath)) return false;
+    if (!fs.existsSync(entry.savePath)) return false;
+    const err = await shell.openPath(entry.savePath);
+    return !err;
+  });
+
+  ipcMain.handle('imwbd-dl:show-in-folder', (_event, id) => {
+    const entry = records.get(String(id || ''));
+    if (!entry || !entry.savePath || !isPathInsideDownloads(entry.savePath)) return false;
+    if (!fs.existsSync(entry.savePath)) return false;
+    shell.showItemInFolder(entry.savePath);
+    return true;
+  });
+
+  ipcMain.handle('imwbd-dl:open-folder', async () => {
+    const dir = getDownloadsDir();
+    const err = await shell.openPath(dir);
+    return !err;
+  });
+
+  ipcMain.handle('imwbd-dl:list', () => {
+    return Array.from(records.values()).sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
+  });
+}
 
 function getFreePort() {
   return new Promise((resolve, reject) => {
@@ -54,6 +390,11 @@ function isExternalUrl(targetUrl, appOrigin) {
 }
 
 async function createWindow() {
+  loadRecords();
+  registerIpcHandlers();
+  attachDownloadListener(session.defaultSession);
+  getDownloadSession();
+
   const port = await getFreePort();
   const appOrigin = `http://127.0.0.1:${port}`;
 
@@ -125,6 +466,10 @@ async function createWindow() {
   });
 
   mainWindow.on('closed', () => {
+    if (viewerWindow && !viewerWindow.isDestroyed()) {
+      viewerWindow.close();
+    }
+    viewerWindow = null;
     mainWindow = null;
   });
 

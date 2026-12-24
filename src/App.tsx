@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import {
   Bookmark,
+  Download,
   Film,
   Home,
   LayoutGrid,
@@ -18,8 +19,10 @@ import {
 import { AuthModal } from './components/AuthModal.tsx';
 import { BrowseView } from './components/BrowseView.tsx';
 import { DetailsView } from './components/DetailsView.tsx';
+import { DownloadsView } from './components/DownloadsView.tsx';
 import { HeroSlider } from './components/HeroSlider.tsx';
 import { HorizontalRow } from './components/HorizontalRow.tsx';
+import { InAppDownloadModal } from './components/InAppDownloadModal.tsx';
 import { LibraryView } from './components/LibraryView.tsx';
 import { OfflineIndicator } from './components/OfflineIndicator.tsx';
 import { PosterCardSkeleton } from './components/PosterCard.tsx';
@@ -27,6 +30,14 @@ import { SearchView } from './components/SearchView.tsx';
 import { SettingsView } from './components/SettingsView.tsx';
 import { getConfig, getHome, getTaxonomies } from './lib/api.ts';
 import { logoutAccount, type AuthSession } from './lib/auth.ts';
+import {
+  closeInAppViewer,
+  getDownloadsSnapshot,
+  initDownloadsBridge,
+  recordWebDownloadEntry,
+  subscribeDownloads,
+  type DesktopDownloadsBridge,
+} from './lib/downloads.ts';
 import { applyTheme, getHistory, getSettings } from './lib/storage.ts';
 import type {
   AppSettings,
@@ -40,10 +51,7 @@ import type {
 declare global {
   interface Window {
     __imwbdHandleBack?: () => boolean;
-    imwbdDesktop?: {
-      isElectron: boolean;
-      platform: string;
-    };
+    imwbdDesktop?: DesktopDownloadsBridge;
   }
 }
 
@@ -51,7 +59,7 @@ const isElectronDesktop =
   typeof window !== 'undefined' &&
   Boolean(window.imwbdDesktop?.isElectron || /\bElectron\//i.test(navigator.userAgent));
 
-type NavTab = 'home' | 'all' | 'movies' | 'tvshows' | 'anime' | 'search' | 'library' | 'settings';
+type NavTab = 'home' | 'all' | 'movies' | 'tvshows' | 'anime' | 'search' | 'library' | 'downloads' | 'settings';
 
 interface NavHistoryState {
   imwbd: true;
@@ -84,10 +92,26 @@ export default function App() {
 
   const [history, setHistory] = useState<HistoryEntry[]>(() => getHistory());
   const [settings, setSettings] = useState<AppSettings>(() => getSettings());
+  const [downloadsSnap, setDownloadsSnap] = useState(() => getDownloadsSnapshot());
 
   useEffect(() => {
     applyTheme(settings.theme);
   }, [settings.theme]);
+
+  useEffect(() => {
+    const unsubStore = subscribeDownloads(() => {
+      setDownloadsSnap(getDownloadsSnapshot());
+    });
+    const unsubBridge = initDownloadsBridge(() => {
+      setCardStack([]);
+      setActiveTab('downloads');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    return () => {
+      unsubStore();
+      unsubBridge();
+    };
+  }, []);
 
   const overlayBackHandlerRef = useRef<(() => boolean) | null>(null);
   const navStateRef = useRef({
@@ -141,6 +165,9 @@ export default function App() {
       if (navStateRef.current.showAuthModal) {
         setShowAuthModal(false);
       }
+      if (getDownloadsSnapshot().viewer) {
+        closeInAppViewer();
+      }
       if (overlayBackHandlerRef.current && overlayBackHandlerRef.current()) {
         return;
       }
@@ -173,6 +200,10 @@ export default function App() {
       }
       if (navStateRef.current.showAuthModal) {
         setShowAuthModal(false);
+        return true;
+      }
+      if (getDownloadsSnapshot().viewer) {
+        closeInAppViewer();
         return true;
       }
       if (overlayBackHandlerRef.current && overlayBackHandlerRef.current()) {
@@ -424,6 +455,26 @@ export default function App() {
 
             <button
               type="button"
+              onClick={() => handleTabChange('downloads')}
+              aria-label="Downloads"
+              title="Downloads"
+              className={`relative inline-flex items-center gap-1.5 min-h-[40px] px-2.5 xl:px-3 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                !selectedCard && activeTab === 'downloads'
+                  ? 'bg-[#00b7ba]/15 border-[#00b7ba]/50 text-[#00b7ba]'
+                  : 'bg-[var(--bg-surface-1)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]/60'
+              }`}
+            >
+              <Download className="w-4 h-4 text-[#00b7ba]" />
+              <span className="hidden xl:inline">Downloads</span>
+              {downloadsSnap.activeCount > 0 && (
+                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#00b7ba] text-[#04171a] text-[10px] font-bold flex items-center justify-center tabular-nums">
+                  {downloadsSnap.activeCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={() => handleTabChange('settings')}
               aria-label="Settings"
               title="Settings"
@@ -490,7 +541,7 @@ export default function App() {
             type="button"
             aria-label="A–Z & Genres"
             onClick={() => handleTabChange('all')}
-            className={`min-h-[44px] min-w-[40px] flex items-center justify-center rounded-xl cursor-pointer ${
+            className={`min-h-[44px] min-w-[36px] flex items-center justify-center rounded-xl cursor-pointer ${
               activeTab === 'all' && !selectedCard ? 'text-[#00b7ba]' : 'text-[var(--text-primary)]'
             }`}
           >
@@ -500,11 +551,26 @@ export default function App() {
             type="button"
             aria-label="My List"
             onClick={() => handleTabChange('library')}
-            className={`min-h-[44px] min-w-[40px] flex items-center justify-center rounded-xl cursor-pointer ${
+            className={`min-h-[44px] min-w-[36px] flex items-center justify-center rounded-xl cursor-pointer ${
               activeTab === 'library' && !selectedCard ? 'text-[#00b7ba]' : 'text-[var(--text-primary)]'
             }`}
           >
             <Bookmark className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            aria-label="Downloads"
+            onClick={() => handleTabChange('downloads')}
+            className={`relative min-h-[44px] min-w-[36px] flex items-center justify-center rounded-xl cursor-pointer ${
+              activeTab === 'downloads' && !selectedCard ? 'text-[#00b7ba]' : 'text-[var(--text-primary)]'
+            }`}
+          >
+            <Download className="w-5 h-5" />
+            {downloadsSnap.activeCount > 0 && (
+              <span className="absolute top-1.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#00b7ba] text-[#04171a] text-[9px] font-bold flex items-center justify-center tabular-nums">
+                {downloadsSnap.activeCount}
+              </span>
+            )}
           </button>
         </div>
 
@@ -822,6 +888,8 @@ export default function App() {
           <SearchView onSelect={handleSelectCard} />
         ) : activeTab === 'library' ? (
           <LibraryView onSelect={handleSelectCard} />
+        ) : activeTab === 'downloads' ? (
+          <DownloadsView items={downloadsSnap.items} />
         ) : (
           <SettingsView
             config={config}
@@ -870,6 +938,18 @@ export default function App() {
         <AuthModal
           onClose={() => setShowAuthModal(false)}
           onAuthenticated={(session) => setAuthSession(session)}
+        />
+      )}
+
+      {downloadsSnap.viewer && (
+        <InAppDownloadModal
+          viewer={downloadsSnap.viewer}
+          onClose={closeInAppViewer}
+          onContinueExternal={() => {
+            if (downloadsSnap.viewer) {
+              recordWebDownloadEntry(downloadsSnap.viewer.url, downloadsSnap.viewer.title);
+            }
+          }}
         />
       )}
 

@@ -49,7 +49,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 		if (link.ep) return;
 		link.ep = true;
 		const fetchOpts = getFetchOpts(link);
-		fetch(link.href, fetchOpts);
+		fetch(link.href, fetchOpts).catch(() => {});
 	}
 })();
 // node_modules/@capacitor/core/dist/index.js
@@ -614,18 +614,7 @@ var require_scheduler_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 			return localDate.now() - initialTime;
 		};
 	}
-	var taskQueue = [];
-	var timerQueue = [];
-	var taskIdCounter = 1;
-	var currentTask = null;
-	var currentPriorityLevel = 3;
-	var isPerformingWork = !1;
-	var isHostCallbackScheduled = !1;
-	var isHostTimeoutScheduled = !1;
-	var needsPaint = !1;
-	var localSetTimeout = "function" === typeof setTimeout ? setTimeout : null;
-	var localClearTimeout = "function" === typeof clearTimeout ? clearTimeout : null;
-	var localSetImmediate = "undefined" !== typeof setImmediate ? setImmediate : null;
+	var taskQueue = [], timerQueue = [], taskIdCounter = 1, currentTask = null, currentPriorityLevel = 3, isPerformingWork = !1, isHostCallbackScheduled = !1, isHostTimeoutScheduled = !1, needsPaint = !1, localSetTimeout = "function" === typeof setTimeout ? setTimeout : null, localClearTimeout = "function" === typeof clearTimeout ? clearTimeout : null, localSetImmediate = "undefined" !== typeof setImmediate ? setImmediate : null;
 	function advanceTimers(currentTime) {
 		for (var timer = peek(timerQueue); null !== timer;) {
 			if (null === timer.callback) pop(timerQueue);
@@ -643,10 +632,7 @@ var require_scheduler_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 			null !== firstTimer && requestHostTimeout(handleTimeout, firstTimer.startTime - currentTime);
 		}
 	}
-	var isMessageLoopRunning = !1;
-	var taskTimeoutID = -1;
-	var frameInterval = 5;
-	var startTime = -1;
+	var isMessageLoopRunning = !1, taskTimeoutID = -1, frameInterval = 5, startTime = -1;
 	function shouldYieldToHost() {
 		return needsPaint ? !0 : exports.unstable_now() - startTime < frameInterval ? !1 : !0;
 	}
@@ -830,20 +816,7 @@ var require_scheduler = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 * LICENSE file in the root directory of this source tree.
 */
 var require_react_production = /* @__PURE__ */ __commonJSMin(((exports) => {
-	var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
-	var REACT_PORTAL_TYPE = Symbol.for("react.portal");
-	var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
-	var REACT_STRICT_MODE_TYPE = Symbol.for("react.strict_mode");
-	var REACT_PROFILER_TYPE = Symbol.for("react.profiler");
-	var REACT_CONSUMER_TYPE = Symbol.for("react.consumer");
-	var REACT_CONTEXT_TYPE = Symbol.for("react.context");
-	var REACT_FORWARD_REF_TYPE = Symbol.for("react.forward_ref");
-	var REACT_SUSPENSE_TYPE = Symbol.for("react.suspense");
-	var REACT_MEMO_TYPE = Symbol.for("react.memo");
-	var REACT_LAZY_TYPE = Symbol.for("react.lazy");
-	var REACT_ACTIVITY_TYPE = Symbol.for("react.activity");
-	var REACT_VIEW_TRANSITION_TYPE = Symbol.for("react.view_transition");
-	var MAYBE_ITERATOR_SYMBOL = Symbol.iterator;
+	var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element"), REACT_PORTAL_TYPE = Symbol.for("react.portal"), REACT_FRAGMENT_TYPE = Symbol.for("react.fragment"), REACT_STRICT_MODE_TYPE = Symbol.for("react.strict_mode"), REACT_PROFILER_TYPE = Symbol.for("react.profiler"), REACT_CONSUMER_TYPE = Symbol.for("react.consumer"), REACT_CONTEXT_TYPE = Symbol.for("react.context"), REACT_FORWARD_REF_TYPE = Symbol.for("react.forward_ref"), REACT_SUSPENSE_TYPE = Symbol.for("react.suspense"), REACT_MEMO_TYPE = Symbol.for("react.memo"), REACT_LAZY_TYPE = Symbol.for("react.lazy"), REACT_ACTIVITY_TYPE = Symbol.for("react.activity"), REACT_VIEW_TRANSITION_TYPE = Symbol.for("react.view_transition"), MAYBE_ITERATOR_SYMBOL = Symbol.iterator;
 	function getIteratorFn(maybeIterable) {
 		if (null === maybeIterable || "object" !== typeof maybeIterable) return null;
 		maybeIterable = MAYBE_ITERATOR_SYMBOL && maybeIterable[MAYBE_ITERATOR_SYMBOL] || maybeIterable["@@iterator"];
@@ -856,9 +829,7 @@ var require_react_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 		enqueueForceUpdate: function() {},
 		enqueueReplaceState: function() {},
 		enqueueSetState: function() {}
-	};
-	var assign = Object.assign;
-	var emptyObject = {};
+	}, assign = Object.assign, emptyObject = {};
 	function Component(props, context, updater) {
 		this.props = props;
 		this.context = context;
@@ -892,8 +863,7 @@ var require_react_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 		A: null,
 		T: null,
 		S: null
-	};
-	var hasOwnProperty = Object.prototype.hasOwnProperty;
+	}, hasOwnProperty = Object.prototype.hasOwnProperty;
 	function ReactElement(type, key, props) {
 		var refProp = props.ref;
 		return {
@@ -1246,10 +1216,7 @@ var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 		},
 		p: 0,
 		findDOMNode: null
-	};
-	var REACT_PORTAL_TYPE = Symbol.for("react.portal");
-	var REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable");
-	var REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key");
+	}, REACT_PORTAL_TYPE = Symbol.for("react.portal"), REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable"), REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key");
 	function createPortal$1(children, containerInfo, implementation) {
 		var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
 		return {
@@ -1385,9 +1352,7 @@ var require_react_dom = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 * LICENSE file in the root directory of this source tree.
 */
 var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((exports) => {
-	var Scheduler = require_scheduler();
-	var React = require_react();
-	var ReactDOM = require_react_dom();
+	var Scheduler = require_scheduler(), React = require_react(), ReactDOM = require_react_dom();
 	function formatProdErrorMessage(code) {
 		var url = "https://react.dev/errors/" + code;
 		if (1 < arguments.length) {
@@ -1550,8 +1515,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 			default: throw Error(formatProdErrorMessage(559));
 		}
 	}
-	var searchTarget = null;
-	var searchBoundary = null;
+	var searchTarget = null, searchBoundary = null;
 	function isFiberPrecedingCheck(child, target, boundary) {
 		return child === boundary ? !0 : child === target ? (searchTarget = child, !0) : !1;
 	}
@@ -1578,26 +1542,9 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		}
 		return null;
 	}
-	var assign = Object.assign;
-	var REACT_LEGACY_ELEMENT_TYPE = Symbol.for("react.element");
-	var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
-	var REACT_PORTAL_TYPE = Symbol.for("react.portal");
-	var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
-	var REACT_STRICT_MODE_TYPE = Symbol.for("react.strict_mode");
-	var REACT_PROFILER_TYPE = Symbol.for("react.profiler");
-	var REACT_CONSUMER_TYPE = Symbol.for("react.consumer");
-	var REACT_CONTEXT_TYPE = Symbol.for("react.context");
-	var REACT_FORWARD_REF_TYPE = Symbol.for("react.forward_ref");
-	var REACT_SUSPENSE_TYPE = Symbol.for("react.suspense");
-	var REACT_SUSPENSE_LIST_TYPE = Symbol.for("react.suspense_list");
-	var REACT_MEMO_TYPE = Symbol.for("react.memo");
-	var REACT_LAZY_TYPE = Symbol.for("react.lazy");
-	var REACT_ACTIVITY_TYPE = Symbol.for("react.activity");
-	var REACT_LEGACY_HIDDEN_TYPE = Symbol.for("react.legacy_hidden");
-	var REACT_MEMO_CACHE_SENTINEL = Symbol.for("react.memo_cache_sentinel");
-	var REACT_VIEW_TRANSITION_TYPE = Symbol.for("react.view_transition");
-	var REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable");
-	var MAYBE_ITERATOR_SYMBOL = Symbol.iterator;
+	var assign = Object.assign, REACT_LEGACY_ELEMENT_TYPE = Symbol.for("react.element"), REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element"), REACT_PORTAL_TYPE = Symbol.for("react.portal"), REACT_FRAGMENT_TYPE = Symbol.for("react.fragment"), REACT_STRICT_MODE_TYPE = Symbol.for("react.strict_mode"), REACT_PROFILER_TYPE = Symbol.for("react.profiler"), REACT_CONSUMER_TYPE = Symbol.for("react.consumer"), REACT_CONTEXT_TYPE = Symbol.for("react.context"), REACT_FORWARD_REF_TYPE = Symbol.for("react.forward_ref"), REACT_SUSPENSE_TYPE = Symbol.for("react.suspense"), REACT_SUSPENSE_LIST_TYPE = Symbol.for("react.suspense_list"), REACT_MEMO_TYPE = Symbol.for("react.memo"), REACT_LAZY_TYPE = Symbol.for("react.lazy");
+	var REACT_ACTIVITY_TYPE = Symbol.for("react.activity"), REACT_LEGACY_HIDDEN_TYPE = Symbol.for("react.legacy_hidden");
+	var REACT_MEMO_CACHE_SENTINEL = Symbol.for("react.memo_cache_sentinel"), REACT_VIEW_TRANSITION_TYPE = Symbol.for("react.view_transition"), REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable"), MAYBE_ITERATOR_SYMBOL = Symbol.iterator;
 	function getIteratorFn(maybeIterable) {
 		if (null === maybeIterable || "object" !== typeof maybeIterable) return null;
 		maybeIterable = MAYBE_ITERATOR_SYMBOL && maybeIterable[MAYBE_ITERATOR_SYMBOL] || maybeIterable["@@iterator"];
@@ -1636,17 +1583,12 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		}
 		return null;
 	}
-	var isArrayImpl = Array.isArray;
-	var ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-	var ReactDOMSharedInternals = ReactDOM.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-	var sharedNotPendingObject = {
+	var isArrayImpl = Array.isArray, ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, ReactDOMSharedInternals = ReactDOM.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, sharedNotPendingObject = {
 		pending: !1,
 		data: null,
 		method: null,
 		action: null
-	};
-	var valueStack = [];
-	var index = -1;
+	}, valueStack = [], index = -1;
 	function createCursor(defaultValue) {
 		return { current: defaultValue };
 	}
@@ -1658,10 +1600,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		valueStack[index] = cursor.current;
 		cursor.current = value;
 	}
-	var contextStackCursor = createCursor(null);
-	var contextFiberStackCursor = createCursor(null);
-	var rootInstanceStackCursor = createCursor(null);
-	var hostTransitionProviderCursor = createCursor(null);
+	var contextStackCursor = createCursor(null), contextFiberStackCursor = createCursor(null), rootInstanceStackCursor = createCursor(null), hostTransitionProviderCursor = createCursor(null);
 	function pushHostContainer(fiber, nextRootInstance) {
 		push(rootInstanceStackCursor, nextRootInstance);
 		push(contextFiberStackCursor, fiber);
@@ -1701,8 +1640,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		contextFiberStackCursor.current === fiber && (pop(contextStackCursor), pop(contextFiberStackCursor));
 		hostTransitionProviderCursor.current === fiber && (pop(hostTransitionProviderCursor), HostTransitionContext._currentValue = sharedNotPendingObject);
 	}
-	var prefix;
-	var suffix;
+	var prefix, suffix;
 	function describeBuiltInComponentFrame(name) {
 		if (void 0 === prefix) try {
 			throw Error();
@@ -1823,38 +1761,19 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 			return "\nError generating stack: " + x.message + "\n" + x.stack;
 		}
 	}
-	var hasOwnProperty = Object.prototype.hasOwnProperty;
-	var scheduleCallback$3 = Scheduler.unstable_scheduleCallback;
-	var cancelCallback$1 = Scheduler.unstable_cancelCallback;
-	var shouldYield = Scheduler.unstable_shouldYield;
-	var requestPaint = Scheduler.unstable_requestPaint;
-	var now = Scheduler.unstable_now;
-	var getCurrentPriorityLevel = Scheduler.unstable_getCurrentPriorityLevel;
-	var ImmediatePriority = Scheduler.unstable_ImmediatePriority;
-	var UserBlockingPriority = Scheduler.unstable_UserBlockingPriority;
-	var NormalPriority$1 = Scheduler.unstable_NormalPriority;
-	var LowPriority = Scheduler.unstable_LowPriority;
-	var IdlePriority = Scheduler.unstable_IdlePriority;
-	var log$1 = Scheduler.log;
-	var unstable_setDisableYieldValue = Scheduler.unstable_setDisableYieldValue;
-	var rendererID = null;
-	var injectedHook = null;
+	var hasOwnProperty = Object.prototype.hasOwnProperty, scheduleCallback$3 = Scheduler.unstable_scheduleCallback, cancelCallback$1 = Scheduler.unstable_cancelCallback, shouldYield = Scheduler.unstable_shouldYield, requestPaint = Scheduler.unstable_requestPaint, now = Scheduler.unstable_now, getCurrentPriorityLevel = Scheduler.unstable_getCurrentPriorityLevel, ImmediatePriority = Scheduler.unstable_ImmediatePriority, UserBlockingPriority = Scheduler.unstable_UserBlockingPriority, NormalPriority$1 = Scheduler.unstable_NormalPriority, LowPriority = Scheduler.unstable_LowPriority, IdlePriority = Scheduler.unstable_IdlePriority, log$1 = Scheduler.log, unstable_setDisableYieldValue = Scheduler.unstable_setDisableYieldValue, rendererID = null, injectedHook = null;
 	function setIsStrictModeForDevtools(newIsStrictMode) {
 		"function" === typeof log$1 && unstable_setDisableYieldValue(newIsStrictMode);
 		if (injectedHook && "function" === typeof injectedHook.setStrictMode) try {
 			injectedHook.setStrictMode(rendererID, newIsStrictMode);
 		} catch (err) {}
 	}
-	var clz32 = Math.clz32 ? Math.clz32 : clz32Fallback;
-	var log = Math.log;
-	var LN2 = Math.LN2;
+	var clz32 = Math.clz32 ? Math.clz32 : clz32Fallback, log = Math.log, LN2 = Math.LN2;
 	function clz32Fallback(x) {
 		x >>>= 0;
 		return 0 === x ? 32 : 31 - (log(x) / LN2 | 0) | 0;
 	}
-	var nextTransitionUpdateLane = 256;
-	var nextTransitionDeferredLane = 262144;
-	var nextRetryLane = 4194304;
+	var nextTransitionUpdateLane = 256, nextTransitionDeferredLane = 262144, nextRetryLane = 4194304;
 	function getHighestPriorityLanes(lanes) {
 		var pendingSyncLanes = lanes & 42;
 		if (0 !== pendingSyncLanes) return pendingSyncLanes;
@@ -2066,16 +1985,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 			ReactDOMSharedInternals.p = previousPriority;
 		}
 	}
-	var randomKey = Math.random().toString(36).slice(2);
-	var internalInstanceKey = "__reactFiber$" + randomKey;
-	var internalPropsKey = "__reactProps$" + randomKey;
-	var internalContainerInstanceKey = "__reactContainer$" + randomKey;
-	var internalEventHandlersKey = "__reactEvents$" + randomKey;
-	var internalEventHandlerListenersKey = "__reactListeners$" + randomKey;
-	var internalEventHandlesSetKey = "__reactHandles$" + randomKey;
-	var internalRootNodeResourcesKey = "__reactResources$" + randomKey;
-	var internalHoistableMarker = "__reactMarker$" + randomKey;
-	var internalLoadPendingKey = "__reactLoad$" + randomKey;
+	var randomKey = Math.random().toString(36).slice(2), internalInstanceKey = "__reactFiber$" + randomKey, internalPropsKey = "__reactProps$" + randomKey, internalContainerInstanceKey = "__reactContainer$" + randomKey, internalEventHandlersKey = "__reactEvents$" + randomKey, internalEventHandlerListenersKey = "__reactListeners$" + randomKey, internalEventHandlesSetKey = "__reactHandles$" + randomKey, internalRootNodeResourcesKey = "__reactResources$" + randomKey, internalHoistableMarker = "__reactMarker$" + randomKey, internalLoadPendingKey = "__reactLoad$" + randomKey;
 	function detachDeletedInstance(node) {
 		delete node[internalInstanceKey];
 		delete node[internalPropsKey];
@@ -2125,8 +2035,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	function clearPendingLoadOnNode(node) {
 		node[internalLoadPendingKey] = void 0;
 	}
-	var allNativeEvents = /* @__PURE__ */ new Set();
-	var registrationNameDependencies = {};
+	var allNativeEvents = /* @__PURE__ */ new Set(), registrationNameDependencies = {};
 	function registerTwoPhaseEvent(registrationName, dependencies) {
 		registerDirectEvent(registrationName, dependencies);
 		registerDirectEvent(registrationName + "Capture", dependencies);
@@ -2135,9 +2044,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		registrationNameDependencies[registrationName] = dependencies;
 		for (registrationName = 0; registrationName < dependencies.length; registrationName++) allNativeEvents.add(dependencies[registrationName]);
 	}
-	var VALID_ATTRIBUTE_NAME_REGEX = RegExp("^[:A-Z_a-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD][:A-Z_a-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD\\-.0-9\\u00B7\\u0300-\\u036F\\u203F-\\u2040]*$");
-	var illegalAttributeNameCache = {};
-	var validatedAttributeNameCache = {};
+	var VALID_ATTRIBUTE_NAME_REGEX = RegExp("^[:A-Z_a-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD][:A-Z_a-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD\\-.0-9\\u00B7\\u0300-\\u036F\\u203F-\\u2040]*$"), illegalAttributeNameCache = {}, validatedAttributeNameCache = {};
 	function isAttributeNameSafe(attributeName) {
 		if (hasOwnProperty.call(validatedAttributeNameCache, attributeName)) return !0;
 		if (hasOwnProperty.call(illegalAttributeNameCache, attributeName)) return !1;
@@ -2461,8 +2368,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		["writingMode", "writing-mode"],
 		["xmlnsXlink", "xmlns:xlink"],
 		["xHeight", "x-height"]
-	]);
-	var isJavaScriptProtocol = /^[\u0000-\u001F ]*j[\r\n\t]*a[\r\n\t]*v[\r\n\t]*a[\r\n\t]*s[\r\n\t]*c[\r\n\t]*r[\r\n\t]*i[\r\n\t]*p[\r\n\t]*t[\r\n\t]*:/i;
+	]), isJavaScriptProtocol = /^[\u0000-\u001F ]*j[\r\n\t]*a[\r\n\t]*v[\r\n\t]*a[\r\n\t]*s[\r\n\t]*c[\r\n\t]*r[\r\n\t]*i[\r\n\t]*p[\r\n\t]*t[\r\n\t]*:/i;
 	function sanitizeURL(url) {
 		return isJavaScriptProtocol.test("" + url) ? "javascript:throw new Error('React has blocked a javascript: URL as a security precaution.')" : url;
 	}
@@ -2473,8 +2379,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		nativeEvent.correspondingUseElement && (nativeEvent = nativeEvent.correspondingUseElement);
 		return 3 === nativeEvent.nodeType ? nativeEvent.parentNode : nativeEvent;
 	}
-	var restoreTarget = null;
-	var restoreQueue = null;
+	var restoreTarget = null, restoreQueue = null;
 	function restoreStateOfTarget(target) {
 		var internalInstance = getInstanceFromNode(target);
 		if (internalInstance && (target = internalInstance.stateNode)) {
@@ -2543,8 +2448,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		if (stateNode && "function" !== typeof stateNode) throw Error(formatProdErrorMessage(231, registrationName, typeof stateNode));
 		return stateNode;
 	}
-	var canUseDOM = !("undefined" === typeof window || "undefined" === typeof window.document || "undefined" === typeof window.document.createElement);
-	var passiveBrowserEventsSupported = !1;
+	var canUseDOM = !("undefined" === typeof window || "undefined" === typeof window.document || "undefined" === typeof window.document.createElement), passiveBrowserEventsSupported = !1;
 	if (canUseDOM) try {
 		var options = {};
 		Object.defineProperty(options, "passive", { get: function() {
@@ -2555,9 +2459,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	} catch (e) {
 		passiveBrowserEventsSupported = !1;
 	}
-	var root = null;
-	var startText = null;
-	var fallbackText = null;
+	var root = null, startText = null, fallbackText = null;
 	function getData() {
 		if (fallbackText) return fallbackText;
 		var start, startValue = startText, startLength = startValue.length, end, endValue = "value" in root ? root.value : root.textContent, endLength = endValue.length;
@@ -2615,17 +2517,10 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		},
 		defaultPrevented: 0,
 		isTrusted: 0
-	};
-	var SyntheticEvent = createSyntheticEvent(EventInterface);
-	var UIEventInterface = assign({}, EventInterface, {
+	}, SyntheticEvent = createSyntheticEvent(EventInterface), UIEventInterface = assign({}, EventInterface, {
 		view: 0,
 		detail: 0
-	});
-	var SyntheticUIEvent = createSyntheticEvent(UIEventInterface);
-	var lastMovementX;
-	var lastMovementY;
-	var lastMouseEvent;
-	var MouseEventInterface = assign({}, UIEventInterface, {
+	}), SyntheticUIEvent = createSyntheticEvent(UIEventInterface), lastMovementX, lastMovementY, lastMouseEvent, MouseEventInterface = assign({}, UIEventInterface, {
 		screenX: 0,
 		screenY: 0,
 		clientX: 0,
@@ -2650,20 +2545,13 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		movementY: function(event) {
 			return "movementY" in event ? event.movementY : lastMovementY;
 		}
-	});
-	var SyntheticMouseEvent = createSyntheticEvent(MouseEventInterface);
-	var SyntheticDragEvent = createSyntheticEvent(assign({}, MouseEventInterface, { dataTransfer: 0 }));
-	var SyntheticFocusEvent = createSyntheticEvent(assign({}, UIEventInterface, { relatedTarget: 0 }));
-	var SyntheticAnimationEvent = createSyntheticEvent(assign({}, EventInterface, {
+	}), SyntheticMouseEvent = createSyntheticEvent(MouseEventInterface), SyntheticDragEvent = createSyntheticEvent(assign({}, MouseEventInterface, { dataTransfer: 0 })), SyntheticFocusEvent = createSyntheticEvent(assign({}, UIEventInterface, { relatedTarget: 0 })), SyntheticAnimationEvent = createSyntheticEvent(assign({}, EventInterface, {
 		animationName: 0,
 		elapsedTime: 0,
 		pseudoElement: 0
-	}));
-	var SyntheticClipboardEvent = createSyntheticEvent(assign({}, EventInterface, { clipboardData: function(event) {
+	})), SyntheticClipboardEvent = createSyntheticEvent(assign({}, EventInterface, { clipboardData: function(event) {
 		return "clipboardData" in event ? event.clipboardData : window.clipboardData;
-	} }));
-	var SyntheticCompositionEvent = createSyntheticEvent(assign({}, EventInterface, { data: 0 }));
-	var normalizeKey = {
+	} })), SyntheticCompositionEvent = createSyntheticEvent(assign({}, EventInterface, { data: 0 })), normalizeKey = {
 		Esc: "Escape",
 		Spacebar: " ",
 		Left: "ArrowLeft",
@@ -2676,8 +2564,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		Apps: "ContextMenu",
 		Scroll: "ScrollLock",
 		MozPrintableKey: "Unidentified"
-	};
-	var translateToKey = {
+	}, translateToKey = {
 		8: "Backspace",
 		9: "Tab",
 		12: "Clear",
@@ -2714,8 +2601,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		144: "NumLock",
 		145: "ScrollLock",
 		224: "Meta"
-	};
-	var modifierKeyToProp = {
+	}, modifierKeyToProp = {
 		Alt: "altKey",
 		Control: "ctrlKey",
 		Meta: "metaKey",
@@ -2754,8 +2640,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		which: function(event) {
 			return "keypress" === event.type ? getEventCharCode(event) : "keydown" === event.type || "keyup" === event.type ? event.keyCode : 0;
 		}
-	}));
-	var SyntheticPointerEvent = createSyntheticEvent(assign({}, MouseEventInterface, {
+	})), SyntheticPointerEvent = createSyntheticEvent(assign({}, MouseEventInterface, {
 		pointerId: 0,
 		width: 0,
 		height: 0,
@@ -2766,9 +2651,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		twist: 0,
 		pointerType: 0,
 		isPrimary: 0
-	}));
-	var SyntheticSubmitEvent = createSyntheticEvent(assign({}, EventInterface, { submitter: 0 }));
-	var SyntheticTouchEvent = createSyntheticEvent(assign({}, UIEventInterface, {
+	})), SyntheticSubmitEvent = createSyntheticEvent(assign({}, EventInterface, { submitter: 0 })), SyntheticTouchEvent = createSyntheticEvent(assign({}, UIEventInterface, {
 		touches: 0,
 		targetTouches: 0,
 		changedTouches: 0,
@@ -2777,13 +2660,11 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		ctrlKey: 0,
 		shiftKey: 0,
 		getModifierState: getEventModifierState
-	}));
-	var SyntheticTransitionEvent = createSyntheticEvent(assign({}, EventInterface, {
+	})), SyntheticTransitionEvent = createSyntheticEvent(assign({}, EventInterface, {
 		propertyName: 0,
 		elapsedTime: 0,
 		pseudoElement: 0
-	}));
-	var SyntheticWheelEvent = createSyntheticEvent(assign({}, MouseEventInterface, {
+	})), SyntheticWheelEvent = createSyntheticEvent(assign({}, MouseEventInterface, {
 		deltaX: function(event) {
 			return "deltaX" in event ? event.deltaX : "wheelDeltaX" in event ? -event.wheelDeltaX : 0;
 		},
@@ -2792,25 +2673,18 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		},
 		deltaZ: 0,
 		deltaMode: 0
-	}));
-	var SyntheticToggleEvent = createSyntheticEvent(assign({}, EventInterface, {
+	})), SyntheticToggleEvent = createSyntheticEvent(assign({}, EventInterface, {
 		newState: 0,
 		oldState: 0,
 		source: 0
-	}));
-	var END_KEYCODES = [
+	})), END_KEYCODES = [
 		9,
 		13,
 		27,
 		32
-	];
-	var canUseCompositionEvent = canUseDOM && "CompositionEvent" in window;
-	var documentMode = null;
+	], canUseCompositionEvent = canUseDOM && "CompositionEvent" in window, documentMode = null;
 	canUseDOM && "documentMode" in document && (documentMode = document.documentMode);
-	var canUseTextInputEvent = canUseDOM && "TextEvent" in window && !documentMode;
-	var useFallbackCompositionData = canUseDOM && (!canUseCompositionEvent || documentMode && 8 < documentMode && 11 >= documentMode);
-	var SPACEBAR_CHAR = String.fromCharCode(32);
-	var hasSpaceKeypress = !1;
+	var canUseTextInputEvent = canUseDOM && "TextEvent" in window && !documentMode, useFallbackCompositionData = canUseDOM && (!canUseCompositionEvent || documentMode && 8 < documentMode && 11 >= documentMode), SPACEBAR_CHAR = String.fromCharCode(32), hasSpaceKeypress = !1;
 	function isFallbackCompositionEnd(domEventName, nativeEvent) {
 		switch (domEventName) {
 			case "keyup": return -1 !== END_KEYCODES.indexOf(nativeEvent.keyCode);
@@ -2880,8 +2754,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 			listeners: inst
 		}));
 	}
-	var activeElement$1 = null;
-	var activeElementInst$1 = null;
+	var activeElement$1 = null, activeElementInst$1 = null;
 	function runEventInBatch(dispatchQueue) {
 		processDispatchQueue(dispatchQueue, 0);
 	}
@@ -3001,11 +2874,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		var nodeName = elem && elem.nodeName && elem.nodeName.toLowerCase();
 		return nodeName && ("input" === nodeName && ("text" === elem.type || "search" === elem.type || "tel" === elem.type || "url" === elem.type || "password" === elem.type) || "textarea" === nodeName || "true" === elem.contentEditable);
 	}
-	var skipSelectionChangeEvent = canUseDOM && "documentMode" in document && 11 >= document.documentMode;
-	var activeElement = null;
-	var activeElementInst = null;
-	var lastSelection = null;
-	var mouseDown = !1;
+	var skipSelectionChangeEvent = canUseDOM && "documentMode" in document && 11 >= document.documentMode, activeElement = null, activeElementInst = null, lastSelection = null, mouseDown = !1;
 	function constructSelectEvent(dispatchQueue, nativeEvent, nativeEventTarget) {
 		var doc = nativeEventTarget.window === nativeEventTarget ? nativeEventTarget.document : 9 === nativeEventTarget.nodeType ? nativeEventTarget : nativeEventTarget.ownerDocument;
 		mouseDown || null == activeElement || activeElement !== getActiveElement(doc) || (doc = activeElement, "selectionStart" in doc && hasSelectionCapabilities(doc) ? doc = {
@@ -3036,9 +2905,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		transitionstart: makePrefixMap("Transition", "TransitionStart"),
 		transitioncancel: makePrefixMap("Transition", "TransitionCancel"),
 		transitionend: makePrefixMap("Transition", "TransitionEnd")
-	};
-	var prefixedEventNames = {};
-	var style = {};
+	}, prefixedEventNames = {}, style = {};
 	canUseDOM && (style = document.createElement("div").style, "AnimationEvent" in window || (delete vendorPrefixes.animationend.animation, delete vendorPrefixes.animationiteration.animation, delete vendorPrefixes.animationstart.animation), "TransitionEvent" in window || delete vendorPrefixes.transitionend.transition);
 	function getVendorPrefixedEventName(eventName) {
 		if (prefixedEventNames[eventName]) return prefixedEventNames[eventName];
@@ -3047,15 +2914,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		for (styleProp in prefixMap) if (prefixMap.hasOwnProperty(styleProp) && styleProp in style) return prefixedEventNames[eventName] = prefixMap[styleProp];
 		return eventName;
 	}
-	var ANIMATION_END = getVendorPrefixedEventName("animationend");
-	var ANIMATION_ITERATION = getVendorPrefixedEventName("animationiteration");
-	var ANIMATION_START = getVendorPrefixedEventName("animationstart");
-	var TRANSITION_RUN = getVendorPrefixedEventName("transitionrun");
-	var TRANSITION_START = getVendorPrefixedEventName("transitionstart");
-	var TRANSITION_CANCEL = getVendorPrefixedEventName("transitioncancel");
-	var TRANSITION_END = getVendorPrefixedEventName("transitionend");
-	var topLevelEventsToReactNames = /* @__PURE__ */ new Map();
-	var simpleEventPluginEvents = "abort auxClick beforeToggle cancel canPlay canPlayThrough click close contextMenu copy cut drag dragEnd dragEnter dragExit dragLeave dragOver dragStart drop durationChange emptied encrypted ended error fullscreenChange fullscreenError gotPointerCapture input invalid keyDown keyPress keyUp load loadedData loadedMetadata loadStart lostPointerCapture mouseDown mouseMove mouseOut mouseOver mouseUp paste pause play playing pointerCancel pointerDown pointerMove pointerOut pointerOver pointerUp progress rateChange reset resize seeked seeking stalled submit suspend timeUpdate touchCancel touchEnd touchStart volumeChange scroll toggle touchMove waiting wheel".split(" ");
+	var ANIMATION_END = getVendorPrefixedEventName("animationend"), ANIMATION_ITERATION = getVendorPrefixedEventName("animationiteration"), ANIMATION_START = getVendorPrefixedEventName("animationstart"), TRANSITION_RUN = getVendorPrefixedEventName("transitionrun"), TRANSITION_START = getVendorPrefixedEventName("transitionstart"), TRANSITION_CANCEL = getVendorPrefixedEventName("transitioncancel"), TRANSITION_END = getVendorPrefixedEventName("transitionend"), topLevelEventsToReactNames = /* @__PURE__ */ new Map(), simpleEventPluginEvents = "abort auxClick beforeToggle cancel canPlay canPlayThrough click close contextMenu copy cut drag dragEnd dragEnter dragExit dragLeave dragOver dragStart drop durationChange emptied encrypted ended error fullscreenChange fullscreenError gotPointerCapture input invalid keyDown keyPress keyUp load loadedData loadedMetadata loadStart lostPointerCapture mouseDown mouseMove mouseOut mouseOver mouseUp paste pause play playing pointerCancel pointerDown pointerMove pointerOut pointerOver pointerUp progress rateChange reset resize seeked seeking stalled submit suspend timeUpdate touchCancel touchEnd touchStart volumeChange scroll toggle touchMove waiting wheel".split(" ");
 	simpleEventPluginEvents.push("scrollEnd");
 	function registerSimpleEvent(domEventName, reactName) {
 		topLevelEventsToReactNames.set(domEventName, reactName);
@@ -3101,10 +2960,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 			return;
 		}
 		console.error(error);
-	};
-	var concurrentQueues = [];
-	var concurrentQueuesIndex = 0;
-	var concurrentlyUpdatedLanes = 0;
+	}, concurrentQueues = [], concurrentQueuesIndex = 0, concurrentlyUpdatedLanes = 0;
 	function finishQueueingConcurrentUpdates() {
 		for (var endIndex = concurrentQueuesIndex, i = concurrentlyUpdatedLanes = concurrentQueuesIndex = 0; i < endIndex;) {
 			var fiber = concurrentQueues[i];
@@ -3300,15 +3156,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 			stack: getStackByFiberInDevAndProd(source)
 		};
 	}
-	var forkStack = [];
-	var forkStackIndex = 0;
-	var treeForkProvider = null;
-	var treeForkCount = 0;
-	var idStack = [];
-	var idStackIndex = 0;
-	var treeContextProvider = null;
-	var treeContextId = 1;
-	var treeContextOverflow = "";
+	var forkStack = [], forkStackIndex = 0, treeForkProvider = null, treeForkCount = 0, idStack = [], idStackIndex = 0, treeContextProvider = null, treeContextId = 1, treeContextOverflow = "";
 	function pushTreeFork(workInProgress, totalChildren) {
 		forkStack[forkStackIndex++] = treeForkCount;
 		forkStack[forkStackIndex++] = treeForkProvider;
@@ -3350,12 +3198,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		treeContextOverflow = suspendedContext.overflow;
 		treeContextProvider = workInProgress;
 	}
-	var hydrationParentFiber = null;
-	var nextHydratableInstance = null;
-	var isHydrating = !1;
-	var hydrationErrors = null;
-	var rootOrSingletonContext = !1;
-	var HydrationMismatchException = Error(formatProdErrorMessage(519));
+	var hydrationParentFiber = null, nextHydratableInstance = null, isHydrating = !1, hydrationErrors = null, rootOrSingletonContext = !1, HydrationMismatchException = Error(formatProdErrorMessage(519));
 	function throwOnHydrationMismatch(fiber) {
 		queueHydrationError(createCapturedValueAtFiber(Error(formatProdErrorMessage(418, 1 < arguments.length && void 0 !== arguments[1] && arguments[1] ? "text" : "HTML", "")), fiber));
 		throw HydrationMismatchException;
@@ -3452,9 +3295,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	function queueHydrationError(error) {
 		null === hydrationErrors ? hydrationErrors = [error] : hydrationErrors.push(error);
 	}
-	var valueCursor = createCursor(null);
-	var currentlyRenderingFiber$1 = null;
-	var lastContextDependency = null;
+	var valueCursor = createCursor(null), currentlyRenderingFiber$1 = null, lastContextDependency = null;
 	function pushProvider(providerFiber, context, nextValue) {
 		push(valueCursor, context._currentValue);
 		context._currentValue = nextValue;
@@ -3595,10 +3436,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 				return listener();
 			});
 		};
-	};
-	var scheduleCallback$2 = Scheduler.unstable_scheduleCallback;
-	var NormalPriority = Scheduler.unstable_NormalPriority;
-	var CacheContext = {
+	}, scheduleCallback$2 = Scheduler.unstable_scheduleCallback, NormalPriority = Scheduler.unstable_NormalPriority, CacheContext = {
 		$$typeof: REACT_CONTEXT_TYPE,
 		Consumer: null,
 		Provider: null,
@@ -3635,10 +3473,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		root.transitionTypes = null;
 		return claimed;
 	}
-	var currentEntangledListeners = null;
-	var currentEntangledPendingCount = 0;
-	var currentEntangledLane = 0;
-	var currentEntangledActionThenable = null;
+	var currentEntangledListeners = null, currentEntangledPendingCount = 0, currentEntangledLane = 0, currentEntangledActionThenable = null;
 	function entangleAsyncAction(transition, thenable) {
 		if (null === currentEntangledListeners) {
 			var entangledListeners = currentEntangledListeners = [];
@@ -3720,10 +3555,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 			pool: cacheFromPool
 		};
 	}
-	var SuspenseException = Error(formatProdErrorMessage(460));
-	var SuspenseyCommitException = Error(formatProdErrorMessage(474));
-	var SuspenseActionException = Error(formatProdErrorMessage(542));
-	var noopSuspenseyCommitThenable = { then: function() {} };
+	var SuspenseException = Error(formatProdErrorMessage(460)), SuspenseyCommitException = Error(formatProdErrorMessage(474)), SuspenseActionException = Error(formatProdErrorMessage(542)), noopSuspenseyCommitThenable = { then: function() {} };
 	function isThenableResolved(thenable) {
 		thenable = thenable.status;
 		return "fulfilled" === thenable || "rejected" === thenable;
@@ -3785,8 +3617,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	function checkIfUseWrappedInAsyncCatch(rejectedReason) {
 		if (rejectedReason === SuspenseException || rejectedReason === SuspenseActionException) throw Error(formatProdErrorMessage(483));
 	}
-	var thenableState$1 = null;
-	var thenableIndexCounter$1 = 0;
+	var thenableState$1 = null, thenableIndexCounter$1 = 0;
 	function unwrapThenable(thenable) {
 		var index = thenableIndexCounter$1;
 		thenableIndexCounter$1 += 1;
@@ -4049,9 +3880,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 			}
 		};
 	}
-	var reconcileChildFibers = createChildReconciler(!0);
-	var mountChildFibers = createChildReconciler(!1);
-	var hasForceUpdate = !1;
+	var reconcileChildFibers = createChildReconciler(!0), mountChildFibers = createChildReconciler(!1), hasForceUpdate = !1;
 	function initializeUpdateQueue(fiber) {
 		fiber.updateQueue = {
 			baseState: fiber.memoizedState,
@@ -4233,8 +4062,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		var callbacks = updateQueue.callbacks;
 		if (null !== callbacks) for (updateQueue.callbacks = null, updateQueue = 0; updateQueue < callbacks.length; updateQueue++) callCallback(callbacks[updateQueue], context);
 	}
-	var currentTreeHiddenStackCursor = createCursor(null);
-	var prevEntangledRenderLanesCursor = createCursor(0);
+	var currentTreeHiddenStackCursor = createCursor(null), prevEntangledRenderLanesCursor = createCursor(0);
 	function pushHiddenContext(fiber, context) {
 		fiber = entangledRenderLanes;
 		push(prevEntangledRenderLanesCursor, fiber);
@@ -4250,8 +4078,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		pop(currentTreeHiddenStackCursor);
 		pop(prevEntangledRenderLanesCursor);
 	}
-	var suspenseHandlerStackCursor = createCursor(null);
-	var shellBoundary = null;
+	var suspenseHandlerStackCursor = createCursor(null), shellBoundary = null;
 	function pushPrimaryTreeSuspenseHandler(handler) {
 		var current = handler.alternate;
 		push(suspenseStackCursor, suspenseStackCursor.current & 1);
@@ -4307,17 +4134,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		}
 		return null;
 	}
-	var renderLanes = 0;
-	var currentlyRenderingFiber = null;
-	var currentHook = null;
-	var workInProgressHook = null;
-	var didScheduleRenderPhaseUpdate = !1;
-	var didScheduleRenderPhaseUpdateDuringThisPass = !1;
-	var shouldDoubleInvokeUserFnsInHooksDEV = !1;
-	var localIdCounter = 0;
-	var thenableIndexCounter = 0;
-	var thenableState = null;
-	var globalClientIdCounter = 0;
+	var renderLanes = 0, currentlyRenderingFiber = null, currentHook = null, workInProgressHook = null, didScheduleRenderPhaseUpdate = !1, didScheduleRenderPhaseUpdateDuringThisPass = !1, shouldDoubleInvokeUserFnsInHooksDEV = !1, localIdCounter = 0, thenableIndexCounter = 0, thenableState = null, globalClientIdCounter = 0;
 	function throwInvalidHookError() {
 		throw Error(formatProdErrorMessage(321));
 	}
@@ -5157,8 +4974,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		useMemoCache: throwInvalidHookError,
 		useCacheRefresh: throwInvalidHookError,
 		useEffectEvent: throwInvalidHookError
-	};
-	var HooksDispatcherOnMount = {
+	}, HooksDispatcherOnMount = {
 		readContext,
 		use,
 		useCallback: function(callback, deps) {
@@ -5302,8 +5118,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 				return ref.impl.apply(void 0, arguments);
 			};
 		}
-	};
-	var HooksDispatcherOnUpdate = {
+	}, HooksDispatcherOnUpdate = {
 		readContext,
 		use,
 		useCallback: updateCallback,
@@ -5337,8 +5152,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		useMemoCache,
 		useCacheRefresh: updateRefresh,
 		useEffectEvent: updateEvent
-	};
-	var HooksDispatcherOnRerender = {
+	}, HooksDispatcherOnRerender = {
 		readContext,
 		use,
 		useCallback: updateCallback,
@@ -5541,8 +5355,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		} while (null !== sourceFiber);
 		return !1;
 	}
-	var SelectiveHydrationException = Error(formatProdErrorMessage(461));
-	var didReceiveUpdate = !1;
+	var SelectiveHydrationException = Error(formatProdErrorMessage(461)), didReceiveUpdate = !1;
 	function reconcileChildren(current, workInProgress, nextChildren, renderLanes) {
 		workInProgress.child = null === current ? mountChildFibers(workInProgress, null, nextChildren, renderLanes) : reconcileChildFibers(workInProgress, current.child, nextChildren, renderLanes);
 	}
@@ -6873,8 +6686,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 			captureCommitPhaseError(finishedWork, finishedWork.return, error);
 		}
 	}
-	var shouldStartViewTransition = !1;
-	var appearingViewTransitions = null;
+	var shouldStartViewTransition = !1, appearingViewTransitions = null;
 	function trackEnterViewTransitions(placement) {
 		if (30 === placement.tag || 0 !== (placement.subtreeFlags & 33554432)) shouldStartViewTransition = !0;
 	}
@@ -7039,16 +6851,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 			changedParent = changedParent.sibling;
 		}
 	}
-	var offscreenSubtreeIsHidden = !1;
-	var offscreenSubtreeWasHidden = !1;
-	var offscreenDirectParentIsHidden = !1;
-	var needsFormReset = !1;
-	var PossiblyWeakSet = "function" === typeof WeakSet ? WeakSet : Set;
-	var nextEffect = null;
-	var viewTransitionContextChanged = !1;
-	var inUpdateViewTransition = !1;
-	var rootViewTransitionAffected = !1;
-	var rootViewTransitionNameCanceled = !1;
+	var offscreenSubtreeIsHidden = !1, offscreenSubtreeWasHidden = !1, offscreenDirectParentIsHidden = !1, needsFormReset = !1, PossiblyWeakSet = "function" === typeof WeakSet ? WeakSet : Set, nextEffect = null, viewTransitionContextChanged = !1, inUpdateViewTransition = !1, rootViewTransitionAffected = !1, rootViewTransitionNameCanceled = !1;
 	function commitBeforeMutationEffects(root, firstChild, committedLanes) {
 		root = root.containerInfo;
 		eventsEnabled = _enabled;
@@ -7347,8 +7150,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		fiber.stateNode = null;
 		fiber.updateQueue = null;
 	}
-	var hostParent = null;
-	var hostParentIsContainer = !1;
+	var hostParent = null, hostParentIsContainer = !1;
 	function recursivelyTraverseDeletionEffects(finishedRoot, nearestMountedAncestor, parent) {
 		for (parent = parent.child; null !== parent;) commitDeletionEffectsOnFiber(finishedRoot, nearestMountedAncestor, parent), parent = parent.sibling;
 	}
@@ -8021,7 +7823,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 			case 22:
 				_finishedWork$memoize2 = finishedWork.stateNode;
 				id = finishedWork.alternate;
-				null !== finishedWork.memoizedState ? (isViewTransitionEligible && null !== id && null === id.memoizedState && restoreEnterOrExitViewTransitions(id), _finishedWork$memoize2._visibility & 2 ? recursivelyTraversePassiveMountEffects(finishedRoot, finishedWork, committedLanes, committedTransitions) : recursivelyTraverseAtomicPassiveEffects(finishedRoot, finishedWork)) : (isViewTransitionEligible && null !== id && null !== id.memoizedState && restoreEnterOrExitViewTransitions(finishedWork), _finishedWork$memoize2._visibility & 2 ? recursivelyTraversePassiveMountEffects(finishedRoot, finishedWork, committedLanes, committedTransitions) : (_finishedWork$memoize2._visibility |= 2, recursivelyTraverseReconnectPassiveEffects(finishedRoot, finishedWork, committedLanes, committedTransitions, 0 !== (finishedWork.subtreeFlags & 10256) || !1)));
+				null !== finishedWork.memoizedState ? (isViewTransitionEligible && null !== id && null === id.memoizedState && restoreEnterOrExitViewTransitions(id), _finishedWork$memoize2._visibility & 2 ? recursivelyTraversePassiveMountEffects(finishedRoot, finishedWork, committedLanes, committedTransitions) : recursivelyTraverseAtomicPassiveEffects(finishedRoot, finishedWork)) : (isViewTransitionEligible && null !== id && null !== id.memoizedState && restoreEnterOrExitViewTransitions(finishedWork), _finishedWork$memoize2._visibility & 2 ? recursivelyTraversePassiveMountEffects(finishedRoot, finishedWork, committedLanes, committedTransitions) : (_finishedWork$memoize2._visibility |= 2, recursivelyTraverseReconnectPassiveEffects(finishedRoot, finishedWork, committedLanes, committedTransitions, 0 !== (finishedWork.subtreeFlags & 10256))));
 				flags & 2048 && commitOffscreenPassiveMountEffects(id, finishedWork);
 				break;
 			case 24:
@@ -8036,7 +7838,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		}
 	}
 	function recursivelyTraverseReconnectPassiveEffects(finishedRoot$jscomp$0, parentFiber, committedLanes$jscomp$0, committedTransitions$jscomp$0, includeWorkInProgressEffects) {
-		includeWorkInProgressEffects = includeWorkInProgressEffects && (0 !== (parentFiber.subtreeFlags & 10256) || !1);
+		includeWorkInProgressEffects = includeWorkInProgressEffects && 0 !== (parentFiber.subtreeFlags & 10256);
 		for (parentFiber = parentFiber.child; null !== parentFiber;) {
 			var finishedRoot = finishedRoot$jscomp$0, finishedWork = parentFiber, committedLanes = committedLanes$jscomp$0, committedTransitions = committedTransitions$jscomp$0, flags = finishedWork.flags;
 			switch (finishedWork.tag) {
@@ -8230,44 +8032,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		cacheSignal: function() {
 			return readContext(CacheContext).controller.signal;
 		}
-	};
-	var PossiblyWeakMap = "function" === typeof WeakMap ? WeakMap : Map;
-	var executionContext = 0;
-	var workInProgressRoot = null;
-	var workInProgress = null;
-	var workInProgressRootRenderLanes = 0;
-	var workInProgressSuspendedReason = 0;
-	var workInProgressThrownValue = null;
-	var workInProgressRootDidSkipSuspendedSiblings = !1;
-	var workInProgressRootIsPrerendering = !1;
-	var workInProgressRootDidAttachPingListener = !1;
-	var entangledRenderLanes = 0;
-	var workInProgressRootExitStatus = 0;
-	var workInProgressRootSkippedLanes = 0;
-	var workInProgressRootInterleavedUpdatedLanes = 0;
-	var workInProgressRootPingedLanes = 0;
-	var workInProgressDeferredLane = 0;
-	var workInProgressSuspendedRetryLanes = 0;
-	var workInProgressRootConcurrentErrors = null;
-	var workInProgressRootRecoverableErrors = null;
-	var workInProgressRootDidIncludeRecursiveRenderUpdate = !1;
-	var globalMostRecentFallbackTime = 0;
-	var globalMostRecentTransitionTime = 0;
-	var workInProgressRootRenderTargetTime = 1e400;
-	var workInProgressTransitions = null;
-	var legacyErrorBoundariesThatAlreadyFailed = null;
-	var pendingEffectsStatus = 0;
-	var pendingEffectsRoot = null;
-	var pendingFinishedWork = null;
-	var pendingEffectsLanes = 0;
-	var pendingEffectsRemainingLanes = 0;
-	var pendingPassiveTransitions = null;
-	var pendingRecoverableErrors = null;
-	var pendingViewTransition = null;
-	var pendingViewTransitionEvents = null;
-	var pendingTransitionTypes = null;
-	var nestedUpdateCount = 0;
-	var rootWithNestedUpdates = null;
+	}, PossiblyWeakMap = "function" === typeof WeakMap ? WeakMap : Map, executionContext = 0, workInProgressRoot = null, workInProgress = null, workInProgressRootRenderLanes = 0, workInProgressSuspendedReason = 0, workInProgressThrownValue = null, workInProgressRootDidSkipSuspendedSiblings = !1, workInProgressRootIsPrerendering = !1, workInProgressRootDidAttachPingListener = !1, entangledRenderLanes = 0, workInProgressRootExitStatus = 0, workInProgressRootSkippedLanes = 0, workInProgressRootInterleavedUpdatedLanes = 0, workInProgressRootPingedLanes = 0, workInProgressDeferredLane = 0, workInProgressSuspendedRetryLanes = 0, workInProgressRootConcurrentErrors = null, workInProgressRootRecoverableErrors = null, workInProgressRootDidIncludeRecursiveRenderUpdate = !1, globalMostRecentFallbackTime = 0, globalMostRecentTransitionTime = 0, workInProgressRootRenderTargetTime = 1e400, workInProgressTransitions = null, legacyErrorBoundariesThatAlreadyFailed = null, pendingEffectsStatus = 0, pendingEffectsRoot = null, pendingFinishedWork = null, pendingEffectsLanes = 0, pendingEffectsRemainingLanes = 0, pendingPassiveTransitions = null, pendingRecoverableErrors = null, pendingViewTransition = null, pendingViewTransitionEvents = null, pendingTransitionTypes = null, nestedUpdateCount = 0, rootWithNestedUpdates = null;
 	function requestUpdateLane() {
 		return 0 !== (executionContext & 2) && 0 !== workInProgressRootRenderLanes ? workInProgressRootRenderLanes & -workInProgressRootRenderLanes : null !== ReactSharedInternals.T ? requestTransitionLane() : resolveUpdatePriority();
 	}
@@ -9019,12 +8784,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	function scheduleCallback$1(priorityLevel, callback) {
 		return scheduleCallback$3(priorityLevel, callback);
 	}
-	var firstScheduledRoot = null;
-	var lastScheduledRoot = null;
-	var didScheduleMicrotask = !1;
-	var mightHavePendingSyncWork = !1;
-	var isFlushingWork = !1;
-	var currentEventTransitionLane = 0;
+	var firstScheduledRoot = null, lastScheduledRoot = null, didScheduleMicrotask = !1, mightHavePendingSyncWork = !1, isFlushingWork = !1, currentEventTransitionLane = 0;
 	function ensureRootIsScheduled(root) {
 		root !== lastScheduledRoot && null === root.next && (null === lastScheduledRoot ? firstScheduledRoot = lastScheduledRoot = root : lastScheduledRoot = lastScheduledRoot.next = root);
 		mightHavePendingSyncWork = !0;
@@ -9202,8 +8962,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	registerTwoPhaseEvent("onCompositionEnd", "compositionend focusout keydown keypress keyup mousedown".split(" "));
 	registerTwoPhaseEvent("onCompositionStart", "compositionstart focusout keydown keypress keyup mousedown".split(" "));
 	registerTwoPhaseEvent("onCompositionUpdate", "compositionupdate focusout keydown keypress keyup mousedown".split(" "));
-	var mediaEventTypes = "abort canplay canplaythrough durationchange emptied encrypted ended error loadeddata loadedmetadata loadstart pause play playing progress ratechange resize seeked seeking stalled suspend timeupdate volumechange waiting".split(" ");
-	var nonDelegatedEvents = new Set("beforetoggle cancel close invalid load scroll scrollend toggle".split(" ").concat(mediaEventTypes));
+	var mediaEventTypes = "abort canplay canplaythrough durationchange emptied encrypted ended error loadeddata loadedmetadata loadstart pause play playing progress ratechange resize seeked seeking stalled suspend timeupdate volumechange waiting".split(" "), nonDelegatedEvents = new Set("beforetoggle cancel close invalid load scroll scrollend toggle".split(" ").concat(mediaEventTypes));
 	function processDispatchQueue(dispatchQueue, eventSystemFlags) {
 		eventSystemFlags = 0 !== (eventSystemFlags & 4);
 		for (var i = 0; i < dispatchQueue.length; i++) {
@@ -9546,8 +9305,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 			listeners
 		});
 	}
-	var NORMALIZE_NEWLINES_REGEX = /\r\n?/g;
-	var NORMALIZE_NULL_AND_REPLACEMENT_REGEX = /\u0000|\uFFFD/g;
+	var NORMALIZE_NEWLINES_REGEX = /\r\n?/g, NORMALIZE_NULL_AND_REPLACEMENT_REGEX = /\u0000|\uFFFD/g;
 	function normalizeMarkupForTextOrAttribute(markup) {
 		return ("string" === typeof markup ? markup : "" + markup).replace(NORMALIZE_NEWLINES_REGEX, "\n").replace(NORMALIZE_NULL_AND_REPLACEMENT_REGEX, "");
 	}
@@ -10137,8 +9895,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		}
 		return navigator.connection && (count = navigator.connection.downlink, "number" === typeof count) ? count : 5;
 	}
-	var eventsEnabled = null;
-	var selectionInformation = null;
+	var eventsEnabled = null, selectionInformation = null;
 	function getOwnerDocumentFromRootContainer(rootContainerElement) {
 		return 9 === rootContainerElement.nodeType ? rootContainerElement : rootContainerElement.ownerDocument;
 	}
@@ -10179,11 +9936,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		currentPopstateTransitionEvent = null;
 		return !1;
 	}
-	var scheduleTimeout = "function" === typeof setTimeout ? setTimeout : void 0;
-	var cancelTimeout = "function" === typeof clearTimeout ? clearTimeout : void 0;
-	var localPromise = "function" === typeof Promise ? Promise : void 0;
-	var localRequestAnimationFrame = "function" === typeof requestAnimationFrame ? requestAnimationFrame : scheduleTimeout;
-	var scheduleMicrotask = "function" === typeof queueMicrotask ? queueMicrotask : "undefined" !== typeof localPromise ? function(callback) {
+	var scheduleTimeout = "function" === typeof setTimeout ? setTimeout : void 0, cancelTimeout = "function" === typeof clearTimeout ? clearTimeout : void 0, localPromise = "function" === typeof Promise ? Promise : void 0, localRequestAnimationFrame = "function" === typeof requestAnimationFrame ? requestAnimationFrame : scheduleTimeout, scheduleMicrotask = "function" === typeof queueMicrotask ? queueMicrotask : "undefined" !== typeof localPromise ? function(callback) {
 		return localPromise.resolve(null).then(callback).catch(handleErrorInNextTick);
 	} : scheduleTimeout;
 	function handleErrorInNextTick(error) {
@@ -10534,8 +10287,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		observer.unobserve(child);
 		return !1;
 	}
-	var pendingIntersectionUnobserves = [];
-	var intersectionUnobserveScheduled = !1;
+	var pendingIntersectionUnobserves = [], intersectionUnobserveScheduled = !1;
 	function schedulePendingIntersectionUnobserve(fragmentInstance, observer, instance) {
 		pendingIntersectionUnobserves.push({
 			fragmentInstance,
@@ -10890,8 +10642,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		for (var attributes = instance.attributes; attributes.length;) instance.removeAttributeNode(attributes[0]);
 		detachDeletedInstance(instance);
 	}
-	var preloadPropsMap = /* @__PURE__ */ new Map();
-	var preconnectsSet = /* @__PURE__ */ new Set();
+	var preloadPropsMap = /* @__PURE__ */ new Map(), preconnectsSet = /* @__PURE__ */ new Set();
 	function getHoistableRoot(container) {
 		if ("function" === typeof container.getRootNode) {
 			var rootNode = container.getRootNode();
@@ -11667,14 +11418,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 			default: return 32;
 		}
 	}
-	var hasScheduledReplayAttempt = !1;
-	var queuedFocus = null;
-	var queuedDrag = null;
-	var queuedMouse = null;
-	var queuedPointers = /* @__PURE__ */ new Map();
-	var queuedPointerCaptures = /* @__PURE__ */ new Map();
-	var queuedExplicitHydrationTargets = [];
-	var discreteReplayableEvents = "mousedown mouseup touchcancel touchend touchstart auxclick dblclick pointercancel pointerdown pointerup dragend dragstart drop compositionend compositionstart keydown keypress keyup input textInput copy cut paste click change contextmenu reset".split(" ");
+	var hasScheduledReplayAttempt = !1, queuedFocus = null, queuedDrag = null, queuedMouse = null, queuedPointers = /* @__PURE__ */ new Map(), queuedPointerCaptures = /* @__PURE__ */ new Map(), queuedExplicitHydrationTargets = [], discreteReplayableEvents = "mousedown mouseup touchcancel touchend touchstart auxclick dblclick pointercancel pointerdown pointerup dragend dragstart drop compositionend compositionstart keydown keypress keyup input textInput copy cut paste click change contextmenu reset".split(" ");
 	function clearIfContinuousEvent(domEventName, nativeEvent) {
 		switch (domEventName) {
 			case "focusin":
@@ -12059,17 +11803,12 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 		return baseModule().catch(handlePreloadError);
 	});
 };
-// ../../@vite-plugin-pwa/virtual:pwa-register
-var auto = true;
-var autoDestroy = false;
 function registerSW(options = {}) {
 	const { immediate = false, onNeedReload, onNeedRefresh, onOfflineReady, onRegistered, onRegisteredSW, onRegisterError } = options;
 	let wb;
 	let registerPromise;
-	let sendSkipWaitingMessage;
 	const updateServiceWorker = async (_reloadPage = true) => {
 		await registerPromise;
-		if (!auto) sendSkipWaitingMessage?.();
 	};
 	async function register() {
 		if ("serviceWorker" in navigator) {
@@ -12085,43 +11824,15 @@ function registerSW(options = {}) {
 				onRegisterError?.(e);
 			});
 			if (!wb) return;
-			sendSkipWaitingMessage = () => {
-				wb?.messageSkipWaiting();
-			};
-			if (!autoDestroy) {
-				if (auto) {
-					wb.addEventListener("activated", (event) => {
-						if (event.isUpdate || event.isExternal) {
-							if (onNeedReload) onNeedReload();
-							else window.location.reload();
-						}
-					});
-					wb.addEventListener("installed", (event) => {
-						if (!event.isUpdate) onOfflineReady?.();
-					});
-				} else {
-					let onNeedRefreshCalled = false;
-					const showSkipWaitingPrompt = () => {
-						onNeedRefreshCalled = true;
-						wb?.addEventListener("controlling", (event) => {
-							if (event.isUpdate) {
-								if (onNeedReload) onNeedReload();
-								else window.location.reload();
-							}
-						});
-						onNeedRefresh?.();
-					};
-					wb.addEventListener("installed", (event) => {
-						if (typeof event.isUpdate === "undefined") {
-							if (typeof event.isExternal !== "undefined") {
-								if (event.isExternal) showSkipWaitingPrompt();
-								else !onNeedRefreshCalled && onOfflineReady?.();
-							} else !onNeedRefreshCalled && onOfflineReady?.();
-						} else if (!event.isUpdate) onOfflineReady?.();
-					});
-					wb.addEventListener("waiting", showSkipWaitingPrompt);
+			wb.addEventListener("activated", (event) => {
+				if (event.isUpdate || event.isExternal) {
+					if (onNeedReload) onNeedReload();
+					else window.location.reload();
 				}
-			}
+			});
+			wb.addEventListener("installed", (event) => {
+				if (!event.isUpdate) onOfflineReady?.();
+			});
 			wb.register({ immediate }).then((r) => {
 				if (onRegisteredSW) onRegisteredSW("/sw.js", r);
 				else onRegistered?.(r);
@@ -12171,13 +11882,13 @@ var defaultAttributes = {
 	strokeLinejoin: "round"
 };
 // node_modules/lucide-react/dist/esm/Icon.js
-var import_react$1 = /* @__PURE__ */ __toESM(require_react()), import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var import_react$1 = /* @__PURE__ */ __toESM(require_react()), import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var Icon = import_react$1.forwardRef(({ color = "currentColor", size = 24, strokeWidth = 2, absoluteStrokeWidth, className = "", children, iconNode, ...rest }, ref) => import_react$1.createElement("svg", {
 	ref,
 	...defaultAttributes,
@@ -12326,6 +12037,43 @@ var ChevronUp = createLucideIcon("chevron-up", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var CircleCheck = createLucideIcon("circle-check", [["circle", {
+	cx: "12",
+	cy: "12",
+	r: "10",
+	key: "1mglay"
+}], ["path", {
+	d: "m9 12 2 2 4-4",
+	key: "dzmm74"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var CircleX = createLucideIcon("circle-x", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
+	}],
+	["path", {
+		d: "m15 9-6 6",
+		key: "1uzhvr"
+	}],
+	["path", {
+		d: "m9 9 6 6",
+		key: "z0biqf"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Clock = createLucideIcon("clock", [["path", {
 	d: "M12 6v6l4 2",
 	key: "mmk7yg"
@@ -12399,6 +12147,30 @@ var ExternalLink = createLucideIcon("external-link", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var FileDown = createLucideIcon("file-down", [
+	["path", {
+		d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z",
+		key: "1rqfz7"
+	}],
+	["path", {
+		d: "M14 2v4a2 2 0 0 0 2 2h4",
+		key: "tnqrlb"
+	}],
+	["path", {
+		d: "M12 18v-6",
+		key: "17g6i2"
+	}],
+	["path", {
+		d: "m9 15 3 3 3-3",
+		key: "1npd3o"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Film = createLucideIcon("film", [
 	["rect", {
 		width: "18",
@@ -12437,6 +12209,16 @@ var Film = createLucideIcon("film", [
 		key: "go4c1d"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var FolderOpen = createLucideIcon("folder-open", [["path", {
+	d: "m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2",
+	key: "usdka0"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12693,6 +12475,27 @@ var Package = createLucideIcon("package", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Pause = createLucideIcon("pause", [["rect", {
+	x: "14",
+	y: "3",
+	width: "5",
+	height: "18",
+	rx: "1",
+	key: "kaeet6"
+}], ["rect", {
+	x: "5",
+	y: "3",
+	width: "5",
+	height: "18",
+	rx: "1",
+	key: "1wsw3u"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Play = createLucideIcon("play", [["path", {
 	d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z",
 	key: "10ikf1"
@@ -12829,6 +12632,24 @@ var ShieldCheck = createLucideIcon("shield-check", [["path", {
 }], ["path", {
 	d: "m9 12 2 2 4-4",
 	key: "dzmm74"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Smartphone = createLucideIcon("smartphone", [["rect", {
+	width: "14",
+	height: "20",
+	x: "5",
+	y: "2",
+	rx: "2",
+	ry: "2",
+	key: "1yt0o3"
+}], ["path", {
+	d: "M12 18h.01",
+	key: "mhygvu"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -13103,7 +12924,7 @@ function sanitizeIframeReferrer(raw) {
 	const normalized = raw.trim().toLowerCase();
 	return ALLOWED_REFERRER_POLICIES.has(normalized) ? normalized : DEFAULT_IFRAME_REFERRER;
 }
-function isSafeHttpUrl$2(url) {
+function isSafeHttpUrl$3(url) {
 	if (!url) return false;
 	try {
 		const parsed = new URL(url, SITE_BASE$2);
@@ -13114,7 +12935,7 @@ function isSafeHttpUrl$2(url) {
 }
 function sanitizeUrl$2(url) {
 	const trimmed = (url || "").trim();
-	return isSafeHttpUrl$2(trimmed) ? trimmed : "";
+	return isSafeHttpUrl$3(trimmed) ? trimmed : "";
 }
 function decodeEntities$2(input) {
 	return input.replace(/&#(\d+);/g, (_, num) => String.fromCharCode(Number(num))).replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16))).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#039;|&apos;/g, "'").replace(/&rsquo;/g, "’").replace(/&lsquo;/g, "‘").replace(/&ndash;/g, "–").replace(/&mdash;/g, "—").replace(/&nbsp;/g, " ");
@@ -13355,7 +13176,7 @@ var DEFAULT_MENU_SECTIONS$1 = [
 		]
 	}
 ];
-function isSafeHttpUrl$1(url) {
+function isSafeHttpUrl$2(url) {
 	if (!url) return false;
 	try {
 		const parsed = new URL(url, SITE_BASE$1);
@@ -13366,7 +13187,7 @@ function isSafeHttpUrl$1(url) {
 }
 function sanitizeUrl$1(url) {
 	const trimmed = (url || "").trim();
-	return isSafeHttpUrl$1(trimmed) ? trimmed : "";
+	return isSafeHttpUrl$2(trimmed) ? trimmed : "";
 }
 function decodeEntities$1(input) {
 	return input.replace(/&#(\d+);/g, (_, num) => String.fromCharCode(Number(num))).replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16))).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#039;|&apos;/g, "'").replace(/&rsquo;/g, "’").replace(/&lsquo;/g, "‘").replace(/&ndash;/g, "–").replace(/&mdash;/g, "—").replace(/&nbsp;/g, " ");
@@ -13908,7 +13729,7 @@ async function nativeGetItemDetail(id, typeHint, webUrl) {
 		const html = parseTextData(await httpGet(wpPost.link, 9e3));
 		if (html) {
 			const pgdMatch = html.match(/--pgd:url\(['"]?([^'")]+)['"]?\)/i);
-			if (pgdMatch && isSafeHttpUrl$1(pgdMatch[1])) backdrop = pgdMatch[1];
+			if (pgdMatch && isSafeHttpUrl$2(pgdMatch[1])) backdrop = pgdMatch[1];
 			const chipRating = html.match(/class="chip rate"[\s\S]*?<b>([\d.]+)<\/b>/i);
 			if (chipRating) rating = chipRating[1];
 			const chipMatches = html.match(/<span class="chip">[\s\S]*?<\/span>/gi) || [];
@@ -14658,7 +14479,7 @@ var DEFAULT_MENU_SECTIONS = [
 		]
 	}
 ];
-function isSafeHttpUrl(url) {
+function isSafeHttpUrl$1(url) {
 	if (!url) return false;
 	try {
 		const parsed = new URL(url, SITE_BASE);
@@ -14669,7 +14490,7 @@ function isSafeHttpUrl(url) {
 }
 function sanitizeUrl(url) {
 	const trimmed = (url || "").trim();
-	return isSafeHttpUrl(trimmed) ? trimmed : "";
+	return isSafeHttpUrl$1(trimmed) ? trimmed : "";
 }
 function decodeEntities(input) {
 	return input.replace(/&#(\d+);/g, (_, num) => String.fromCharCode(Number(num))).replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16))).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#039;|&apos;/g, "'").replace(/&rsquo;/g, "’").replace(/&lsquo;/g, "‘").replace(/&ndash;/g, "–").replace(/&mdash;/g, "—").replace(/&nbsp;/g, " ");
@@ -15622,6 +15443,328 @@ var BrowseView = ({ mediaType, initialGenre = "", initialCollection = "", initia
 		]
 	});
 };
+// src/lib/downloads.ts
+var AndroidDownloads = registerPlugin("IMWBDDownloads");
+var STORAGE_KEY = "imwbd_downloads_v1";
+var MAX_HISTORY = 120;
+var entries = loadStoredEntries();
+var viewer = null;
+var initialized = false;
+var openDownloadsHandler = null;
+var listeners = /* @__PURE__ */ new Set();
+function notify() {
+	listeners.forEach((fn) => fn());
+}
+function getDesktopBridge() {
+	if (typeof window === "undefined") return null;
+	const w = window;
+	if (w.imwbdDesktop?.isElectron) return w.imwbdDesktop;
+	return null;
+}
+function getDownloadPlatformMode() {
+	if (getDesktopBridge()) return "electron";
+	if (Capacitor.isNativePlatform()) return "android";
+	return "web";
+}
+function getDownloadsFolderLabel() {
+	const mode = getDownloadPlatformMode();
+	if (mode === "electron") return "Downloads\\IMWBD Downloads";
+	if (mode === "android") return "Download/IMWBD Downloads";
+	return "IMWBD Downloads";
+}
+function isSafeHttpUrl(raw) {
+	try {
+		const parsed = new URL(raw);
+		return parsed.protocol === "http:" || parsed.protocol === "https:";
+	} catch {
+		return false;
+	}
+}
+function isDirectFileUrl(url) {
+	return /\.(mp4|mkv|webm|avi|mov|zip|rar|7z|srt|ass)(\?.*)?$/i.test(url);
+}
+function guessFilename(url, title) {
+	try {
+		const parsed = new URL(url);
+		const last = decodeURIComponent(parsed.pathname.split("/").pop() || "").trim();
+		if (last && /\.[a-z0-9]{2,5}$/i.test(last)) return last.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_");
+	} catch {}
+	return (title || "IMWBD_Download").replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").trim().slice(0, 80) || "IMWBD_Download";
+}
+function loadStoredEntries() {
+	if (typeof window === "undefined") return [];
+	try {
+		const raw = window.localStorage.getItem(STORAGE_KEY);
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		if (!Array.isArray(parsed)) return [];
+		return parsed.filter((item) => Boolean(item && typeof item.id === "string")).map((item) => {
+			if (item.status === "downloading" || item.status === "queued") return item.source === "web" ? {
+				...item,
+				status: "completed"
+			} : item;
+			return item;
+		});
+	} catch {
+		return [];
+	}
+}
+function persistEntries() {
+	if (typeof window === "undefined") return;
+	try {
+		const trimmed = entries.slice(0, MAX_HISTORY);
+		window.localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+	} catch {}
+}
+function upsertEntry(incoming) {
+	const idx = entries.findIndex((e) => e.id === incoming.id);
+	if (idx >= 0) {
+		const prev = entries[idx];
+		const merged = {
+			...prev,
+			...incoming,
+			title: incoming.title || prev.title,
+			filename: incoming.filename || prev.filename,
+			savePath: incoming.savePath || prev.savePath,
+			completedAt: incoming.status === "completed" ? incoming.completedAt || prev.completedAt || Date.now() : prev.completedAt
+		};
+		const next = [...entries];
+		next[idx] = merged;
+		entries = next;
+	} else entries = [incoming, ...entries].slice(0, MAX_HISTORY);
+	persistEntries();
+	notify();
+}
+function initDownloadsBridge(onOpenDownloads) {
+	openDownloadsHandler = onOpenDownloads;
+	if (initialized) return () => {
+		if (openDownloadsHandler === onOpenDownloads) openDownloadsHandler = null;
+	};
+	initialized = true;
+	const desktop = getDesktopBridge();
+	if (desktop) {
+		desktop.listDownloads?.().then((list) => {
+			if (Array.isArray(list)) list.forEach((item) => upsertEntry(item));
+		}).catch(() => {});
+		desktop.onDownloadUpdate?.((entry) => {
+			upsertEntry(entry);
+		});
+		desktop.onOpenDownloads?.(() => {
+			openDownloadsHandler?.();
+		});
+	} else if (Capacitor.isNativePlatform()) {
+		AndroidDownloads.getDownloads().then((res) => {
+			if (Array.isArray(res?.items)) res.items.forEach((item) => upsertEntry(item));
+		}).catch(() => {});
+		AndroidDownloads.addListener("downloadProgress", (entry) => {
+			upsertEntry(entry);
+		}).catch(() => {});
+		AndroidDownloads.addListener("openDownloads", () => {
+			openDownloadsHandler?.();
+		}).catch(() => {});
+	}
+	return () => {
+		if (openDownloadsHandler === onOpenDownloads) openDownloadsHandler = null;
+	};
+}
+function subscribeDownloads(listener) {
+	listeners.add(listener);
+	return () => {
+		listeners.delete(listener);
+	};
+}
+function getDownloadsSnapshot() {
+	let activeCount = 0;
+	for (const item of entries) if (item.status === "downloading" || item.status === "queued" || item.status === "paused") activeCount += 1;
+	return {
+		items: entries,
+		viewer,
+		activeCount
+	};
+}
+function closeInAppViewer() {
+	viewer = null;
+	notify();
+	if (Capacitor.isNativePlatform()) AndroidDownloads.closeViewer().catch(() => {});
+}
+function recordWebDownloadEntry(url, title) {
+	if (!isSafeHttpUrl(url)) return;
+	const id = `web-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+	const filename = guessFilename(url, title);
+	const now = Date.now();
+	upsertEntry({
+		id,
+		title: (title || filename).trim(),
+		filename,
+		url,
+		savePath: `IMWBD Downloads/${filename}`,
+		receivedBytes: 0,
+		totalBytes: 0,
+		speedBps: 0,
+		status: "completed",
+		startedAt: now,
+		updatedAt: now,
+		completedAt: now,
+		source: "web"
+	});
+}
+async function handleInAppDownloadLink(url, title) {
+	if (!isSafeHttpUrl(url)) return;
+	const cleanTitle = (title || "Download").trim();
+	const mode = getDownloadPlatformMode();
+	if (mode === "electron") {
+		const desktop = getDesktopBridge();
+		if (!desktop) return;
+		if (isDirectFileUrl(url) && desktop.startDownload) {
+			await desktop.startDownload({
+				url,
+				title: cleanTitle,
+				filename: guessFilename(url, cleanTitle)
+			});
+			openDownloadsHandler?.();
+			return;
+		}
+		if (desktop.openDownloadLink) {
+			await desktop.openDownloadLink({
+				url,
+				title: cleanTitle
+			});
+			return;
+		}
+	}
+	if (mode === "android") try {
+		if (isDirectFileUrl(url)) {
+			const entry = await AndroidDownloads.startDownload({
+				url,
+				title: cleanTitle,
+				filename: guessFilename(url, cleanTitle)
+			});
+			if (entry?.id) upsertEntry(entry);
+			openDownloadsHandler?.();
+			return;
+		}
+		await AndroidDownloads.openViewer({
+			url,
+			title: cleanTitle
+		});
+		return;
+	} catch {}
+	if (isDirectFileUrl(url)) {
+		const id = `web-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+		const filename = guessFilename(url, cleanTitle);
+		const now = Date.now();
+		upsertEntry({
+			id,
+			title: cleanTitle,
+			filename,
+			url,
+			savePath: `IMWBD Downloads/${filename}`,
+			receivedBytes: 0,
+			totalBytes: 0,
+			speedBps: 0,
+			status: "completed",
+			startedAt: now,
+			updatedAt: now,
+			completedAt: now,
+			source: "web"
+		});
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = filename;
+		a.rel = "noopener noreferrer";
+		document.body.appendChild(a);
+		a.click();
+		document.body.removeChild(a);
+		openDownloadsHandler?.();
+		return;
+	}
+	viewer = {
+		url,
+		title: cleanTitle
+	};
+	notify();
+}
+async function pauseDownload(id) {
+	const desktop = getDesktopBridge();
+	if (desktop?.pauseDownload) await desktop.pauseDownload(id);
+}
+async function resumeDownload(id) {
+	const desktop = getDesktopBridge();
+	if (desktop?.resumeDownload) await desktop.resumeDownload(id);
+}
+async function cancelDownload(id) {
+	const item = entries.find((e) => e.id === id);
+	if (!item) return;
+	if (item.source === "electron") await getDesktopBridge()?.cancelDownload?.(id);
+	else if (item.source === "android") await AndroidDownloads.cancelDownload({ id }).catch(() => {});
+	upsertEntry({
+		...item,
+		status: "cancelled",
+		speedBps: 0,
+		updatedAt: Date.now()
+	});
+}
+async function retryDownload(entry) {
+	await handleInAppDownloadLink(entry.url, entry.title);
+}
+async function openDownloadedFile(entry) {
+	if (entry.source === "electron") {
+		const desktop = getDesktopBridge();
+		return Boolean(await desktop?.openFile?.(entry.id));
+	}
+	if (entry.source === "android") {
+		const res = await AndroidDownloads.openFile({ id: entry.id }).catch(() => ({ ok: false }));
+		return Boolean(res?.ok);
+	}
+	return false;
+}
+async function showDownloadedInFolder(entry) {
+	if (entry.source === "electron") {
+		const desktop = getDesktopBridge();
+		return Boolean(await desktop?.showInFolder?.(entry.id));
+	}
+	return openDownloadsFolder();
+}
+async function openDownloadsFolder() {
+	const mode = getDownloadPlatformMode();
+	if (mode === "electron") {
+		const desktop = getDesktopBridge();
+		return Boolean(await desktop?.openDownloadsFolder?.());
+	}
+	if (mode === "android") {
+		const res = await AndroidDownloads.openDownloadsFolder().catch(() => ({ ok: false }));
+		return Boolean(res?.ok);
+	}
+	return false;
+}
+function removeDownload(id) {
+	entries = entries.filter((e) => e.id !== id);
+	persistEntries();
+	notify();
+}
+function clearCompletedDownloads() {
+	entries = entries.filter((e) => e.status === "downloading" || e.status === "queued" || e.status === "paused");
+	persistEntries();
+	notify();
+}
+function formatBytes(bytes) {
+	if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+	const units = [
+		"B",
+		"KB",
+		"MB",
+		"GB",
+		"TB"
+	];
+	let val = bytes;
+	let idx = 0;
+	while (val >= 1024 && idx < units.length - 1) {
+		val /= 1024;
+		idx += 1;
+	}
+	const fixed = val >= 100 || idx === 0 ? 0 : val >= 10 ? 1 : 2;
+	return `${val.toFixed(fixed)} ${units[idx]}`;
+}
 // src/lib/storage.ts
 var WATCHLIST_KEY = "imwbd_watchlist_v1";
 var HISTORY_KEY = "imwbd_history_v1";
@@ -16307,25 +16450,12 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 			else await handleCopyLink();
 		} catch {}
 	};
-	const openExternalUrl = (url) => {
-		const a = document.createElement("a");
-		a.href = url;
-		a.target = "_blank";
-		a.rel = "noopener noreferrer";
-		document.body.appendChild(a);
-		a.click();
-		document.body.removeChild(a);
-	};
 	const handleDownloadTap = (link) => {
-		if (/\.(mp4|mkv|zip|avi)(\?.*)?$/i.test(link.url)) {
-			const a = document.createElement("a");
-			a.href = link.url;
-			a.download = "";
-			a.rel = "noopener noreferrer";
-			document.body.appendChild(a);
-			a.click();
-			document.body.removeChild(a);
-		} else openExternalUrl(link.url);
+		const baseTitle = item?.title || card.title || "IMWBD Download";
+		const q = link.quality && !/^all$/i.test(link.quality.trim()) ? link.quality.trim() : "";
+		const suffix = [link.label, q].filter(Boolean).join(" · ");
+		const displayTitle = suffix && !suffix.toLowerCase().includes(baseTitle.toLowerCase()) ? `${baseTitle} — ${suffix}` : suffix || baseTitle;
+		handleInAppDownloadLink(link.url, displayTitle).catch(() => {});
 	};
 	const handleCommentSubmit = async (e) => {
 		e.preventDefault();
@@ -17189,6 +17319,219 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 		]
 	});
 };
+// src/components/DownloadsView.tsx
+var DownloadsView = ({ items }) => {
+	const [filter, setFilter] = import_react.useState("all");
+	const [notice, setNotice] = import_react.useState("");
+	const mode = getDownloadPlatformMode();
+	const folderLabel = getDownloadsFolderLabel();
+	const { activeCount, completedCount, filtered } = import_react.useMemo(() => {
+		let active = 0;
+		let completed = 0;
+		for (const item of items) if (item.status === "downloading" || item.status === "queued" || item.status === "paused") active += 1;
+		else if (item.status === "completed") completed += 1;
+		const list = items.filter((item) => {
+			if (filter === "active") return item.status === "downloading" || item.status === "queued" || item.status === "paused";
+			if (filter === "completed") return item.status === "completed";
+			return true;
+		});
+		return {
+			activeCount: active,
+			completedCount: completed,
+			filtered: list
+		};
+	}, [items, filter]);
+	const flashNotice = (msg) => {
+		setNotice(msg);
+		window.setTimeout(() => setNotice(""), 2600);
+	};
+	const handleOpenFolder = async () => {
+		if (!await openDownloadsFolder()) flashNotice(`Files are saved in ${folderLabel}`);
+	};
+	const handleOpenFile = async (entry) => {
+		if (!await openDownloadedFile(entry)) flashNotice(`File saved in ${entry.savePath || folderLabel}`);
+	};
+	const handleShowInFolder = async (entry) => {
+		if (!await showDownloadedInFolder(entry)) flashNotice(`Saved in ${folderLabel}`);
+	};
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-6 pb-8",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex flex-wrap items-start justify-between gap-4",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "space-y-1",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+						className: "text-2xl sm:text-3xl font-bold text-[var(--text-primary)]",
+						children: "Downloads"
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+						className: "text-xs sm:text-sm text-[var(--text-muted)]",
+						children: ["Files save directly inside ", /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-[#00b7ba] font-semibold",
+							children: folderLabel
+						})]
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-wrap items-center gap-2",
+					children: [mode !== "web" && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: handleOpenFolder,
+						className: "inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(FolderOpen, { className: "w-4 h-4 text-[#00b7ba]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Open Folder" })]
+					}), completedCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => clearCompletedDownloads(),
+						className: "inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-red-400/50 cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Clear Finished" })]
+					})]
+				})]
+			}),
+			notice && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "px-4 py-2.5 rounded-xl bg-[#00b7ba]/12 border border-[#00b7ba]/35 text-xs font-medium text-[#00b7ba]",
+				children: notice
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "flex items-center gap-2 overflow-x-auto no-scrollbar",
+				children: [
+					["all", `All (${items.length})`],
+					["active", `Active (${activeCount})`],
+					["completed", `Completed (${completedCount})`]
+				].map(([id, label]) => {
+					return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => setFilter(id),
+						className: `min-h-[38px] px-4 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${filter === id ? "bg-[#00b7ba] text-[#04171a]" : "bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]"}`,
+						children: label
+					}, id);
+				})
+			}),
+			filtered.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] p-10 text-center space-y-3",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "w-12 h-12 mx-auto rounded-2xl bg-[#00b7ba]/12 text-[#00b7ba] flex items-center justify-center",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-6 h-6" })
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-base font-semibold text-[var(--text-primary)]",
+						children: filter === "active" ? "No active downloads" : filter === "completed" ? "No completed downloads yet" : "Your downloads will appear here"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+						className: "text-xs sm:text-sm text-[var(--text-muted)] max-w-md mx-auto",
+						children: [
+							"Tap any Download button on a movie or episode to pass its link right inside the app and track live progress in",
+							" ",
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-[var(--text-primary)] font-medium",
+								children: "IMWBD Downloads"
+							}),
+							"."
+						]
+					})
+				]
+			}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "space-y-3",
+				children: filtered.map((entry) => {
+					const hasTotal = entry.totalBytes > 0;
+					const percent = entry.status === "completed" ? 100 : hasTotal ? Math.min(100, Math.round(entry.receivedBytes / entry.totalBytes * 100)) : 0;
+					const isActive = entry.status === "downloading" || entry.status === "queued" || entry.status === "paused";
+					const statusLabel = entry.status === "completed" ? "Completed" : entry.status === "downloading" ? "Downloading" : entry.status === "paused" ? "Paused" : entry.status === "queued" ? "Starting…" : entry.status === "cancelled" ? "Cancelled" : "Failed";
+					const statusColor = entry.status === "completed" ? "text-emerald-400" : entry.status === "paused" ? "text-[var(--gold)]" : entry.status === "failed" || entry.status === "cancelled" ? "text-red-400" : "text-[#00b7ba]";
+					const barColor = entry.status === "completed" ? "bg-emerald-400" : entry.status === "paused" ? "bg-[var(--gold)]" : entry.status === "failed" || entry.status === "cancelled" ? "bg-red-400" : "bg-[#00b7ba]";
+					return /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
+						className: "rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] p-4 space-y-3",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-start justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-start gap-3 min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "w-10 h-10 rounded-xl bg-[var(--bg-surface-2)] flex items-center justify-center shrink-0",
+										children: entry.status === "completed" ? /* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-5 h-5 text-emerald-400" }) : entry.status === "failed" || entry.status === "cancelled" ? /* @__PURE__ */ import_jsx_runtime.jsx(CircleX, { className: "w-5 h-5 text-red-400" }) : /* @__PURE__ */ import_jsx_runtime.jsx(FileDown, { className: "w-5 h-5 text-[#00b7ba]" })
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "min-w-0 space-y-0.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-sm font-bold text-[var(--text-primary)] truncate",
+											children: entry.title || entry.filename
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-xs text-[var(--text-muted)] truncate",
+											children: entry.filename
+										})]
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: `text-xs font-bold shrink-0 tabular-nums ${statusColor}`,
+									children: entry.status === "downloading" && hasTotal ? `${percent}%` : statusLabel
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-1.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "h-2 w-full rounded-full bg-[var(--bg-surface-2)] overflow-hidden",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: `h-full rounded-full transition-all duration-300 ${barColor} ${entry.status === "downloading" && !hasTotal ? "w-1/3 animate-pulse" : ""}`,
+										style: entry.status === "downloading" && !hasTotal ? void 0 : { width: `${percent}%` }
+									})
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)] tabular-nums",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [entry.status === "completed" ? hasTotal ? `Completed · ${formatBytes(entry.totalBytes)}` : entry.receivedBytes > 0 ? `Completed · ${formatBytes(entry.receivedBytes)}` : "Completed" : `${formatBytes(entry.receivedBytes)}${hasTotal ? ` / ${formatBytes(entry.totalBytes)}` : ""}`, entry.status === "downloading" && entry.speedBps > 0 ? ` · ${formatBytes(entry.speedBps)}/s` : ""] }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "truncate max-w-full",
+										children: entry.error ? entry.error : `IMWBD Downloads`
+									})]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center gap-2 pt-0.5",
+								children: [
+									entry.status === "downloading" && entry.source === "electron" && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => pauseDownload(entry.id),
+										className: "inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Pause, { className: "w-3.5 h-3.5" }), "Pause"]
+									}),
+									entry.status === "paused" && entry.source === "electron" && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => resumeDownload(entry.id),
+										className: "inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-semibold cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5 fill-current" }), "Resume"]
+									}),
+									isActive && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => cancelDownload(entry.id),
+										className: "inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold text-red-400 hover:border-red-400/60 cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-3.5 h-3.5" }), "Cancel"]
+									}),
+									entry.status === "completed" && entry.source !== "web" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => handleOpenFile(entry),
+										className: "inline-flex items-center gap-1.5 min-h-[34px] px-3.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-semibold hover:bg-[#19c8cb] cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5 fill-current" }), "Open"]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => handleShowInFolder(entry),
+										className: "inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(FolderOpen, { className: "w-3.5 h-3.5 text-[#00b7ba]" }), "Folder"]
+									})] }),
+									(entry.status === "failed" || entry.status === "cancelled") && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => retryDownload(entry),
+										className: "inline-flex items-center gap-1.5 min-h-[34px] px-3.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-semibold hover:bg-[#19c8cb] cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3.5 h-3.5" }), "Retry"]
+									}),
+									!isActive && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => removeDownload(entry.id),
+										className: "inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-muted)] hover:text-red-400 cursor-pointer ml-auto",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" }), "Remove"]
+									})
+								]
+							})
+						]
+					}, entry.id);
+				})
+			})
+		]
+	});
+};
 // src/components/HeroSlider.tsx
 var HeroSlider = ({ items, onSelect }) => {
 	const slides = items.slice(0, 8);
@@ -17289,6 +17632,103 @@ var HeroSlider = ({ items, onSelect }) => {
 					}, `${s.title}-${i}`))
 				})] })
 			]
+		})
+	});
+};
+// src/components/InAppDownloadModal.tsx
+var InAppDownloadModal = ({ viewer, onClose, onContinueExternal }) => {
+	import_react.useEffect(() => {
+		const prev = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		return () => {
+			document.body.style.overflow = prev;
+		};
+	}, []);
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": viewer.title || "Download",
+		onClick: onClose,
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "w-full max-w-md rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] overflow-hidden shadow-2xl",
+			onClick: (e) => e.stopPropagation(),
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "h-12 px-4 bg-[var(--bg-surface-2)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "text-sm font-semibold text-[var(--text-primary)] truncate",
+					children: viewer.title || "Download"
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: onClose,
+					"aria-label": "Close",
+					className: "min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-surface-3)] cursor-pointer shrink-0",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-5 h-5" })
+				})]
+			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "p-6 text-center space-y-5",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "w-14 h-14 mx-auto rounded-2xl bg-[#00b7ba]/15 text-[#00b7ba] flex items-center justify-center",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-7 h-7" })
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-2",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "text-base font-bold text-[var(--text-primary)]",
+								children: "Ready to Download"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed",
+								children: "This browser preview cannot embed external download pages directly."
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "inline-flex items-start gap-2 text-left p-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-[11px] sm:text-xs text-[var(--text-muted)]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "w-4 h-4 text-[#00b7ba] shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+									"In the ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+										className: "text-[var(--text-primary)]",
+										children: "Android APK"
+									}),
+									" and",
+									" ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+										className: "text-[var(--text-primary)]",
+										children: "Windows EXE"
+									}),
+									" apps, links open directly inside the app and save to",
+									" ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+										className: "text-[#00b7ba]",
+										children: "IMWBD Downloads"
+									}),
+									"."
+								] })]
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-col sm:flex-row gap-2.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+							href: viewer.url,
+							target: "_blank",
+							rel: "noopener noreferrer",
+							onClick: () => {
+								onContinueExternal?.();
+								onClose();
+							},
+							className: "flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] transition-colors cursor-pointer",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-4 h-4" }), "Continue to Download"]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: onClose,
+							className: "min-h-[44px] px-5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm font-medium text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
+							children: "Close"
+						})]
+					})
+				]
+			})]
 		})
 	});
 };
@@ -18038,9 +18478,27 @@ function App() {
 	const [noticeDismissed, setNoticeDismissed] = import_react.useState(false);
 	const [history, setHistory] = import_react.useState(() => getHistory());
 	const [settings, setSettings] = import_react.useState(() => getSettings());
+	const [downloadsSnap, setDownloadsSnap] = import_react.useState(() => getDownloadsSnapshot());
 	import_react.useEffect(() => {
 		applyTheme(settings.theme);
 	}, [settings.theme]);
+	import_react.useEffect(() => {
+		const unsubStore = subscribeDownloads(() => {
+			setDownloadsSnap(getDownloadsSnapshot());
+		});
+		const unsubBridge = initDownloadsBridge(() => {
+			setCardStack([]);
+			setActiveTab("downloads");
+			window.scrollTo({
+				top: 0,
+				behavior: "smooth"
+			});
+		});
+		return () => {
+			unsubStore();
+			unsubBridge();
+		};
+	}, []);
 	const overlayBackHandlerRef = import_react.useRef(null);
 	const navStateRef = import_react.useRef({
 		activeTab,
@@ -18080,6 +18538,7 @@ function App() {
 		const onPopState = (event) => {
 			if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 			if (navStateRef.current.showAuthModal) setShowAuthModal(false);
+			if (getDownloadsSnapshot().viewer) closeInAppViewer();
 			if (overlayBackHandlerRef.current && overlayBackHandlerRef.current()) return;
 			const st = event.state;
 			if (st?.imwbd) {
@@ -18108,6 +18567,10 @@ function App() {
 			}
 			if (navStateRef.current.showAuthModal) {
 				setShowAuthModal(false);
+				return true;
+			}
+			if (getDownloadsSnapshot().viewer) {
+				closeInAppViewer();
 				return true;
 			}
 			if (overlayBackHandlerRef.current && overlayBackHandlerRef.current()) return true;
@@ -18349,6 +18812,24 @@ function App() {
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
+									onClick: () => handleTabChange("downloads"),
+									"aria-label": "Downloads",
+									title: "Downloads",
+									className: `relative inline-flex items-center gap-1.5 min-h-[40px] px-2.5 xl:px-3 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${!selectedCard && activeTab === "downloads" ? "bg-[#00b7ba]/15 border-[#00b7ba]/50 text-[#00b7ba]" : "bg-[var(--bg-surface-1)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]/60"}`,
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-4 h-4 text-[#00b7ba]" }),
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "hidden xl:inline",
+											children: "Downloads"
+										}),
+										downloadsSnap.activeCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "min-w-[18px] h-[18px] px-1 rounded-full bg-[#00b7ba] text-[#04171a] text-[10px] font-bold flex items-center justify-center tabular-nums",
+											children: downloadsSnap.activeCount
+										})
+									]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
 									onClick: () => handleTabChange("settings"),
 									"aria-label": "Settings",
 									title: "Settings",
@@ -18403,19 +18884,32 @@ function App() {
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center gap-0.5 justify-self-start",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							"aria-label": "A–Z & Genres",
-							onClick: () => handleTabChange("all"),
-							className: `min-h-[44px] min-w-[40px] flex items-center justify-center rounded-xl cursor-pointer ${activeTab === "all" && !selectedCard ? "text-[#00b7ba]" : "text-[var(--text-primary)]"}`,
-							children: /* @__PURE__ */ import_jsx_runtime.jsx(LayoutGrid, { className: "w-5 h-5" })
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							"aria-label": "My List",
-							onClick: () => handleTabChange("library"),
-							className: `min-h-[44px] min-w-[40px] flex items-center justify-center rounded-xl cursor-pointer ${activeTab === "library" && !selectedCard ? "text-[#00b7ba]" : "text-[var(--text-primary)]"}`,
-							children: /* @__PURE__ */ import_jsx_runtime.jsx(Bookmark, { className: "w-5 h-5" })
-						})]
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								"aria-label": "A–Z & Genres",
+								onClick: () => handleTabChange("all"),
+								className: `min-h-[44px] min-w-[36px] flex items-center justify-center rounded-xl cursor-pointer ${activeTab === "all" && !selectedCard ? "text-[#00b7ba]" : "text-[var(--text-primary)]"}`,
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(LayoutGrid, { className: "w-5 h-5" })
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								"aria-label": "My List",
+								onClick: () => handleTabChange("library"),
+								className: `min-h-[44px] min-w-[36px] flex items-center justify-center rounded-xl cursor-pointer ${activeTab === "library" && !selectedCard ? "text-[#00b7ba]" : "text-[var(--text-primary)]"}`,
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(Bookmark, { className: "w-5 h-5" })
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								"aria-label": "Downloads",
+								onClick: () => handleTabChange("downloads"),
+								className: `relative min-h-[44px] min-w-[36px] flex items-center justify-center rounded-xl cursor-pointer ${activeTab === "downloads" && !selectedCard ? "text-[#00b7ba]" : "text-[var(--text-primary)]"}`,
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-5 h-5" }), downloadsSnap.activeCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "absolute top-1.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#00b7ba] text-[#04171a] text-[9px] font-bold flex items-center justify-center tabular-nums",
+									children: downloadsSnap.activeCount
+								})]
+							})
+						]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
@@ -18673,7 +19167,7 @@ function App() {
 					initialLetter: activeTab === "all" ? letterFilter : "",
 					menuSections: config?.menu_sections,
 					onSelect: handleSelectCard
-				}) : activeTab === "search" ? /* @__PURE__ */ import_jsx_runtime.jsx(SearchView, { onSelect: handleSelectCard }) : activeTab === "library" ? /* @__PURE__ */ import_jsx_runtime.jsx(LibraryView, { onSelect: handleSelectCard }) : /* @__PURE__ */ import_jsx_runtime.jsx(SettingsView, {
+				}) : activeTab === "search" ? /* @__PURE__ */ import_jsx_runtime.jsx(SearchView, { onSelect: handleSelectCard }) : activeTab === "library" ? /* @__PURE__ */ import_jsx_runtime.jsx(LibraryView, { onSelect: handleSelectCard }) : activeTab === "downloads" ? /* @__PURE__ */ import_jsx_runtime.jsx(DownloadsView, { items: downloadsSnap.items }) : /* @__PURE__ */ import_jsx_runtime.jsx(SettingsView, {
 					config,
 					authUser: authSession?.user || null,
 					authToken: authSession?.token || null,
@@ -18705,6 +19199,13 @@ function App() {
 			showAuthModal && /* @__PURE__ */ import_jsx_runtime.jsx(AuthModal, {
 				onClose: () => setShowAuthModal(false),
 				onAuthenticated: (session) => setAuthSession(session)
+			}),
+			downloadsSnap.viewer && /* @__PURE__ */ import_jsx_runtime.jsx(InAppDownloadModal, {
+				viewer: downloadsSnap.viewer,
+				onClose: closeInAppViewer,
+				onContinueExternal: () => {
+					if (downloadsSnap.viewer) recordWebDownloadEntry(downloadsSnap.viewer.url, downloadsSnap.viewer.title);
+				}
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx(OfflineIndicator, {})
 		]

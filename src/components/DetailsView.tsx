@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { getComments, getItemDetail, postComment } from '../lib/api.ts';
 import { sanitizeIframeReferrer, sanitizeIframeSandbox } from '../lib/detailNormalize.ts';
+import { handleInAppDownloadLink } from '../lib/downloads.ts';
 import { getHistory, isInWatchlist, recordHistory, toggleWatchlist } from '../lib/storage.ts';
 import type {
   AuthUser,
@@ -480,29 +481,14 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
     }
   };
 
-  const openExternalUrl = (url: string) => {
-    const a = document.createElement('a');
-    a.href = url;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  };
-
   const handleDownloadTap = (link: DownloadLink) => {
-    const isDirect = /\.(mp4|mkv|zip|avi)(\?.*)?$/i.test(link.url);
-    if (isDirect) {
-      const a = document.createElement('a');
-      a.href = link.url;
-      a.download = '';
-      a.rel = 'noopener noreferrer';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    } else {
-      openExternalUrl(link.url);
-    }
+    const baseTitle = item?.title || card.title || 'IMWBD Download';
+    const q = link.quality && !/^all$/i.test(link.quality.trim()) ? link.quality.trim() : '';
+    const suffix = [link.label, q].filter(Boolean).join(' · ');
+    const displayTitle = suffix && !suffix.toLowerCase().includes(baseTitle.toLowerCase())
+      ? `${baseTitle} — ${suffix}`
+      : suffix || baseTitle;
+    handleInAppDownloadLink(link.url, displayTitle).catch(() => {});
   };
 
   const handleCommentSubmit = async (e: React.FormEvent) => {
