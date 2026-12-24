@@ -29,7 +29,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ items, onSelect }) => {
 
   return (
     <section
-      className="relative w-full rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)]"
+      className="imwbd-hero group relative w-full rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/35 transition-colors duration-300"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-label="Featured spotlight"
@@ -37,11 +37,11 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ items, onSelect }) => {
       <div className="relative aspect-[16/9] sm:aspect-[16/8] lg:aspect-[16/7] max-h-[460px] w-full overflow-hidden">
         {heroImage ? (
           <img
-            key={heroImage}
+            key={`${active.id}-${heroImage}`}
             src={heroImage}
             alt={active.title}
             referrerPolicy="no-referrer"
-            className="w-full h-full object-cover object-center transition-opacity duration-500"
+            className="imwbd-hero-img w-full h-full object-cover object-center"
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-[#1b2127] to-[#0e1215]" />
@@ -50,7 +50,10 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ items, onSelect }) => {
         <div className="absolute inset-0 bg-gradient-to-t from-[#0e1215] via-[#0e1215]/55 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0e1215]/90 via-[#0e1215]/35 to-transparent" />
 
-        <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8 lg:p-10 flex flex-col justify-end max-w-3xl">
+        <div
+          key={`cap-${active.id}-${index}`}
+          className="absolute inset-x-0 bottom-0 p-5 sm:p-8 lg:p-10 flex flex-col justify-end max-w-3xl imwbd-hero-stagger"
+        >
           <div className="flex items-center gap-2 text-xs sm:text-sm text-[#e9edf0]/85 tabular-nums mb-2">
             <span>{active.type === 'tvshows' ? 'TV Series' : 'Movie'}</span>
             {active.year && (
@@ -87,7 +90,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ items, onSelect }) => {
             <button
               type="button"
               onClick={() => onSelect(active)}
-              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+              className="imwbd-shine inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.97] shadow-[0_6px_22px_rgba(0,183,186,0.32)] transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
               Watch &amp; Download

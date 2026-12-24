@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { AuthModal } from './components/AuthModal.tsx';
 import { BrowseView } from './components/BrowseView.tsx';
+import { ControlCenterView } from './components/ControlCenterView.tsx';
 import { DetailsView } from './components/DetailsView.tsx';
 import { DownloadsView } from './components/DownloadsView.tsx';
 import { HeroSlider } from './components/HeroSlider.tsx';
@@ -38,6 +39,7 @@ import {
   type DesktopDownloadsBridge,
 } from './lib/downloads.ts';
 import { applyTheme, getHistory, getSettings } from './lib/storage.ts';
+import type { CcSection } from './types/controlCenter.ts';
 import type {
   AppSettings,
   CardItem,
@@ -58,7 +60,17 @@ const isElectronDesktop =
   typeof window !== 'undefined' &&
   Boolean(window.imwbdDesktop?.isElectron || /\bElectron\//i.test(navigator.userAgent));
 
-type NavTab = 'home' | 'all' | 'movies' | 'tvshows' | 'anime' | 'search' | 'library' | 'downloads' | 'settings';
+type NavTab =
+  | 'home'
+  | 'all'
+  | 'movies'
+  | 'tvshows'
+  | 'anime'
+  | 'search'
+  | 'library'
+  | 'downloads'
+  | 'settings'
+  | 'control-center';
 
 interface NavHistoryState {
   imwbd: true;
@@ -80,6 +92,7 @@ export default function App() {
   // Auth session stored strictly in React memory (never localStorage/sessionStorage)
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [ccInitialSection, setCcInitialSection] = useState<CcSection>('dash');
 
   const [config, setConfig] = useState<ConfigResponse | null>(null);
   const [homeData, setHomeData] = useState<HomeResponse | null>(null);
@@ -92,10 +105,18 @@ export default function App() {
   const [history, setHistory] = useState<HistoryEntry[]>(() => getHistory());
   const [settings, setSettings] = useState<AppSettings>(() => getSettings());
   const [downloadsSnap, setDownloadsSnap] = useState(() => getDownloadsSnapshot());
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     applyTheme(settings.theme);
   }, [settings.theme]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const unsubStore = subscribeDownloads(() => {
@@ -378,7 +399,9 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col transition-colors duration-200">
       {/* Desktop Top Navigation (Centered Logo) */}
-      <header className="hidden md:block sticky top-0 z-40 bg-[var(--bg-header)] backdrop-blur-md border-b border-[var(--border-subtle)]">
+      <header
+        className={`imwbd-header ${scrolled ? 'is-scrolled' : ''} hidden md:block sticky top-0 z-40 bg-[var(--bg-header)] backdrop-blur-md border-b border-[var(--border-subtle)]`}
+      >
         <div
           className={`${
             isElectronDesktop ? 'w-full px-5 lg:px-8' : 'max-w-7xl mx-auto px-5 lg:px-6'
@@ -401,10 +424,10 @@ export default function App() {
                   key={tabId}
                   type="button"
                   onClick={() => handleTabChange(tabId)}
-                  className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 ${
+                  className={`imwbd-nav-link ${isActive ? 'is-active' : ''} py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     isActive
-                      ? 'text-[#00b7ba] border-[#00b7ba]'
-                      : 'text-[var(--text-muted)] border-transparent hover:text-[var(--text-primary)]'
+                      ? 'text-[#00b7ba]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {tabId === 'all' ? (
@@ -524,7 +547,9 @@ export default function App() {
       </header>
 
       {/* Mobile Compact Header (Centered Logo) */}
-      <header className="md:hidden sticky top-0 z-40 h-14 bg-[var(--bg-mobile-header)] backdrop-blur-md border-b border-[var(--border-subtle)] px-2 grid grid-cols-[1fr_auto_1fr] items-center">
+      <header
+        className={`imwbd-header ${scrolled ? 'is-scrolled' : ''} md:hidden sticky top-0 z-40 h-14 bg-[var(--bg-mobile-header)] backdrop-blur-md border-b border-[var(--border-subtle)] px-2 grid grid-cols-[1fr_auto_1fr] items-center`}
+      >
         {/* Left Controls */}
         <div className="flex items-center gap-0.5 justify-self-start">
           <button
@@ -642,7 +667,7 @@ export default function App() {
             }}
           />
         ) : activeTab === 'home' ? (
-          <div className="space-y-8">
+          <div className="space-y-8 imwbd-view-in">
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs sm:text-sm text-[var(--text-muted)]">
                 Dual Audio, Hindi Dubbed Movies, Series &amp; Anime
@@ -872,6 +897,15 @@ export default function App() {
           <LibraryView onSelect={handleSelectCard} />
         ) : activeTab === 'downloads' ? (
           <DownloadsView items={downloadsSnap.items} />
+        ) : activeTab === 'control-center' && authSession?.user?.role === 'admin' ? (
+          <ControlCenterView
+            authUser={authSession.user}
+            authToken={authSession.token}
+            initialSection={ccInitialSection}
+            onExit={() => handleTabChange('settings')}
+            onOpenAuth={() => setShowAuthModal(true)}
+            onOpenItem={handleSelectCard}
+          />
         ) : (
           <SettingsView
             config={config}
@@ -881,6 +915,10 @@ export default function App() {
             onLogout={handleLogout}
             onDataCleared={refreshHistoryState}
             onSettingsChanged={setSettings}
+            onOpenControlCenter={(sec) => {
+              setCcInitialSection(sec);
+              handleTabChange('control-center');
+            }}
           />
         )}
       </main>

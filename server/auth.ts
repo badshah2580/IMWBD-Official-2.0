@@ -40,7 +40,55 @@ interface TokenPayload {
   email: string;
   role: UserRole;
   provider: 'wordpress' | 'local';
+  sid?: string;
   exp: number;
+}
+
+export interface WpServerSession {
+  user: AuthUser;
+  cookieHeader: string;
+  ajaxUrl: string;
+  nonce: string;
+  canOpts: boolean;
+  canPub: boolean;
+  canUp: boolean;
+  hasKey: boolean;
+  expiresAt: number;
+}
+
+const wpSessions = new Map<string, WpServerSession>();
+
+function pruneWpSessions(): void {
+  const now = Date.now();
+  for (const [sid, sess] of wpSessions.entries()) {
+    if (now > sess.expiresAt) wpSessions.delete(sid);
+  }
+}
+
+export function getBearerPayload(authHeader: string | undefined): TokenPayload | null {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  const token = authHeader.slice(7).trim();
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [data, sig] = parts;
+  const expectedSig = crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(data)
+    .digest('base64url');
+  const sigBuf = Buffer.from(sig, 'utf8');
+  const expectedBuf = Buffer.from(expectedSig, 'utf8');
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(data, 'base64url').toString('utf8')) as TokenPayload;
+    if (!parsed || typeof parsed.exp !== 'number' || Date.now() > parsed.exp) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
 }
 
 // IP-based sliding window rate limiter for auth endpoints
@@ -121,35 +169,32 @@ function signToken(payload: TokenPayload): string {
 }
 
 export function verifyBearerToken(authHeader: string | undefined): AuthUser | null {
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-  const token = authHeader.slice(7).trim();
-  const parts = token.split('.');
-  if (parts.length !== 2) return null;
-  const [data, sig] = parts;
-  const expectedSig = crypto
-    .createHmac('sha256', getSessionSecret())
-    .update(data)
-    .digest('base64url');
-  const sigBuf = Buffer.from(sig, 'utf8');
-  const expectedBuf = Buffer.from(expectedSig, 'utf8');
-  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
-    return null;
-  }
-  try {
-    const parsed = JSON.parse(Buffer.from(data, 'base64url').toString('utf8')) as TokenPayload;
-    if (!parsed || typeof parsed.exp !== 'number' || Date.now() > parsed.exp) {
-      return null;
-    }
-    return {
-      id: parsed.id,
-      name: parsed.name,
-      email: parsed.email,
-      role: parsed.role === 'admin' ? 'admin' : 'user',
-      provider: parsed.provider === 'wordpress' ? 'wordpress' : 'local',
-    };
-  } catch {
-    return null;
-  }
+  const parsed = getBearerPayload(authHeader);
+  if (!parsed) return null;
+  return {
+    id: parsed.id,
+    name: parsed.name,
+    email: parsed.email,
+    role: parsed.role === 'admin' ? 'admin' : 'user',
+    provider: parsed.provider === 'wordpress' ? 'wordpress' : 'local',
+  };
+}
+
+export function getWpSessionByAuthHeader(authHeader: string | undefined): {
+  sid: string;
+  session: WpServerSession;
+} | null {
+  pruneWpSessions();
+  const payload = getBearerPayload(authHeader);
+  if (!payload || payload.provider !== 'wordpress' || !payload.sid) return null;
+  const session = wpSessions.get(payload.sid);
+  if (!session || Date.now() > session.expiresAt) return null;
+  return { sid: payload.sid, session };
+}
+
+export function deleteWpSession(authHeader: string | undefined): void {
+  const payload = getBearerPayload(authHeader);
+  if (payload?.sid) wpSessions.delete(payload.sid);
 }
 
 const BROWSER_UA =
@@ -240,9 +285,10 @@ interface WpVerificationResult {
   errorMessage?: string;
   upstreamError?: string;
   user?: AuthUser;
+  cookieHeader?: string;
 }
 
-async function fetchWithTimeout(
+export async function fetchWithTimeout(
   url: string,
   init: RequestInit,
   timeoutMs = 15000,
@@ -254,6 +300,72 @@ async function fetchWithTimeout(
   } finally {
     clearTimeout(timer);
   }
+}
+
+export async function loadCcConfigFromWp(cookieHeader: string): Promise<{
+  ajaxUrl: string;
+  nonce: string;
+  canOpts: boolean;
+  canPub: boolean;
+  canUp: boolean;
+  hasKey: boolean;
+} | null> {
+  const urls = [`${SITE_BASE}/control-center/`, `${SITE_BASE}/?imwbd_cc=1`];
+  for (const target of urls) {
+    try {
+      const r = await fetchWithTimeout(
+        target,
+        {
+          headers: {
+            Cookie: cookieHeader,
+            'User-Agent': BROWSER_UA,
+            Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          },
+        },
+        15000,
+      );
+      if (!r.ok || r.url.includes('wp-login.php')) continue;
+      const html = await r.text();
+      const m = html.match(/window\.CC\s*=\s*(\{[\s\S]*?\})\s*;/);
+      if (!m) continue;
+      const cfg = JSON.parse(m[1]) as {
+        ajax?: string;
+        nonce?: string;
+        canOpts?: boolean;
+        canPub?: boolean;
+        canUp?: boolean;
+        hasKey?: boolean;
+      };
+      if (cfg && typeof cfg.nonce === 'string' && cfg.nonce) {
+        return {
+          ajaxUrl: cfg.ajax || `${SITE_BASE}/wp-admin/admin-ajax.php`,
+          nonce: cfg.nonce,
+          canOpts: Boolean(cfg.canOpts),
+          canPub: Boolean(cfg.canPub),
+          canUp: Boolean(cfg.canUp),
+          hasKey: Boolean(cfg.hasKey),
+        };
+      }
+    } catch {
+      // try fallback url
+    }
+  }
+  return null;
+}
+
+export async function refreshWpSessionNonce(sid: string): Promise<WpServerSession | null> {
+  const session = wpSessions.get(sid);
+  if (!session) return null;
+  const fresh = await loadCcConfigFromWp(session.cookieHeader);
+  if (!fresh) return null;
+  session.ajaxUrl = fresh.ajaxUrl;
+  session.nonce = fresh.nonce;
+  session.canOpts = fresh.canOpts;
+  session.canPub = fresh.canPub;
+  session.canUp = fresh.canUp;
+  session.hasKey = fresh.hasKey;
+  wpSessions.set(sid, session);
+  return session;
 }
 
 async function verifyAgainstWordPress(login: string, password: string): Promise<WpVerificationResult> {
@@ -434,6 +546,7 @@ async function verifyAgainstWordPress(login: string, password: string): Promise<
 
   return {
     ok: true,
+    cookieHeader,
     user: {
       id: `wp_${userIdHash}`,
       name: wpName || 'IMWBD Member',
@@ -484,7 +597,24 @@ export async function handleLogin(req: Request, res: Response): Promise<void> {
   const wpResult = await verifyAgainstWordPress(login, password);
   if (wpResult.ok && wpResult.user) {
     clearFailures(ip);
-    const token = signToken({ ...wpResult.user, exp: Date.now() + TOKEN_TTL_MS });
+    const exp = Date.now() + TOKEN_TTL_MS;
+    let sid: string | undefined;
+    if (wpResult.cookieHeader) {
+      pruneWpSessions();
+      sid = crypto.randomBytes(24).toString('hex');
+      wpSessions.set(sid, {
+        user: wpResult.user,
+        cookieHeader: wpResult.cookieHeader,
+        ajaxUrl: `${SITE_BASE}/wp-admin/admin-ajax.php`,
+        nonce: '',
+        canOpts: wpResult.user.role === 'admin',
+        canPub: wpResult.user.role === 'admin',
+        canUp: wpResult.user.role === 'admin',
+        hasKey: false,
+        expiresAt: exp,
+      });
+    }
+    const token = signToken({ ...wpResult.user, sid, exp });
     res.json({ user: wpResult.user, token });
     return;
   }

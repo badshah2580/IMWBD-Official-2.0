@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Film, Star, Tv } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Film, Play, Star, Tv } from 'lucide-react';
 import type { CardItem } from '../types/imwbd.ts';
 
 interface PosterCardProps {
@@ -10,6 +10,38 @@ interface PosterCardProps {
 
 export const PosterCard: React.FC<PosterCardProps> = ({ item, onSelect, compact = false }) => {
   const [imgError, setImgError] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const posterRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    setImgError(false);
+    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
+      setImgLoaded(true);
+    } else {
+      setImgLoaded(false);
+    }
+  }, [item.poster]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const el = posterRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / Math.max(1, r.width);
+    const y = (e.clientY - r.top) / Math.max(1, r.height);
+    el.style.setProperty('--ry', `${((x - 0.5) * 10).toFixed(2)}deg`);
+    el.style.setProperty('--rx', `${((0.5 - y) * 10).toFixed(2)}deg`);
+    el.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+  };
+
+  const handlePointerLeave = () => {
+    const el = posterRef.current;
+    if (!el) return;
+    el.style.removeProperty('--rx');
+    el.style.removeProperty('--ry');
+  };
 
   const showFallback = !item.poster || imgError;
   const typeLabel = item.anime ? 'Anime' : item.type === 'tvshows' ? 'Series' : 'Movie';
@@ -18,17 +50,29 @@ export const PosterCard: React.FC<PosterCardProps> = ({ item, onSelect, compact 
     <button
       type="button"
       onClick={() => onSelect(item)}
-      className="group text-left flex flex-col w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b7ba] active:scale-[0.98] transition-transform duration-150"
+      className="imwbd-card group text-left flex flex-col w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b7ba] active:scale-[0.97] transition-transform duration-150 cursor-pointer"
     >
-      <div className="relative w-full aspect-[2/3] rounded-xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] group-hover:border-[#00b7ba]/50 transition-colors duration-200">
+      <div
+        ref={posterRef}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        className="imwbd-card-poster relative w-full aspect-[2/3] rounded-xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)]"
+      >
         {!showFallback ? (
           <img
+            ref={imgRef}
             src={item.poster}
             alt={item.title}
             loading="lazy"
             referrerPolicy="no-referrer"
-            onError={() => setImgError(true)}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            onLoad={() => setImgLoaded(true)}
+            onError={() => {
+              setImgError(true);
+              setImgLoaded(true);
+            }}
+            className={`imwbd-card-img imwbd-img-fade w-full h-full object-cover ${
+              imgLoaded ? 'is-loaded' : ''
+            }`}
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-[var(--bg-surface-2)] via-[var(--bg-surface-1)] to-[var(--bg-canvas)]">
@@ -41,15 +85,25 @@ export const PosterCard: React.FC<PosterCardProps> = ({ item, onSelect, compact 
           </div>
         )}
 
-        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0e1215]/95 via-[#0e1215]/50 to-transparent pointer-events-none" />
+        {/* Centered Play Icon Overlay on Hover */}
+        <div
+          aria-hidden="true"
+          className="imwbd-play-overlay absolute inset-0 z-[2] flex items-center justify-center pointer-events-none"
+        >
+          <span className="imwbd-play-ring w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#00b7ba] text-[#04171a] flex items-center justify-center">
+            <Play className="w-5 h-5 fill-current ml-0.5" />
+          </span>
+        </div>
+
+        <div className="absolute inset-x-0 bottom-0 h-20 z-[1] bg-gradient-to-t from-[#0e1215]/95 via-[#0e1215]/50 to-transparent pointer-events-none" />
 
         {item.soon && (
-          <span className="absolute top-2 right-2 px-2 py-0.5 text-[10px] font-semibold tracking-wide bg-[#0e1215]/85 text-[#f5b50a] rounded border border-[#f5b50a]/30">
+          <span className="absolute top-2 right-2 z-[3] px-2 py-0.5 text-[10px] font-semibold tracking-wide bg-[#0e1215]/85 text-[#f5b50a] rounded border border-[#f5b50a]/30">
             Soon
           </span>
         )}
 
-        <div className="absolute inset-x-2.5 bottom-2 flex items-center justify-between gap-2 text-[11px] font-medium tabular-nums">
+        <div className="absolute inset-x-2.5 bottom-2 z-[3] flex items-center justify-between gap-2 text-[11px] font-medium tabular-nums pointer-events-none">
           <span className="text-[#e9edf0]/90 truncate">{item.quality || 'WEB-DL'}</span>
           {item.rating && (
             <span className="inline-flex items-center gap-1 text-[#f5b50a] shrink-0">
@@ -64,7 +118,7 @@ export const PosterCard: React.FC<PosterCardProps> = ({ item, onSelect, compact 
         <h3
           className={`${
             compact ? 'text-xs' : 'text-[13px]'
-          } font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 group-hover:text-[#00b7ba] transition-colors duration-150`}
+          } font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 group-hover:text-[#00b7ba] transition-colors duration-200`}
         >
           {item.title}
         </h3>

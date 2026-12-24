@@ -30,15 +30,18 @@ export const HorizontalRow: React.FC<HorizontalRowProps> = ({
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-lg sm:text-xl font-bold text-[var(--text-primary)] tracking-tight">{title}</h2>
+        <h2 className="imwbd-section-head text-lg sm:text-xl font-bold text-[var(--text-primary)] tracking-tight">
+          {title}
+        </h2>
         <div className="flex items-center gap-2 shrink-0">
           {onViewAll && (
             <button
               type="button"
               onClick={onViewAll}
-              className="text-xs sm:text-sm font-medium text-[#00b7ba] hover:text-[#33d4d7] px-2 py-1 min-h-[40px] flex items-center whitespace-nowrap cursor-pointer"
+              className="group text-xs sm:text-sm font-medium text-[#00b7ba] hover:text-[#33d4d7] px-2 py-1 min-h-[40px] flex items-center gap-0.5 whitespace-nowrap cursor-pointer transition-colors"
             >
-              View all
+              <span>View all</span>
+              <ChevronRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
             </button>
           )}
           <div className="hidden md:flex items-center gap-1.5">
@@ -46,7 +49,7 @@ export const HorizontalRow: React.FC<HorizontalRowProps> = ({
               type="button"
               aria-label={`Scroll ${title} left`}
               onClick={() => scrollBy(-1)}
-              className="w-9 h-9 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] active:scale-[0.95] flex items-center justify-center transition-all cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -54,7 +57,7 @@ export const HorizontalRow: React.FC<HorizontalRowProps> = ({
               type="button"
               aria-label={`Scroll ${title} right`}
               onClick={() => scrollBy(1)}
-              className="w-9 h-9 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] active:scale-[0.95] flex items-center justify-center transition-all cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -64,7 +67,7 @@ export const HorizontalRow: React.FC<HorizontalRowProps> = ({
 
       <div
         ref={scrollerRef}
-        className="flex gap-3 sm:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2"
+        className="flex gap-3 sm:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pt-2 -mt-2 pb-4 px-0.5"
       >
         {items.map((item, idx) => (
           <div

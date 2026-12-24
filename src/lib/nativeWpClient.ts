@@ -19,6 +19,7 @@ import type {
   TaxonomiesResponse,
   TaxonomyTerm,
 } from '../types/imwbd.ts';
+import type { CcConfig } from '../types/controlCenter.ts';
 import { normalizePrimaryDetail, sortLinksLikeTheme } from './detailNormalize.ts';
 
 const SITE_BASE = 'https://imwbd.zhlaundry.com';
@@ -1341,6 +1342,9 @@ export async function nativeLoginAccount(
   const identityKey = wpEmail || cookieUsername.toLowerCase() || cleanLogin.toLowerCase();
   const hash = (await sha256Hex(`wp:${identityKey}`)).slice(0, 16);
 
+  nativeCcCookieCache = cookieHeader;
+  nativeCcNonceCache = '';
+
   return {
     user: {
       id: `wp_${hash}`,
@@ -1391,3 +1395,158 @@ export async function nativeRegisterAccount(
     token: `native_local_${id}`,
   };
 }
+
+let nativeCcCookieCache = '';
+let nativeCcNonceCache = '';
+let nativeCcAjaxUrl = `${SITE_BASE}/wp-admin/admin-ajax.php`;
+let nativeCcConfigCache: CcConfig | null = null;
+
+const NATIVE_CC_UA =
+  'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+
+async function getNativeCcCookieHeader(): Promise<string> {
+  if (nativeCcCookieCache) return nativeCcCookieCache;
+  const stored = await CapacitorCookies.getCookies({ url: SITE_BASE }).catch(() => ({}));
+  const pairs = Object.entries(stored)
+    .filter(([k, v]) => Boolean(k && v && v !== 'deleted'))
+    .map(([k, v]) => `${k}=${v}`);
+  if (pairs.some((p) => /^wordpress_logged_in_/i.test(p))) {
+    nativeCcCookieCache = Array.from(new Set(['hc_js_gate=1', ...pairs])).join('; ');
+    return nativeCcCookieCache;
+  }
+  return '';
+}
+
+export async function nativeCcGetConfig(): Promise<CcConfig> {
+  const cookieHeader = await getNativeCcCookieHeader();
+  if (!cookieHeader) {
+    throw new Error('Your admin session expired. Please sign in again.');
+  }
+
+  for (const target of [`${SITE_BASE}/control-center/`, `${SITE_BASE}/?imwbd_cc=1`]) {
+    try {
+      const res = await CapacitorHttp.request({
+        url: target,
+        method: 'GET',
+        connectTimeout: 15000,
+        readTimeout: 15000,
+        headers: {
+          Cookie: cookieHeader,
+          'User-Agent': NATIVE_CC_UA,
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        },
+      });
+      if (res.status < 200 || res.status >= 400) continue;
+      const html = parseTextData(res);
+      const m = html.match(/window\.CC\s*=\s*(\{[\s\S]*?\})\s*;/);
+      if (!m) continue;
+      const parsed = JSON.parse(m[1]) as Partial<CcConfig> & { ajax?: string; nonce?: string };
+      if (parsed.nonce) {
+        nativeCcNonceCache = parsed.nonce;
+        nativeCcAjaxUrl = parsed.ajax || `${SITE_BASE}/wp-admin/admin-ajax.php`;
+        nativeCcConfigCache = {
+          site: parsed.site || 'IMWBD',
+          home: parsed.home || SITE_BASE,
+          user: parsed.user || 'Admin',
+          canOpts: Boolean(parsed.canOpts),
+          canPub: Boolean(parsed.canPub),
+          canUp: Boolean(parsed.canUp),
+          hasKey: Boolean(parsed.hasKey),
+        };
+        return nativeCcConfigCache;
+      }
+    } catch {
+      // try fallback url
+    }
+  }
+  throw new Error('Could not connect to Control Center on IMWBD. Please sign in again.');
+}
+
+async function nativeSendCcAjax(
+  cookieHeader: string,
+  op: string,
+  data: Record<string, unknown>,
+): Promise<{ status: number; text: string }> {
+  const form = new URLSearchParams({
+    action: 'imwbd_cc',
+    nonce: nativeCcNonceCache,
+    op,
+    data: JSON.stringify(data || {}),
+  });
+  const res = await CapacitorHttp.request({
+    url: nativeCcAjaxUrl,
+    method: 'POST',
+    connectTimeout: 20000,
+    readTimeout: 120000,
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Cookie: cookieHeader,
+      'User-Agent': NATIVE_CC_UA,
+      Origin: SITE_BASE,
+      Referer: `${SITE_BASE}/control-center/`,
+      Accept: 'application/json, text/plain, */*',
+    },
+    data: form.toString(),
+  });
+  return { status: res.status, text: parseTextData(res) };
+}
+
+export async function nativeCcAction<T = unknown>(
+  op: string,
+  data: Record<string, unknown> = {},
+): Promise<T> {
+  const cookieHeader = await getNativeCcCookieHeader();
+  if (!cookieHeader) {
+    throw new Error('Your admin session expired. Please sign in again.');
+  }
+  if (!nativeCcNonceCache) {
+    await nativeCcGetConfig();
+  }
+  let reply = await nativeSendCcAjax(cookieHeader, op, data);
+  if (reply.text.trim() === '-1' || reply.status === 403) {
+    await nativeCcGetConfig();
+    reply = await nativeSendCcAjax(cookieHeader, op, data);
+  }
+  const trimmed = reply.text.trim();
+  if (trimmed === '-1' || reply.status === 403) {
+    throw new Error('Your admin session expired. Please sign in again.');
+  }
+  const parsed = JSON.parse(trimmed) as { success?: boolean; data?: T & { msg?: string } };
+  if (!parsed || !parsed.success) {
+    throw new Error(parsed?.data?.msg || 'Control Center request failed.');
+  }
+  return parsed.data as T;
+}
+
+export async function nativeCcUpload(file: File): Promise<{ id: number; url: string }> {
+  const cookieHeader = await getNativeCcCookieHeader();
+  if (!cookieHeader) {
+    throw new Error('Your admin session expired. Please sign in again.');
+  }
+  if (!nativeCcNonceCache) {
+    await nativeCcGetConfig();
+  }
+  const formData = new FormData();
+  formData.append('action', 'imwbd_cc');
+  formData.append('nonce', nativeCcNonceCache);
+  formData.append('op', 'upload');
+  formData.append('data', '{}');
+  formData.append('file', file, file.name || 'poster.jpg');
+
+  const res = await fetch(nativeCcAjaxUrl, {
+    method: 'POST',
+    credentials: 'include',
+    body: formData,
+  });
+  const parsed = (await res.json().catch(() => null)) as {
+    success?: boolean;
+    data?: { id?: number; url?: string; msg?: string };
+  } | null;
+  if (!parsed?.success || !parsed.data?.id) {
+    throw new Error(
+      parsed?.data?.msg || 'Poster upload requires image URL paste inside Android APK.',
+    );
+  }
+  return { id: parsed.data.id, url: parsed.data.url || '' };
+}
+

@@ -12264,26 +12264,6 @@ var FolderOpen = createLucideIcon("folder-open", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var FolderPlus = createLucideIcon("folder-plus", [
-	["path", {
-		d: "M12 10v6",
-		key: "1bos4e"
-	}],
-	["path", {
-		d: "M9 13h6",
-		key: "1uhe8q"
-	}],
-	["path", {
-		d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
-		key: "1kt360"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var Funnel = createLucideIcon("funnel", [["path", {
 	d: "M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z",
 	key: "sc7q7i"
@@ -12321,53 +12301,6 @@ var House = createLucideIcon("house", [["path", {
 	d: "M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
 	key: "r6nss1"
 }]]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Image = createLucideIcon("image", [
-	["rect", {
-		width: "18",
-		height: "18",
-		x: "3",
-		y: "3",
-		rx: "2",
-		ry: "2",
-		key: "1m3agn"
-	}],
-	["circle", {
-		cx: "9",
-		cy: "9",
-		r: "2",
-		key: "af1f0g"
-	}],
-	["path", {
-		d: "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21",
-		key: "1xmnt7"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Layers = createLucideIcon("layers", [
-	["path", {
-		d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
-		key: "zw3jo"
-	}],
-	["path", {
-		d: "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12",
-		key: "1wduqc"
-	}],
-	["path", {
-		d: "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
-		key: "kqbvx6"
-	}]
-]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12448,6 +12381,16 @@ var LayoutGrid = createLucideIcon("layout-grid", [
 		key: "1bb6yr"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var LoaderCircle = createLucideIcon("loader-circle", [["path", {
+	d: "M21 12a9 9 0 1 1-6.219-8.56",
+	key: "13zald"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12587,6 +12530,34 @@ var Minimize = createLucideIcon("minimize", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var MonitorPlay = createLucideIcon("monitor-play", [
+	["path", {
+		d: "M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z",
+		key: "vbtd3f"
+	}],
+	["path", {
+		d: "M12 17v4",
+		key: "1riwvh"
+	}],
+	["path", {
+		d: "M8 21h8",
+		key: "1ev6f3"
+	}],
+	["rect", {
+		x: "2",
+		y: "3",
+		width: "20",
+		height: "14",
+		rx: "2",
+		key: "x3v2xh"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Moon = createLucideIcon("moon", [["path", {
 	d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401",
 	key: "kfwtm"
@@ -12621,46 +12592,6 @@ var Package = createLucideIcon("package", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var Palette = createLucideIcon("palette", [
-	["path", {
-		d: "M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z",
-		key: "e79jfc"
-	}],
-	["circle", {
-		cx: "13.5",
-		cy: "6.5",
-		r: ".5",
-		fill: "currentColor",
-		key: "1okk4w"
-	}],
-	["circle", {
-		cx: "17.5",
-		cy: "10.5",
-		r: ".5",
-		fill: "currentColor",
-		key: "f64h9f"
-	}],
-	["circle", {
-		cx: "6.5",
-		cy: "12.5",
-		r: ".5",
-		fill: "currentColor",
-		key: "qy21gx"
-	}],
-	["circle", {
-		cx: "8.5",
-		cy: "7.5",
-		r: ".5",
-		fill: "currentColor",
-		key: "fotxhn"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var Pause = createLucideIcon("pause", [["rect", {
 	x: "14",
 	y: "3",
@@ -12682,6 +12613,32 @@ var Pause = createLucideIcon("pause", [["rect", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Pencil = createLucideIcon("pencil", [["path", {
+	d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+	key: "1a8usu"
+}], ["path", {
+	d: "m15 5 4 4",
+	key: "1mk7zo"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Pin = createLucideIcon("pin", [["path", {
+	d: "M12 17v5",
+	key: "bb1du9"
+}], ["path", {
+	d: "M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z",
+	key: "1nkz8b"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Play = createLucideIcon("play", [["path", {
 	d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z",
 	key: "10ikf1"
@@ -12692,24 +12649,13 @@ var Play = createLucideIcon("play", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var Plug = createLucideIcon("plug", [
-	["path", {
-		d: "M12 22v-5",
-		key: "1ega77"
-	}],
-	["path", {
-		d: "M9 8V2",
-		key: "14iosj"
-	}],
-	["path", {
-		d: "M15 8V2",
-		key: "18g5xt"
-	}],
-	["path", {
-		d: "M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z",
-		key: "osxo6l"
-	}]
-]);
+var Plus = createLucideIcon("plus", [["path", {
+	d: "M5 12h14",
+	key: "1ays0h"
+}], ["path", {
+	d: "M12 5v14",
+	key: "s699le"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12747,6 +12693,26 @@ var RotateCcw = createLucideIcon("rotate-ccw", [["path", {
 	d: "M3 3v5h5",
 	key: "1xhq8a"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Save = createLucideIcon("save", [
+	["path", {
+		d: "M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z",
+		key: "1c8476"
+	}],
+	["path", {
+		d: "M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7",
+		key: "1ydtos"
+	}],
+	["path", {
+		d: "M7 3v4a1 1 0 0 0 1 1h7",
+		key: "t51u73"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12977,29 +12943,6 @@ var Sun = createLucideIcon("sun", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var Tags = createLucideIcon("tags", [
-	["path", {
-		d: "M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z",
-		key: "16rjxf"
-	}],
-	["path", {
-		d: "M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193",
-		key: "178nd4"
-	}],
-	["circle", {
-		cx: "10.5",
-		cy: "6.5",
-		r: ".5",
-		fill: "currentColor",
-		key: "12ikhr"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var Trash2 = createLucideIcon("trash-2", [
 	["path", {
 		d: "M10 11v6",
@@ -13028,6 +12971,26 @@ var Trash2 = createLucideIcon("trash-2", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var TriangleAlert = createLucideIcon("triangle-alert", [
+	["path", {
+		d: "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3",
+		key: "wmoenq"
+	}],
+	["path", {
+		d: "M12 9v4",
+		key: "juzpu7"
+	}],
+	["path", {
+		d: "M12 17h.01",
+		key: "p32p05"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Tv = createLucideIcon("tv", [["path", {
 	d: "m17 2-5 5-5-5",
 	key: "16satq"
@@ -13039,6 +13002,26 @@ var Tv = createLucideIcon("tv", [["path", {
 	rx: "2",
 	key: "1e6viu"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Upload = createLucideIcon("upload", [
+	["path", {
+		d: "M12 3v12",
+		key: "1x0j5s"
+	}],
+	["path", {
+		d: "m17 8-5-5-5 5",
+		key: "7q97r8"
+	}],
+	["path", {
+		d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
+		key: "ih7n3h"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -13092,32 +13075,6 @@ var User = createLucideIcon("user", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var Users = createLucideIcon("users", [
-	["path", {
-		d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
-		key: "1yyitq"
-	}],
-	["path", {
-		d: "M16 3.128a4 4 0 0 1 0 7.744",
-		key: "16gr8j"
-	}],
-	["path", {
-		d: "M22 21v-2a4 4 0 0 0-3-3.87",
-		key: "kshegd"
-	}],
-	["circle", {
-		cx: "9",
-		cy: "7",
-		r: "4",
-		key: "nufk8"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var WifiOff = createLucideIcon("wifi-off", [
 	["path", {
 		d: "M12 20h.01",
@@ -13148,6 +13105,16 @@ var WifiOff = createLucideIcon("wifi-off", [
 		key: "1ooewy"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Wrench = createLucideIcon("wrench", [["path", {
+	d: "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z",
+	key: "1ngwbx"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -14465,6 +14432,8 @@ async function nativeLoginAccount(login, password) {
 	const wpSiteAdminEmail = decodeEntities$1((settingsHtml.match(/<input[^>]+id=["']new_admin_email["'][^>]+value=["']([^"']+)["']/i) || settingsHtml.match(/<input[^>]+name=["']new_admin_email["'][^>]+value=["']([^"']+)["']/i))?.[1] || "").trim().toLowerCase();
 	const isAdmin = canManageOptions || wpSiteAdminEmail !== "" && wpEmail !== "" && wpEmail === wpSiteAdminEmail;
 	const hash = (await sha256Hex(`wp:${wpEmail || cookieUsername.toLowerCase() || cleanLogin.toLowerCase()}`)).slice(0, 16);
+	nativeCcCookieCache = cookieHeader;
+	nativeCcNonceCache = "";
 	return {
 		user: {
 			id: `wp_${hash}`,
@@ -14504,13 +14473,126 @@ async function nativeRegisterAccount(name, email, password) {
 		token: `native_local_${id}`
 	};
 }
-// src/lib/auth.ts
-var API_BASE$1 = "bdruby55@".trim().replace(/\/$/, "");
-function useNativeDirect$1() {
-	return Capacitor.isNativePlatform() && !API_BASE$1;
+var nativeCcCookieCache = "";
+var nativeCcNonceCache = "";
+var nativeCcAjaxUrl = `${SITE_BASE$1}/wp-admin/admin-ajax.php`;
+var nativeCcConfigCache = null;
+var NATIVE_CC_UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+async function getNativeCcCookieHeader() {
+	if (nativeCcCookieCache) return nativeCcCookieCache;
+	const stored = await CapacitorCookies.getCookies({ url: SITE_BASE$1 }).catch(() => ({}));
+	const pairs = Object.entries(stored).filter(([k, v]) => Boolean(k && v && v !== "deleted")).map(([k, v]) => `${k}=${v}`);
+	if (pairs.some((p) => /^wordpress_logged_in_/i.test(p))) {
+		nativeCcCookieCache = Array.from(/* @__PURE__ */ new Set(["hc_js_gate=1", ...pairs])).join("; ");
+		return nativeCcCookieCache;
+	}
+	return "";
 }
-function buildApiUrl$1(path) {
-	return `${API_BASE$1}${path}`;
+async function nativeCcGetConfig() {
+	const cookieHeader = await getNativeCcCookieHeader();
+	if (!cookieHeader) throw new Error("Your admin session expired. Please sign in again.");
+	for (const target of [`${SITE_BASE$1}/control-center/`, `${SITE_BASE$1}/?imwbd_cc=1`]) try {
+		const res = await CapacitorHttp.request({
+			url: target,
+			method: "GET",
+			connectTimeout: 15e3,
+			readTimeout: 15e3,
+			headers: {
+				Cookie: cookieHeader,
+				"User-Agent": NATIVE_CC_UA,
+				Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+			}
+		});
+		if (res.status < 200 || res.status >= 400) continue;
+		const m = parseTextData(res).match(/window\.CC\s*=\s*(\{[\s\S]*?\})\s*;/);
+		if (!m) continue;
+		const parsed = JSON.parse(m[1]);
+		if (parsed.nonce) {
+			nativeCcNonceCache = parsed.nonce;
+			nativeCcAjaxUrl = parsed.ajax || `${SITE_BASE$1}/wp-admin/admin-ajax.php`;
+			nativeCcConfigCache = {
+				site: parsed.site || "IMWBD",
+				home: parsed.home || SITE_BASE$1,
+				user: parsed.user || "Admin",
+				canOpts: Boolean(parsed.canOpts),
+				canPub: Boolean(parsed.canPub),
+				canUp: Boolean(parsed.canUp),
+				hasKey: Boolean(parsed.hasKey)
+			};
+			return nativeCcConfigCache;
+		}
+	} catch {}
+	throw new Error("Could not connect to Control Center on IMWBD. Please sign in again.");
+}
+async function nativeSendCcAjax(cookieHeader, op, data) {
+	const form = new URLSearchParams({
+		action: "imwbd_cc",
+		nonce: nativeCcNonceCache,
+		op,
+		data: JSON.stringify(data || {})
+	});
+	const res = await CapacitorHttp.request({
+		url: nativeCcAjaxUrl,
+		method: "POST",
+		connectTimeout: 2e4,
+		readTimeout: 12e4,
+		headers: {
+			"Content-Type": "application/x-www-form-urlencoded",
+			Cookie: cookieHeader,
+			"User-Agent": NATIVE_CC_UA,
+			Origin: SITE_BASE$1,
+			Referer: `${SITE_BASE$1}/control-center/`,
+			Accept: "application/json, text/plain, */*"
+		},
+		data: form.toString()
+	});
+	return {
+		status: res.status,
+		text: parseTextData(res)
+	};
+}
+async function nativeCcAction(op, data = {}) {
+	const cookieHeader = await getNativeCcCookieHeader();
+	if (!cookieHeader) throw new Error("Your admin session expired. Please sign in again.");
+	if (!nativeCcNonceCache) await nativeCcGetConfig();
+	let reply = await nativeSendCcAjax(cookieHeader, op, data);
+	if (reply.text.trim() === "-1" || reply.status === 403) {
+		await nativeCcGetConfig();
+		reply = await nativeSendCcAjax(cookieHeader, op, data);
+	}
+	const trimmed = reply.text.trim();
+	if (trimmed === "-1" || reply.status === 403) throw new Error("Your admin session expired. Please sign in again.");
+	const parsed = JSON.parse(trimmed);
+	if (!parsed || !parsed.success) throw new Error(parsed?.data?.msg || "Control Center request failed.");
+	return parsed.data;
+}
+async function nativeCcUpload(file) {
+	if (!await getNativeCcCookieHeader()) throw new Error("Your admin session expired. Please sign in again.");
+	if (!nativeCcNonceCache) await nativeCcGetConfig();
+	const formData = new FormData();
+	formData.append("action", "imwbd_cc");
+	formData.append("nonce", nativeCcNonceCache);
+	formData.append("op", "upload");
+	formData.append("data", "{}");
+	formData.append("file", file, file.name || "poster.jpg");
+	const parsed = await (await fetch(nativeCcAjaxUrl, {
+		method: "POST",
+		credentials: "include",
+		body: formData
+	})).json().catch(() => null);
+	if (!parsed?.success || !parsed.data?.id) throw new Error(parsed?.data?.msg || "Poster upload requires image URL paste inside Android APK.");
+	return {
+		id: parsed.data.id,
+		url: parsed.data.url || ""
+	};
+}
+// src/lib/auth.ts
+var API_BASE$2 = "bdruby55@".trim().replace(/\/$/, "");
+function useNativeDirect$2() {
+	return Capacitor.isNativePlatform() && !API_BASE$2;
+}
+function buildApiUrl$2(path) {
+	return `${API_BASE$2}${path}`;
 }
 async function parseAuthResponse(res, fallbackMessage) {
 	const contentType = (res.headers.get("content-type") || "").toLowerCase();
@@ -14535,8 +14617,8 @@ async function parseAuthResponse(res, fallbackMessage) {
 	};
 }
 async function loginAccount(login, password) {
-	if (useNativeDirect$1()) return nativeLoginAccount(login, password);
-	return parseAuthResponse(await fetch(buildApiUrl$1("/api/auth/login"), {
+	if (useNativeDirect$2()) return nativeLoginAccount(login, password);
+	return parseAuthResponse(await fetch(buildApiUrl$2("/api/auth/login"), {
 		method: "POST",
 		cache: "no-store",
 		credentials: "same-origin",
@@ -14551,8 +14633,8 @@ async function loginAccount(login, password) {
 	}), "Invalid email/username or password.");
 }
 async function registerAccount(name, email, password) {
-	if (useNativeDirect$1()) return nativeRegisterAccount(name, email, password);
-	return parseAuthResponse(await fetch(buildApiUrl$1("/api/auth/register"), {
+	if (useNativeDirect$2()) return nativeRegisterAccount(name, email, password);
+	return parseAuthResponse(await fetch(buildApiUrl$2("/api/auth/register"), {
 		method: "POST",
 		cache: "no-store",
 		credentials: "same-origin",
@@ -14568,8 +14650,8 @@ async function registerAccount(name, email, password) {
 	}), "Registration failed.");
 }
 async function logoutAccount(token) {
-	if (!token || useNativeDirect$1()) return;
-	await fetch(buildApiUrl$1("/api/auth/logout"), {
+	if (!token || useNativeDirect$2()) return;
+	await fetch(buildApiUrl$2("/api/auth/logout"), {
 		method: "POST",
 		headers: { Authorization: `Bearer ${token}` }
 	}).catch(() => {});
@@ -15187,18 +15269,18 @@ async function wpFallbackComments(postId) {
 // src/lib/api.ts
 var CACHE_MS = 6e4;
 var clientCache = /* @__PURE__ */ new Map();
-var API_BASE = "bdruby55@".trim().replace(/\/$/, "");
+var API_BASE$1 = "bdruby55@".trim().replace(/\/$/, "");
 var NonJsonResponseError = class extends Error {
 	constructor(message) {
 		super(message);
 		this.name = "NonJsonResponseError";
 	}
 };
-function useNativeDirect() {
-	return Capacitor.isNativePlatform() && !API_BASE;
+function useNativeDirect$1() {
+	return Capacitor.isNativePlatform() && !API_BASE$1;
 }
-function buildApiUrl(path) {
-	return `${API_BASE}${path}`;
+function buildApiUrl$1(path) {
+	return `${API_BASE$1}${path}`;
 }
 async function withCache(cacheKey, loader) {
 	if (cacheKey) {
@@ -15214,7 +15296,7 @@ async function withCache(cacheKey, loader) {
 }
 async function fetchJson(url, cacheKey, fallbackLoader) {
 	return withCache(cacheKey, async () => {
-		const targetUrl = buildApiUrl(url);
+		const targetUrl = buildApiUrl$1(url);
 		let lastError = null;
 		for (let attempt = 0; attempt < 2; attempt++) try {
 			const res = await fetch(targetUrl, {
@@ -15259,16 +15341,16 @@ function clearApiCache() {
 	clientCache.clear();
 }
 function getConfig() {
-	if (useNativeDirect()) return withCache("config", () => nativeGetConfig());
+	if (useNativeDirect$1()) return withCache("config", () => nativeGetConfig());
 	return fetchJson("/api/imwbd/config", "config", wpFallbackConfig);
 }
 function getHome(forceRefresh = false) {
 	if (forceRefresh) clientCache.delete("home");
-	if (useNativeDirect()) return withCache("home", () => nativeGetHome());
+	if (useNativeDirect$1()) return withCache("home", () => nativeGetHome());
 	return fetchJson("/api/imwbd/home", "home", wpFallbackHome);
 }
 function getTaxonomies() {
-	if (useNativeDirect()) return withCache("taxonomies", () => nativeGetTaxonomies());
+	if (useNativeDirect$1()) return withCache("taxonomies", () => nativeGetTaxonomies());
 	return fetchJson("/api/imwbd/taxonomies", "taxonomies", wpFallbackTaxonomies);
 }
 function getList(params) {
@@ -15284,7 +15366,7 @@ function getList(params) {
 	if (params.page) qs.set("page", String(params.page));
 	if (params.per_page) qs.set("per_page", String(params.per_page));
 	const queryStr = qs.toString();
-	if (useNativeDirect()) {
+	if (useNativeDirect$1()) {
 		const queryRecord = {};
 		qs.forEach((v, k) => {
 			queryRecord[k] = v;
@@ -15299,19 +15381,19 @@ function getItemDetail(id, type, webUrl) {
 	if (webUrl) qs.set("url", webUrl);
 	const queryStr = qs.toString();
 	const key = `item:${id}:${webUrl || ""}`;
-	if (useNativeDirect()) return withCache(key, () => nativeGetItemDetail(id, type, webUrl));
+	if (useNativeDirect$1()) return withCache(key, () => nativeGetItemDetail(id, type, webUrl));
 	return fetchJson(`/api/imwbd/item/${id}${queryStr ? `?${queryStr}` : ""}`, key, id > 0 || webUrl ? () => wpFallbackDetail(id, type, webUrl) : void 0);
 }
 async function getComments(postId) {
 	if (!postId || postId <= 0) return [];
-	if (useNativeDirect()) return nativeGetComments(postId);
+	if (useNativeDirect$1()) return nativeGetComments(postId);
 	return (await fetchJson(`/api/imwbd/comments/${postId}`, void 0, async () => ({ items: await wpFallbackComments(postId) }))).items || [];
 }
 async function postComment(postId, payload, authToken) {
-	if (useNativeDirect()) return nativePostComment(postId, payload);
+	if (useNativeDirect$1()) return nativePostComment(postId, payload);
 	const headers = { "Content-Type": "application/json" };
 	if (authToken) headers.Authorization = `Bearer ${authToken}`;
-	const res = await fetch(buildApiUrl(`/api/imwbd/comments/${postId}`), {
+	const res = await fetch(buildApiUrl$1(`/api/imwbd/comments/${postId}`), {
 		method: "POST",
 		headers,
 		body: JSON.stringify(payload)
@@ -15324,7 +15406,7 @@ async function postComment(postId, payload, authToken) {
 	};
 }
 function getAppPageInfo() {
-	if (useNativeDirect()) return withCache("app_info", () => nativeGetAppPageInfo());
+	if (useNativeDirect$1()) return withCache("app_info", () => nativeGetAppPageInfo());
 	return fetchJson("/api/imwbd/app-info", "app_info", async () => ({
 		name: "IMWBD Official",
 		developer: "IMWBD",
@@ -15352,14 +15434,14 @@ function getAppPageInfo() {
 	}));
 }
 async function postAppReview(payload, authToken) {
-	if (useNativeDirect()) {
+	if (useNativeDirect$1()) {
 		const res = await nativePostAppReview(payload);
 		clientCache.delete("app_info");
 		return res;
 	}
 	const headers = { "Content-Type": "application/json" };
 	if (authToken) headers.Authorization = `Bearer ${authToken}`;
-	const res = await fetch(buildApiUrl("/api/imwbd/app-review"), {
+	const res = await fetch(buildApiUrl$1("/api/imwbd/app-review"), {
 		method: "POST",
 		headers,
 		body: JSON.stringify(payload)
@@ -15375,22 +15457,56 @@ async function postAppReview(payload, authToken) {
 // src/components/PosterCard.tsx
 var PosterCard = ({ item, onSelect, compact = false }) => {
 	const [imgError, setImgError] = import_react.useState(false);
+	const [imgLoaded, setImgLoaded] = import_react.useState(false);
+	const posterRef = import_react.useRef(null);
+	const imgRef = import_react.useRef(null);
+	import_react.useEffect(() => {
+		setImgError(false);
+		if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) setImgLoaded(true);
+		else setImgLoaded(false);
+	}, [item.poster]);
+	const handlePointerMove = (e) => {
+		if (e.pointerType !== "mouse") return;
+		const el = posterRef.current;
+		if (!el) return;
+		const r = el.getBoundingClientRect();
+		const x = (e.clientX - r.left) / Math.max(1, r.width);
+		const y = (e.clientY - r.top) / Math.max(1, r.height);
+		el.style.setProperty("--ry", `${((x - .5) * 10).toFixed(2)}deg`);
+		el.style.setProperty("--rx", `${((.5 - y) * 10).toFixed(2)}deg`);
+		el.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
+		el.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
+	};
+	const handlePointerLeave = () => {
+		const el = posterRef.current;
+		if (!el) return;
+		el.style.removeProperty("--rx");
+		el.style.removeProperty("--ry");
+	};
 	const showFallback = !item.poster || imgError;
 	const typeLabel = item.anime ? "Anime" : item.type === "tvshows" ? "Series" : "Movie";
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 		type: "button",
 		onClick: () => onSelect(item),
-		className: "group text-left flex flex-col w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b7ba] active:scale-[0.98] transition-transform duration-150",
+		className: "imwbd-card group text-left flex flex-col w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00b7ba] active:scale-[0.97] transition-transform duration-150 cursor-pointer",
 		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "relative w-full aspect-[2/3] rounded-xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] group-hover:border-[#00b7ba]/50 transition-colors duration-200",
+			ref: posterRef,
+			onPointerMove: handlePointerMove,
+			onPointerLeave: handlePointerLeave,
+			className: "imwbd-card-poster relative w-full aspect-[2/3] rounded-xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)]",
 			children: [
 				!showFallback ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+					ref: imgRef,
 					src: item.poster,
 					alt: item.title,
 					loading: "lazy",
 					referrerPolicy: "no-referrer",
-					onError: () => setImgError(true),
-					className: "w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+					onLoad: () => setImgLoaded(true),
+					onError: () => {
+						setImgError(true);
+						setImgLoaded(true);
+					},
+					className: `imwbd-card-img imwbd-img-fade w-full h-full object-cover ${imgLoaded ? "is-loaded" : ""}`
 				}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "w-full h-full flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-[var(--bg-surface-2)] via-[var(--bg-surface-1)] to-[var(--bg-canvas)]",
 					children: [item.type === "tvshows" ? /* @__PURE__ */ import_jsx_runtime.jsx(Tv, { className: "w-8 h-8 text-[#00b7ba]/60 mb-2" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Film, { className: "w-8 h-8 text-[#00b7ba]/60 mb-2" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -15398,13 +15514,21 @@ var PosterCard = ({ item, onSelect, compact = false }) => {
 						children: item.title
 					})]
 				}),
-				/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0e1215]/95 via-[#0e1215]/50 to-transparent pointer-events-none" }),
+				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					"aria-hidden": "true",
+					className: "imwbd-play-overlay absolute inset-0 z-[2] flex items-center justify-center pointer-events-none",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "imwbd-play-ring w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#00b7ba] text-[#04171a] flex items-center justify-center",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-5 h-5 fill-current ml-0.5" })
+					})
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "absolute inset-x-0 bottom-0 h-20 z-[1] bg-gradient-to-t from-[#0e1215]/95 via-[#0e1215]/50 to-transparent pointer-events-none" }),
 				item.soon && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-					className: "absolute top-2 right-2 px-2 py-0.5 text-[10px] font-semibold tracking-wide bg-[#0e1215]/85 text-[#f5b50a] rounded border border-[#f5b50a]/30",
+					className: "absolute top-2 right-2 z-[3] px-2 py-0.5 text-[10px] font-semibold tracking-wide bg-[#0e1215]/85 text-[#f5b50a] rounded border border-[#f5b50a]/30",
 					children: "Soon"
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "absolute inset-x-2.5 bottom-2 flex items-center justify-between gap-2 text-[11px] font-medium tabular-nums",
+					className: "absolute inset-x-2.5 bottom-2 z-[3] flex items-center justify-between gap-2 text-[11px] font-medium tabular-nums pointer-events-none",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "text-[#e9edf0]/90 truncate",
 						children: item.quality || "WEB-DL"
@@ -15417,7 +15541,7 @@ var PosterCard = ({ item, onSelect, compact = false }) => {
 		}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "mt-2 px-0.5",
 			children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-				className: `${compact ? "text-xs" : "text-[13px]"} font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 group-hover:text-[#00b7ba] transition-colors duration-150`,
+				className: `${compact ? "text-xs" : "text-[13px]"} font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 group-hover:text-[#00b7ba] transition-colors duration-200`,
 				children: item.title
 			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "mt-1 flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] tabular-nums truncate",
@@ -15805,6 +15929,2857 @@ var BrowseView = ({ mediaType, initialGenre = "", initialCollection = "", initia
 		]
 	});
 };
+// src/lib/controlCenter.ts
+var API_BASE = "bdruby55@".trim().replace(/\/$/, "");
+function useNativeDirect() {
+	return Capacitor.isNativePlatform() && !API_BASE;
+}
+function buildApiUrl(path) {
+	return `${API_BASE}${path}`;
+}
+var CcSessionExpiredError = class extends Error {
+	constructor(message) {
+		super(message);
+		this.name = "CcSessionExpiredError";
+	}
+};
+var CcApiError = class extends Error {
+	constructor(message, data) {
+		super(message);
+		this.name = "CcApiError";
+		this.data = data;
+	}
+};
+async function parseJsonReply(res) {
+	const text = await res.text().catch(() => "");
+	let parsed = {};
+	if (text.trimStart() && !text.trimStart().startsWith("<")) try {
+		parsed = JSON.parse(text);
+	} catch {
+		parsed = {};
+	}
+	if (res.status === 401 || parsed.code === "session_expired") throw new CcSessionExpiredError(parsed.error || "Your admin session expired. Please sign in again.");
+	if (!res.ok) throw new CcApiError(parsed.error || (res.status === 404 ? "Control Center API is not available on this static preview link. Use the live preview, Android APK, or Windows EXE." : `Control Center request failed (HTTP ${res.status}).`), parsed.data);
+	return parsed.data !== void 0 ? parsed.data : parsed;
+}
+async function ccGetConfig(token) {
+	if (useNativeDirect()) return nativeCcGetConfig();
+	if (!token) throw new CcSessionExpiredError("Please sign in with your administrator account.");
+	return parseJsonReply(await fetch(buildApiUrl("/api/cc/config"), {
+		method: "GET",
+		cache: "no-store",
+		credentials: "same-origin",
+		headers: {
+			Authorization: `Bearer ${token}`,
+			Accept: "application/json"
+		}
+	}));
+}
+async function ccAction(token, op, data = {}) {
+	if (useNativeDirect()) return nativeCcAction(op, data);
+	if (!token) throw new CcSessionExpiredError("Please sign in with your administrator account.");
+	return parseJsonReply(await fetch(buildApiUrl("/api/cc/action"), {
+		method: "POST",
+		cache: "no-store",
+		credentials: "same-origin",
+		headers: {
+			Authorization: `Bearer ${token}`,
+			"Content-Type": "application/json",
+			Accept: "application/json"
+		},
+		body: JSON.stringify({
+			op,
+			data
+		})
+	}));
+}
+function fileToBase64(file) {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = () => {
+			const result = typeof reader.result === "string" ? reader.result : "";
+			const idx = result.indexOf(",");
+			resolve(idx >= 0 ? result.slice(idx + 1) : result);
+		};
+		reader.onerror = () => reject(/* @__PURE__ */ new Error("Could not read the selected image file."));
+		reader.readAsDataURL(file);
+	});
+}
+async function ccUploadPoster(token, file) {
+	if (useNativeDirect()) return nativeCcUpload(file);
+	if (!token) throw new CcSessionExpiredError("Please sign in with your administrator account.");
+	const base64 = await fileToBase64(file);
+	return parseJsonReply(await fetch(buildApiUrl("/api/cc/upload"), {
+		method: "POST",
+		cache: "no-store",
+		credentials: "same-origin",
+		headers: {
+			Authorization: `Bearer ${token}`,
+			"Content-Type": "application/json",
+			Accept: "application/json"
+		},
+		body: JSON.stringify({
+			filename: file.name || "poster.jpg",
+			mimeType: file.type || "image/jpeg",
+			base64
+		})
+	}));
+}
+// src/components/cc/CcEditorView.tsx
+var TagEditor = ({ id, label, values, suggestions, onChange }) => {
+	const [input, setInput] = import_react.useState("");
+	const addValue = (raw) => {
+		const clean = raw.trim().replace(/,$/, "");
+		if (!clean) return;
+		if (!values.some((v) => v.toLowerCase() === clean.toLowerCase())) onChange([...values, clean]);
+		setInput("");
+	};
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-1.5",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+				htmlFor: id,
+				className: "block text-xs font-semibold text-[var(--text-muted)]",
+				children: label
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex flex-wrap items-center gap-1.5 min-h-[42px] p-1.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] focus-within:border-[#00b7ba]",
+				children: [values.map((val) => /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+					className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#00b7ba]/15 text-[#00b7ba] text-xs font-semibold",
+					children: [val, /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						"aria-label": `Remove ${val}`,
+						onClick: () => onChange(values.filter((v) => v !== val)),
+						className: "hover:text-white cursor-pointer",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-3 h-3" })
+					})]
+				}, val)), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+					id,
+					list: `dl-${id}`,
+					value: input,
+					onChange: (e) => setInput(e.target.value),
+					onKeyDown: (e) => {
+						if (e.key === "Enter" || e.key === ",") {
+							e.preventDefault();
+							addValue(input);
+						} else if (e.key === "Backspace" && !input && values.length > 0) onChange(values.slice(0, -1));
+					},
+					onBlur: () => {
+						if (input.trim()) addValue(input);
+					},
+					placeholder: "Type and press Enter",
+					className: "flex-1 min-w-[120px] h-7 px-1.5 bg-transparent text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("datalist", {
+				id: `dl-${id}`,
+				children: suggestions.map((s) => /* @__PURE__ */ import_jsx_runtime.jsx("option", { value: s }, s))
+			})
+		]
+	});
+};
+var CcEditorView = ({ token, config, itemId, initialType, initialAnime = false, onBack, onOpenId, onPreviewItem, onToast, onSessionExpired }) => {
+	const [loading, setLoading] = import_react.useState(true);
+	const [error, setError] = import_react.useState("");
+	const [terms, setTerms] = import_react.useState({
+		genres: [],
+		collections: []
+	});
+	const [draft, setDraft] = import_react.useState(null);
+	const [thumbIdPatch, setThumbIdPatch] = import_react.useState(null);
+	const [posterUrlPatch, setPosterUrlPatch] = import_react.useState("");
+	const [posterPreview, setPosterPreview] = import_react.useState("");
+	const [dirty, setDirty] = import_react.useState(false);
+	const [saving, setSaving] = import_react.useState(false);
+	const [uploading, setUploading] = import_react.useState(false);
+	const [fetchRef, setFetchRef] = import_react.useState("");
+	const [fetchingMeta, setFetchingMeta] = import_react.useState(false);
+	const [fetchLinksBusy, setFetchLinksBusy] = import_react.useState(false);
+	const [fetchLinksStatus, setFetchLinksStatus] = import_react.useState("");
+	const [confirmTrash, setConfirmTrash] = import_react.useState(false);
+	const [existingMatch, setExistingMatch] = import_react.useState(null);
+	const handleErr = (err) => {
+		const msg = err instanceof Error ? err.message : "Operation failed.";
+		if (err instanceof Error && err.name === "CcSessionExpiredError") {
+			onSessionExpired(msg);
+			return;
+		}
+		onToast(msg, true);
+	};
+	import_react.useEffect(() => {
+		let active = true;
+		setLoading(true);
+		setError("");
+		setDirty(false);
+		setThumbIdPatch(null);
+		setPosterUrlPatch("");
+		setConfirmTrash(false);
+		setExistingMatch(null);
+		setFetchLinksStatus("");
+		const loadTerms = ccAction(token, "terms").catch(() => ({
+			genres: [],
+			collections: []
+		}));
+		const loadItem = itemId > 0 ? ccAction(token, "get", { id: itemId }) : Promise.resolve({
+			id: 0,
+			type: initialType,
+			status: "draft",
+			link: "",
+			title: "",
+			content: "",
+			thumb: "",
+			thumb_id: 0,
+			meta: {},
+			slider: false,
+			featured: false,
+			pinned: false,
+			servers: [],
+			links: [],
+			people: [],
+			genres: initialAnime ? ["Anime"] : [],
+			cats: []
+		});
+		Promise.all([loadItem, loadTerms]).then(([item, tr]) => {
+			if (!active) return;
+			setDraft(item);
+			setTerms(tr);
+			setPosterPreview(item.thumb || "");
+			setFetchRef(item.meta?.imdb_id || item.meta?.tmdb_id || "");
+		}).catch((err) => {
+			if (!active) return;
+			const msg = err instanceof Error ? err.message : "Failed to load item.";
+			if (err instanceof Error && err.name === "CcSessionExpiredError") {
+				onSessionExpired(msg);
+				return;
+			}
+			setError(msg);
+		}).finally(() => {
+			if (active) setLoading(false);
+		});
+		return () => {
+			active = false;
+		};
+	}, [
+		token,
+		itemId,
+		initialType,
+		initialAnime
+	]);
+	const updateDraft = (patch) => {
+		setDraft((prev) => prev ? {
+			...prev,
+			...patch
+		} : prev);
+		setDirty(true);
+	};
+	const updateMeta = (key, value) => {
+		setDraft((prev) => prev ? {
+			...prev,
+			meta: {
+				...prev.meta,
+				[key]: value
+			}
+		} : prev);
+		setDirty(true);
+	};
+	const handleSave = async () => {
+		if (!draft) return;
+		if (!draft.title.trim()) {
+			onToast("Title is required.", true);
+			return;
+		}
+		setSaving(true);
+		try {
+			const payload = {
+				id: draft.id,
+				type: draft.type,
+				title: draft.title.trim(),
+				content: draft.content,
+				status: draft.status,
+				slider: draft.slider,
+				featured: draft.featured,
+				pinned: Boolean(draft.pinned),
+				meta: draft.meta,
+				genres: draft.genres,
+				cats: draft.cats,
+				servers: draft.servers,
+				links: draft.links,
+				people: draft.people
+			};
+			if (thumbIdPatch !== null) payload.thumb_id = thumbIdPatch;
+			if (posterUrlPatch) payload.poster_url = posterUrlPatch;
+			const res = await ccAction(token, "save", payload);
+			setDirty(false);
+			onToast(res.warn ? `Saved, poster warning: ${res.warn}` : "Saved successfully");
+			if (draft.id === 0 && res.id) onOpenId(res.id);
+			else {
+				setThumbIdPatch(null);
+				setPosterUrlPatch("");
+			}
+		} catch (err) {
+			handleErr(err);
+		} finally {
+			setSaving(false);
+		}
+	};
+	import_react.useEffect(() => {
+		const onKey = (e) => {
+			if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+				e.preventDefault();
+				handleSave();
+			}
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	});
+	const handleUploadPoster = async (file) => {
+		if (!file) return;
+		setUploading(true);
+		try {
+			const r = await ccUploadPoster(token, file);
+			setThumbIdPatch(r.id);
+			setPosterUrlPatch("");
+			setPosterPreview(r.url);
+			setDirty(true);
+			onToast("Poster uploaded — press Save to apply");
+		} catch (err) {
+			handleErr(err);
+		} finally {
+			setUploading(false);
+		}
+	};
+	const handleFetchMeta = async () => {
+		if (!draft) return;
+		const ref = fetchRef.trim();
+		if (!ref) {
+			onToast("Enter an IMDb ID, TMDB ID/URL, or title.", true);
+			return;
+		}
+		if (!config.hasKey) {
+			onToast("Add your TMDB API key in Control Center Settings first.", true);
+			return;
+		}
+		setFetchingMeta(true);
+		setExistingMatch(null);
+		try {
+			if (draft.id > 0) {
+				await ccAction(token, "fetch", {
+					id: draft.id,
+					ref
+				});
+				onToast("Updated details from TMDB");
+				onOpenId(draft.id);
+			} else {
+				const created = await ccAction(token, "import", {
+					ref,
+					type: draft.type,
+					status: "draft"
+				});
+				onToast("Fetched from TMDB");
+				onOpenId(created.id);
+			}
+		} catch (err) {
+			if (err instanceof CcApiError && err.data?.existing) setExistingMatch(err.data.existing);
+			else handleErr(err);
+		} finally {
+			setFetchingMeta(false);
+		}
+	};
+	const handleFetchLinks = async () => {
+		if (!draft || draft.id === 0) {
+			onToast("Save this item first, then fetch links.", true);
+			return;
+		}
+		setFetchLinksBusy(true);
+		setFetchLinksStatus("Searching source site for download links…");
+		try {
+			const r = await ccAction(token, "fetch_links", { id: draft.id });
+			if (r.episodes > 0) {
+				setFetchLinksStatus(`Series detected: ${r.episodes} episodes found, fetching…`);
+				let done = false;
+				while (!done) {
+					const step = await ccAction(token, "fetch_links_step", { id: draft.id });
+					setFetchLinksStatus(`Episodes ${step.i} / ${step.total}${step.miss ? ` (${step.miss} without links)` : ""}`);
+					done = step.done;
+				}
+				onToast("Episode links fetched");
+			} else {
+				onToast(`${r.count} links fetched`);
+				setFetchLinksStatus(`${r.count} links added.`);
+			}
+			const refreshed = await ccAction(token, "get", { id: draft.id });
+			setDraft(refreshed);
+			setDirty(false);
+		} catch (err) {
+			setFetchLinksStatus(err instanceof Error ? err.message : "Could not fetch links.");
+			handleErr(err);
+		} finally {
+			setFetchLinksBusy(false);
+		}
+	};
+	const handleTrash = async () => {
+		if (!draft || !draft.id) return;
+		try {
+			await ccAction(token, "trash", { id: draft.id });
+			onToast("Moved to trash");
+			onBack(draft.type);
+		} catch (err) {
+			handleErr(err);
+		}
+	};
+	if (loading) return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "flex items-center justify-center py-24 text-[var(--text-muted)]",
+		children: /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#00b7ba]" })
+	});
+	if (error || !draft) return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "p-6 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center space-y-3",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+			className: "text-sm text-[var(--gold)]",
+			children: error || "Item not found."
+		}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+			type: "button",
+			onClick: () => onBack(initialType),
+			className: "inline-flex items-center gap-2 min-h-[40px] px-4 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold cursor-pointer",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4" }), "Back to list"]
+		})]
+	});
+	const isAnime = [...draft.genres, ...draft.cats].some((x) => x.toLowerCase() === "anime");
+	const typeLabel = draft.type === "tvshows" ? "series" : "movie";
+	const setLinkRow = (idx, field, val) => {
+		const next = [...draft.links];
+		next[idx] = {
+			...next[idx],
+			[field]: val
+		};
+		updateDraft({ links: next });
+	};
+	const setServerRow = (idx, field, val) => {
+		const next = [...draft.servers];
+		next[idx] = {
+			...next[idx],
+			[field]: val
+		};
+		updateDraft({ servers: next });
+	};
+	const setPersonRow = (idx, field, val) => {
+		const next = [...draft.people];
+		next[idx] = {
+			...next[idx],
+			[field]: val
+		};
+		updateDraft({ people: next });
+	};
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-5 pb-28",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex flex-wrap items-center justify-between gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+					className: "text-xl sm:text-2xl font-bold text-[var(--text-primary)]",
+					children: draft.id ? `Edit ${typeLabel}` : `New ${typeLabel}`
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "flex flex-wrap items-center gap-3 mt-1 text-xs text-[var(--text-muted)]",
+					children: draft.id ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: `font-semibold ${draft.status === "publish" ? "text-[#5be0a8]" : "text-[#f3c35c]"}`,
+						children: draft.status === "publish" ? "Published" : "Draft"
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => onPreviewItem(draft.id, draft.type, draft.title, posterPreview),
+						className: "inline-flex items-center gap-1 text-[#00b7ba] hover:underline cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Eye, { className: "w-3.5 h-3.5" }), "Open in app"]
+					})] }) : /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Fill details manually or fetch everything from TMDB first." })
+				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					onClick: () => onBack(draft.type),
+					className: "inline-flex items-center gap-2 min-h-[38px] px-3.5 rounded-xl border border-[var(--border-strong)] bg-transparent text-xs font-semibold text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4" }), "Back to list"]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-center gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
+							className: "text-sm font-bold text-[var(--text-primary)] flex items-center gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-4 h-4 text-[#00b7ba]" }), "Fetch from TMDB / IMDb"]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-xs text-[var(--text-muted)]",
+							children: "Fills metadata, poster, cast, trailer & screenshots — servers and links stay intact"
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-col sm:flex-row gap-2.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "text",
+							value: fetchRef,
+							onChange: (e) => setFetchRef(e.target.value),
+							placeholder: "tt1375666, TMDB ID / URL, or title",
+							className: "flex-1 min-h-[42px] px-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							disabled: fetchingMeta,
+							onClick: handleFetchMeta,
+							className: "inline-flex items-center justify-center gap-2 min-h-[42px] px-4 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] disabled:opacity-60 cursor-pointer shrink-0",
+							children: [fetchingMeta ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-4 h-4" }), "Fetch and fill"]
+						})]
+					}),
+					existingMatch && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "p-3 rounded-xl bg-[#f5b50a]/10 border border-[#f5b50a]/30 flex flex-wrap items-center justify-between gap-2 text-xs text-[#f3d48a]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+							"Already imported as “",
+							existingMatch.title,
+							"”."
+						] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => onOpenId(existingMatch.id),
+							className: "px-3 py-1.5 rounded-lg bg-[#00b7ba] text-[#04171a] font-semibold cursor-pointer",
+							children: "Open existing"
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-5 items-start",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("aside", {
+					className: "lg:sticky lg:top-20 grid grid-cols-[130px_1fr] lg:grid-cols-1 gap-3 items-start",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "aspect-[2/3] rounded-2xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] overflow-hidden flex items-center justify-center text-[var(--text-muted)]",
+						children: uploading ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#00b7ba]" }) : posterPreview ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+							src: posterPreview,
+							alt: "Poster preview",
+							className: "w-full h-full object-cover"
+						}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-col items-center gap-1.5 text-xs",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Film, { className: "w-6 h-6" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "No poster" })]
+						})
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-col gap-2",
+						children: [
+							config.canUp && /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+								className: "inline-flex items-center justify-center gap-2 min-h-[38px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "w-3.5 h-3.5" }),
+									"Upload poster",
+									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "file",
+										accept: "image/*",
+										hidden: true,
+										onChange: (e) => void handleUploadPoster(e.target.files?.[0])
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "url",
+								value: posterUrlPatch,
+								onChange: (e) => {
+									const u = e.target.value;
+									setPosterUrlPatch(u);
+									if (/^https?:\/\//i.test(u.trim())) {
+										setThumbIdPatch(null);
+										setPosterPreview(u.trim());
+										setDirty(true);
+									}
+								},
+								placeholder: "or paste poster URL",
+								className: "w-full min-h-[38px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
+							}),
+							posterPreview && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									setThumbIdPatch(-1);
+									setPosterUrlPatch("");
+									setPosterPreview("");
+									setDirty(true);
+								},
+								className: "min-h-[34px] px-3 rounded-xl border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-muted)] hover:text-[#ff6b6b] cursor-pointer",
+								children: "Remove poster"
+							})
+						]
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "space-y-4 min-w-0",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+							className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-4",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "text-sm font-bold text-[var(--text-primary)]",
+								children: "Basics"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-1 sm:grid-cols-2 gap-3.5",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+										className: "block sm:col-span-2 space-y-1.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-xs font-semibold text-[var(--text-muted)]",
+											children: "Title"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+											type: "text",
+											value: draft.title,
+											onChange: (e) => updateDraft({ title: e.target.value }),
+											className: "w-full min-h-[42px] px-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#00b7ba]"
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+										className: "block sm:col-span-2 space-y-1.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-xs font-semibold text-[var(--text-muted)]",
+											children: "Description"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+											rows: 4,
+											value: draft.content,
+											onChange: (e) => updateDraft({ content: e.target.value }),
+											className: "w-full p-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#00b7ba]"
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+										className: "block space-y-1.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-xs font-semibold text-[var(--text-muted)]",
+											children: "Status"
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+											value: draft.status === "publish" ? "publish" : "draft",
+											onChange: (e) => updateDraft({ status: e.target.value }),
+											className: "w-full min-h-[42px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#00b7ba]",
+											children: [config.canPub && /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												value: "publish",
+												className: "bg-[var(--bg-surface-1)]",
+												children: "Published"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												value: "draft",
+												className: "bg-[var(--bg-surface-1)]",
+												children: "Draft"
+											})]
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-end gap-x-5 gap-y-2 pb-2",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+												className: "inline-flex items-center gap-2 text-xs font-medium text-[var(--text-primary)] cursor-pointer",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+													type: "checkbox",
+													checked: draft.slider,
+													onChange: (e) => updateDraft({ slider: e.target.checked }),
+													className: "w-4 h-4 accent-[#00b7ba]"
+												}), "In slider"]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+												className: "inline-flex items-center gap-2 text-xs font-medium text-[var(--text-primary)] cursor-pointer",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+													type: "checkbox",
+													checked: draft.featured,
+													onChange: (e) => updateDraft({ featured: e.target.checked }),
+													className: "w-4 h-4 accent-[#00b7ba]"
+												}), "Featured"]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+												className: "inline-flex items-center gap-2 text-xs font-medium text-[var(--text-primary)] cursor-pointer",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+													type: "checkbox",
+													checked: Boolean(draft.pinned),
+													onChange: (e) => updateDraft({ pinned: e.target.checked }),
+													className: "w-4 h-4 accent-[#00b7ba]"
+												}), "Pinned"]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+												className: "inline-flex items-center gap-2 text-xs font-medium text-[var(--text-primary)] cursor-pointer",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+													type: "checkbox",
+													checked: isAnime,
+													onChange: (e) => {
+														if (e.target.checked) {
+															if (!draft.genres.some((g) => g.toLowerCase() === "anime")) updateDraft({ genres: [...draft.genres, "Anime"] });
+														} else updateDraft({
+															genres: draft.genres.filter((g) => g.toLowerCase() !== "anime"),
+															cats: draft.cats.filter((c) => c.toLowerCase() !== "anime")
+														});
+													},
+													className: "w-4 h-4 accent-[#00b7ba]"
+												}), "Anime"]
+											})
+										]
+									})
+								]
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+							className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-4",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "text-sm font-bold text-[var(--text-primary)]",
+								children: "Details"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5",
+								children: [[
+									[
+										"quality",
+										"Quality badge",
+										"Dual Audio ORG"
+									],
+									[
+										"rating",
+										"Rating",
+										"7.8"
+									],
+									[
+										"year",
+										"Year",
+										"2026"
+									],
+									[
+										"runtime",
+										"Runtime (min)",
+										"148"
+									],
+									[
+										"language",
+										"Language",
+										"Hindi, English"
+									],
+									[
+										"original",
+										"Original title",
+										""
+									],
+									[
+										"director",
+										draft.type === "tvshows" ? "Creator" : "Director",
+										""
+									],
+									[
+										"imdb_id",
+										"IMDb ID",
+										"tt1375666"
+									],
+									[
+										"tmdb_id",
+										"TMDB ID",
+										""
+									]
+								].map(([key, label, ph]) => /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+									className: "block space-y-1.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-xs font-semibold text-[var(--text-muted)]",
+										children: label
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "text",
+										value: draft.meta[key] || "",
+										onChange: (e) => updateMeta(key, e.target.value),
+										placeholder: ph,
+										className: "w-full min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
+									})]
+								}, key)), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+									className: "block sm:col-span-2 xl:col-span-3 space-y-1.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-xs font-semibold text-[var(--text-muted)]",
+										children: "Cast (names, comma separated)"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "text",
+										value: draft.meta.cast || "",
+										onChange: (e) => updateMeta("cast", e.target.value),
+										className: "w-full min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[#00b7ba]"
+									})]
+								})]
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+							className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-4",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "text-sm font-bold text-[var(--text-primary)]",
+								children: "Genres and categories"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(TagEditor, {
+									id: "cc-genres",
+									label: "Genres",
+									values: draft.genres,
+									suggestions: terms.genres,
+									onChange: (genres) => updateDraft({ genres })
+								}), /* @__PURE__ */ import_jsx_runtime.jsx(TagEditor, {
+									id: "cc-cats",
+									label: "Categories",
+									values: draft.cats,
+									suggestions: terms.collections,
+									onChange: (cats) => updateDraft({ cats })
+								})]
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+							className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center justify-between gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+										className: "text-sm font-bold text-[var(--text-primary)]",
+										children: "Download links"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										disabled: fetchLinksBusy,
+										onClick: handleFetchLinks,
+										className: "inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#00b7ba] text-[#04171a] text-xs font-semibold hover:bg-[#19c8cb] disabled:opacity-60 cursor-pointer",
+										children: [fetchLinksBusy ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), "Fetch links from source"]
+									})]
+								}),
+								fetchLinksStatus && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-[#f3d48a] bg-[#f5b50a]/10 border border-[#f5b50a]/30 rounded-xl px-3 py-2",
+									children: fetchLinksStatus
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "space-y-2",
+									children: draft.links.map((row, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "grid grid-cols-1 sm:grid-cols-[1fr_1.4fr_0.7fr_0.7fr_0.6fr_34px] gap-2 p-2.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] items-center",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												value: row.label || "",
+												onChange: (e) => setLinkRow(idx, "label", e.target.value),
+												placeholder: "Link name",
+												className: "h-9 px-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-[#00b7ba]"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												value: row.url || "",
+												onChange: (e) => setLinkRow(idx, "url", e.target.value),
+												placeholder: "https://...",
+												className: "h-9 px-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-[#00b7ba]"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												value: row.quality || "",
+												onChange: (e) => setLinkRow(idx, "quality", e.target.value),
+												placeholder: "Quality",
+												className: "h-9 px-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-[#00b7ba]"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												value: row.lang || "",
+												onChange: (e) => setLinkRow(idx, "lang", e.target.value),
+												placeholder: "Language",
+												className: "h-9 px-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-[#00b7ba]"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												value: row.size || "",
+												onChange: (e) => setLinkRow(idx, "size", e.target.value),
+												placeholder: "Size",
+												className: "h-9 px-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-[#00b7ba]"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												"aria-label": "Remove link row",
+												onClick: () => updateDraft({ links: draft.links.filter((_, i) => i !== idx) }),
+												className: "w-8 h-8 rounded-lg border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-muted)] hover:text-[#ff6b6b] cursor-pointer justify-self-end",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" })
+											})
+										]
+									}, idx))
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => updateDraft({ links: [...draft.links, {
+										label: "",
+										url: "",
+										quality: "",
+										lang: "",
+										size: ""
+									}] }),
+									className: "inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold hover:border-[#00b7ba] cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-3.5 h-3.5" }), "Add link row"]
+								})
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+							className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+									className: "text-sm font-bold text-[var(--text-primary)]",
+									children: "Player servers"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "space-y-2",
+									children: draft.servers.map((row, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "grid grid-cols-1 sm:grid-cols-[0.8fr_2fr_34px] gap-2 p-2.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] items-center",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												value: row.name || "",
+												onChange: (e) => setServerRow(idx, "name", e.target.value),
+												placeholder: "Server name",
+												className: "h-9 px-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-[#00b7ba]"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												value: row.url || "",
+												onChange: (e) => setServerRow(idx, "url", e.target.value),
+												placeholder: "Embed URL (https://...)",
+												className: "h-9 px-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-[#00b7ba]"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												"aria-label": "Remove server row",
+												onClick: () => updateDraft({ servers: draft.servers.filter((_, i) => i !== idx) }),
+												className: "w-8 h-8 rounded-lg border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-muted)] hover:text-[#ff6b6b] cursor-pointer justify-self-end",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" })
+											})
+										]
+									}, idx))
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => updateDraft({ servers: [...draft.servers, {
+										name: "",
+										url: ""
+									}] }),
+									className: "inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold hover:border-[#00b7ba] cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-3.5 h-3.5" }), "Add server row"]
+								})
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+							className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3.5",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+									className: "text-sm font-bold text-[var(--text-primary)]",
+									children: "Media"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+									className: "block space-y-1.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-xs font-semibold text-[var(--text-muted)]",
+										children: "Trailer (YouTube link)"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "url",
+										value: draft.meta.trailer || "",
+										onChange: (e) => updateMeta("trailer", e.target.value),
+										placeholder: "https://www.youtube.com/watch?v=...",
+										className: "w-full min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-[#00b7ba]"
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+									className: "block space-y-1.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-xs font-semibold text-[var(--text-muted)]",
+										children: "Backdrop image URL"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "url",
+										value: draft.meta.backdrop || "",
+										onChange: (e) => updateMeta("backdrop", e.target.value),
+										className: "w-full min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-[#00b7ba]"
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+									className: "block space-y-1.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-xs font-semibold text-[var(--text-muted)]",
+										children: "Screenshots (one URL per line)"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+										rows: 4,
+										value: draft.meta.shots || "",
+										onChange: (e) => updateMeta("shots", e.target.value),
+										className: "w-full p-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-[#00b7ba]"
+									})]
+								})
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+							className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+									className: "text-sm font-bold text-[var(--text-primary)]",
+									children: "Cast and director with photos"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "space-y-2",
+									children: draft.people.map((row, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "grid grid-cols-1 sm:grid-cols-[1fr_1fr_1.4fr_0.8fr_34px] gap-2 p-2.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] items-center",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												value: row.name || "",
+												onChange: (e) => setPersonRow(idx, "name", e.target.value),
+												placeholder: "Name",
+												className: "h-9 px-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-[#00b7ba]"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												value: row.role || "",
+												onChange: (e) => setPersonRow(idx, "role", e.target.value),
+												placeholder: "Character / job",
+												className: "h-9 px-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-[#00b7ba]"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												value: row.url || "",
+												onChange: (e) => setPersonRow(idx, "url", e.target.value),
+												placeholder: "Photo URL",
+												className: "h-9 px-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-[#00b7ba]"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												value: row.grp || "",
+												onChange: (e) => setPersonRow(idx, "grp", e.target.value),
+												placeholder: "Director or Cast",
+												className: "h-9 px-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-[#00b7ba]"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												"aria-label": "Remove person row",
+												onClick: () => updateDraft({ people: draft.people.filter((_, i) => i !== idx) }),
+												className: "w-8 h-8 rounded-lg border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-muted)] hover:text-[#ff6b6b] cursor-pointer justify-self-end",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" })
+											})
+										]
+									}, idx))
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => updateDraft({ people: [...draft.people, {
+										name: "",
+										role: "",
+										url: "",
+										grp: "Cast"
+									}] }),
+									className: "inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold hover:border-[#00b7ba] cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-3.5 h-3.5" }), "Add person row"]
+								})
+							]
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "sticky bottom-2 z-20 p-3 rounded-2xl bg-[var(--bg-surface-1)]/95 backdrop-blur-md border border-[var(--border-strong)] shadow-xl flex flex-wrap items-center justify-between gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					className: "text-xs text-[var(--text-muted)] pl-1",
+					children: dirty ? "Unsaved changes" : draft.id ? "All changes saved" : "Not saved yet"
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-2",
+					children: [draft.id > 0 && (confirmTrash ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: handleTrash,
+						className: "h-10 px-3.5 rounded-xl bg-[#ff5a5a] text-white text-xs font-semibold cursor-pointer",
+						children: "Confirm Trash"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => setConfirmTrash(false),
+						className: "h-10 px-3 rounded-xl border border-[var(--border-subtle)] text-xs text-[var(--text-muted)] cursor-pointer",
+						children: "Cancel"
+					})] }) : /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						"aria-label": "Move to trash",
+						onClick: () => setConfirmTrash(true),
+						className: "h-10 px-3 rounded-xl border border-[#ff6b6b]/40 text-[#ff6b6b] hover:bg-[#ff6b6b]/10 flex items-center justify-center cursor-pointer",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-4 h-4" })
+					})), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						disabled: saving,
+						onClick: () => void handleSave(),
+						className: "inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] disabled:opacity-60 cursor-pointer",
+						children: [saving ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Save, { className: "w-4 h-4" }), saving ? "Saving…" : "Save"]
+					})]
+				})]
+			})
+		]
+	});
+};
+// src/components/cc/CcItemRow.tsx
+var CcItemRow = ({ item, canPub, busy = false, onToggleFlag, onToggleStatus, onEdit, onView, onTrash }) => {
+	const [confirmTrash, setConfirmTrash] = import_react.useState(false);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "grid grid-cols-[44px_1fr] md:grid-cols-[48px_1fr_auto] gap-3.5 items-center py-3 border-b border-[var(--border-subtle)] last:border-b-0",
+		children: [
+			item.thumb ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+				src: item.thumb,
+				alt: item.title,
+				loading: "lazy",
+				className: "w-11 md:w-12 h-16 rounded-lg object-cover bg-[var(--bg-surface-2)] shrink-0"
+			}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "w-11 md:w-12 h-16 rounded-lg bg-[var(--bg-surface-2)] flex items-center justify-center text-[var(--text-muted)] shrink-0",
+				children: /* @__PURE__ */ import_jsx_runtime.jsx(Film, { className: "w-4 h-4" })
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "min-w-0 space-y-1",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: () => onEdit(item),
+					className: "block max-w-full text-left text-sm font-semibold text-[var(--text-primary)] hover:text-[#00b7ba] truncate transition-colors cursor-pointer",
+					children: item.title
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--text-muted)]",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: `font-semibold ${item.status === "publish" ? "text-[#5be0a8]" : "text-[#f3c35c]"}`,
+							children: item.status === "publish" ? "Published" : item.status === "draft" ? "Draft" : item.status
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: item.type === "tvshows" ? "Series" : "Movie" }),
+						item.year && /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: item.year }),
+						item.rating && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+							className: "text-[var(--gold)]",
+							children: ["★ ", item.rating]
+						}),
+						item.links > 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [item.links, " links"] }) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-[#ff8a8a] font-medium",
+							children: "No links"
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "col-span-2 md:col-span-1 flex flex-wrap items-center gap-1.5 md:justify-end",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						disabled: busy,
+						title: "Show in slider",
+						"aria-label": "Show in slider",
+						onClick: () => onToggleFlag(item, "slider"),
+						className: `w-8 h-8 rounded-lg border flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50 ${item.slider ? "border-[#00b7ba]/60 bg-[#00b7ba]/15 text-[#00b7ba]" : "border-[var(--border-subtle)] bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`,
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(MonitorPlay, { className: "w-4 h-4" })
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						disabled: busy,
+						title: "Featured",
+						"aria-label": "Featured",
+						onClick: () => onToggleFlag(item, "featured"),
+						className: `w-8 h-8 rounded-lg border flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50 ${item.featured ? "border-[#00b7ba]/60 bg-[#00b7ba]/15 text-[#00b7ba]" : "border-[var(--border-subtle)] bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`,
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Star, { className: `w-4 h-4 ${item.featured ? "fill-current" : ""}` })
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						disabled: busy,
+						title: "Pin to top",
+						"aria-label": "Pin to top",
+						onClick: () => onToggleFlag(item, "pinned"),
+						className: `w-8 h-8 rounded-lg border flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50 ${item.pinned ? "border-[#00b7ba]/60 bg-[#00b7ba]/15 text-[#00b7ba]" : "border-[var(--border-subtle)] bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`,
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Pin, { className: "w-4 h-4" })
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						title: "Open in app",
+						"aria-label": "Open in app",
+						onClick: () => onView(item),
+						className: "w-8 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Eye, { className: "w-4 h-4" })
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => onEdit(item),
+						className: "inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-2)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#00b7ba] transition-colors cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5" }), "Edit"]
+					}),
+					item.status === "publish" ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						disabled: busy,
+						onClick: () => onToggleStatus(item),
+						className: "h-8 px-2.5 rounded-lg border border-[var(--border-subtle)] bg-transparent text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer disabled:opacity-50",
+						children: "Unpublish"
+					}) : canPub && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						disabled: busy,
+						onClick: () => onToggleStatus(item),
+						className: "h-8 px-2.5 rounded-lg bg-[#00b7ba] text-[#04171a] text-xs font-semibold hover:bg-[#19c8cb] cursor-pointer disabled:opacity-50",
+						children: "Publish"
+					}),
+					confirmTrash ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "inline-flex items-center gap-1",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							disabled: busy,
+							onClick: () => {
+								setConfirmTrash(false);
+								onTrash(item);
+							},
+							className: "h-8 px-2.5 rounded-lg bg-[#ff5a5a] text-white text-xs font-semibold cursor-pointer disabled:opacity-50",
+							children: "Confirm"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setConfirmTrash(false),
+							className: "h-8 px-2 rounded-lg border border-[var(--border-subtle)] text-xs text-[var(--text-muted)] cursor-pointer",
+							children: "No"
+						})]
+					}) : /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						disabled: busy,
+						title: "Move to trash",
+						"aria-label": "Move to trash",
+						onClick: () => setConfirmTrash(true),
+						className: "w-8 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[#ff6b6b] hover:border-[#ff6b6b]/40 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-4 h-4" })
+					})
+				]
+			})
+		]
+	});
+};
+// src/components/cc/CcSettingsView.tsx
+var CcSettingsView = ({ token, onHasKeyChange, onToast, onSessionExpired }) => {
+	const [loading, setLoading] = import_react.useState(true);
+	const [saving, setSaving] = import_react.useState(false);
+	const [dirty, setDirty] = import_react.useState(false);
+	const [error, setError] = import_react.useState("");
+	const [form, setForm] = import_react.useState({});
+	import_react.useEffect(() => {
+		let active = true;
+		setLoading(true);
+		setError("");
+		ccAction(token, "settings_get").then((res) => {
+			if (!active) return;
+			setForm(res || {});
+			setDirty(false);
+		}).catch((err) => {
+			if (!active) return;
+			const msg = err instanceof Error ? err.message : "Could not load settings.";
+			if (err instanceof Error && err.name === "CcSessionExpiredError") {
+				onSessionExpired(msg);
+				return;
+			}
+			setError(msg);
+		}).finally(() => {
+			if (active) setLoading(false);
+		});
+		return () => {
+			active = false;
+		};
+	}, [token]);
+	const setVal = (key, value) => {
+		setForm((prev) => ({
+			...prev,
+			[key]: value
+		}));
+		setDirty(true);
+	};
+	const handleSave = async () => {
+		setSaving(true);
+		try {
+			const payload = {};
+			for (const [k, v] of Object.entries(form)) payload[k] = v === void 0 ? "" : String(v);
+			const saved = await ccAction(token, "settings_save", payload);
+			setForm(saved || form);
+			setDirty(false);
+			onHasKeyChange(Boolean(String(saved?.tmdb_key || "").trim()));
+			onToast("Site settings saved");
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : "Could not save settings.";
+			if (err instanceof Error && err.name === "CcSessionExpiredError") {
+				onSessionExpired(msg);
+				return;
+			}
+			onToast(msg, true);
+		} finally {
+			setSaving(false);
+		}
+	};
+	if (loading) return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "flex items-center justify-center py-24",
+		children: /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#00b7ba]" })
+	});
+	if (error) return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "p-6 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center text-sm text-[var(--gold)]",
+		children: error
+	});
+	const inputField = (key, label, placeholder = "", full = false, type = "text") => /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+		className: `block space-y-1.5 ${full ? "sm:col-span-2" : ""}`,
+		children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+			className: "text-xs font-semibold text-[var(--text-muted)]",
+			children: label
+		}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+			type,
+			value: String(form[key] ?? ""),
+			onChange: (e) => setVal(key, e.target.value),
+			placeholder,
+			className: "w-full min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#00b7ba]"
+		})]
+	}, key);
+	const checkField = (key, label) => /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+		className: "flex items-center gap-2.5 text-xs font-medium text-[var(--text-primary)] cursor-pointer py-1",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+			type: "checkbox",
+			checked: String(form[key] ?? "0") === "1",
+			onChange: (e) => setVal(key, e.target.checked ? "1" : "0"),
+			className: "w-4 h-4 accent-[#00b7ba]"
+		}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: label })]
+	}, key);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-4 pb-28",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+				className: "text-xl sm:text-2xl font-bold text-[var(--text-primary)]",
+				children: "Site Settings"
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+				className: "text-xs sm:text-sm text-[var(--text-muted)] mt-1",
+				children: "Theme options, TMDB/IMDb import, download sources, shortener, and layout."
+			})] }),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3.5",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+					className: "text-sm font-bold text-[var(--text-primary)]",
+					children: "Import (TMDB / IMDb)"
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "grid grid-cols-1 sm:grid-cols-2 gap-3.5",
+					children: [
+						inputField("tmdb_key", "TMDB API key or Read Access Token", "", true),
+						inputField("omdb_key", "OMDb key (optional, for IMDb rating)", "", true),
+						inputField("tmdb_lang", "Import language", "en-US"),
+						inputField("shots_count", "Screenshots to import", "4", false, "number"),
+						inputField("suffix_movie", "Movie title ending", "", true),
+						inputField("suffix_tv", "Series title ending", "", true),
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "sm:col-span-2",
+							children: checkField("import_year", "Add (year) after imported titles")
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3.5",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-wrap items-center gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+						className: "text-sm font-bold text-[var(--text-primary)]",
+						children: "Download links"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-xs text-[var(--text-muted)]",
+						children: "auto fetch & short link"
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "grid grid-cols-1 sm:grid-cols-2 gap-3.5",
+					children: [
+						inputField("fj_source", "Link source URL", "https://fojik.com/", true),
+						inputField("fj_source_more", "Backup source sites (comma separated)", "", true),
+						inputField("fj_search", "Search URL (use {q} for title)", "?s={q}", true),
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "sm:col-span-2",
+							children: checkField("fj_auto", "Fetch links automatically after import and on publish")
+						}),
+						inputField("sh_api", "Shortener API URL ({key} = API key, {url} = long link)", "https://yourshortener.com/api?api={key}&url={url}&format=text", true),
+						inputField("sh_key", "Shortener API key", "", true),
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "sm:col-span-2",
+							children: checkField("sh_on", "Send every download button through shortener first")
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3.5",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+					className: "text-sm font-bold text-[var(--text-primary)]",
+					children: "Home page"
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "grid grid-cols-1 sm:grid-cols-2 gap-3.5",
+					children: [
+						inputField("slider_count", "Slider items", "6", false, "number"),
+						inputField("featured_count", "Featured items", "10", false, "number"),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "sm:col-span-2 flex flex-wrap gap-x-6",
+							children: [checkField("show_az", "Show A-Z bar"), checkField("show_sidebar", "Show sidebar")]
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "grid grid-cols-1 xl:grid-cols-3 gap-4",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+						className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "text-sm font-bold text-[var(--text-primary)]",
+							children: "Movies section"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-1 gap-3",
+							children: [
+								inputField("movies_title", "Section name", "Latest Movies"),
+								inputField("movies_home_count", "Items on mobile", "10", false, "number"),
+								inputField("movies_home_count_d", "Items on desktop", "10", false, "number"),
+								checkField("movies_home", "Show Movies row on home page")
+							]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+						className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "text-sm font-bold text-[var(--text-primary)]",
+							children: "Series section"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-1 gap-3",
+							children: [
+								inputField("series_title", "Section name", "TV & Web Series"),
+								inputField("series_home_count", "Items on mobile", "10", false, "number"),
+								inputField("series_home_count_d", "Items on desktop", "10", false, "number"),
+								checkField("series_home", "Show Series row on home page")
+							]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+						className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "text-sm font-bold text-[var(--text-primary)]",
+							children: "Anime section"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-1 gap-3",
+							children: [
+								inputField("anime_title", "Section name", "Anime"),
+								inputField("anime_home_count", "Items on mobile", "10", false, "number"),
+								inputField("anime_home_count_d", "Items on desktop", "10", false, "number"),
+								checkField("anime_menu", "Show in header menu"),
+								checkField("anime_home", "Show Anime row on home page"),
+								checkField("anime_split", "Keep anime out of Movies & Series")
+							]
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3.5",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+					className: "text-sm font-bold text-[var(--text-primary)]",
+					children: "App download page"
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "grid grid-cols-1 sm:grid-cols-2 gap-3.5",
+					children: [
+						inputField("app_apk", "APK link (optional)", "https://..."),
+						inputField("app_win", "Windows EXE link (optional)", "https://..."),
+						inputField("app_title", "App name"),
+						inputField("app_dev", "Developer"),
+						inputField("app_ver", "Version", "1.0.0"),
+						inputField("app_size", "File size", "1.3 MB"),
+						inputField("app_android", "Android version", "7.0+"),
+						inputField("app_updated", "Updated", "12 Dec 2026"),
+						inputField("app_telegram", "Telegram link", "https://t.me/"),
+						inputField("app_facebook", "Facebook link", "https://facebook.com/"),
+						inputField("app_desc", "Short description", "", true),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "sm:col-span-2 flex flex-wrap gap-x-6",
+							children: [
+								checkField("app_on", "Enable the app page"),
+								checkField("app_menu", "Show App link in menu"),
+								checkField("app_footer", "Show app button in footer"),
+								checkField("app_review_auto", "Publish ratings automatically")
+							]
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "grid grid-cols-1 sm:grid-cols-2 gap-4",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+					className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+						className: "text-sm font-bold text-[var(--text-primary)]",
+						children: "Mobile app (PWA)"
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-1 gap-3",
+						children: [
+							inputField("pwa_name", "App name"),
+							inputField("pwa_short", "Short name"),
+							checkField("pwa_on", "Enable PWA"),
+							checkField("pwa_banner", "Show Add to Home Screen banner")
+						]
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+					className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "text-sm font-bold text-[var(--text-primary)]",
+							children: "Look and feel"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+							className: "block space-y-1.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-xs font-semibold text-[var(--text-muted)]",
+								children: "Accent colour"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "color",
+								value: String(form.accent || "#00b7ba"),
+								onChange: (e) => setVal("accent", e.target.value),
+								className: "w-full h-11 p-1 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] cursor-pointer"
+							})]
+						}),
+						checkField("page_bg", "Poster faded behind movie pages"),
+						checkField("motion", "Animations"),
+						checkField("fonts", "Modern fonts (Sora + Inter)")
+					]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3.5",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+					className: "text-sm font-bold text-[var(--text-primary)]",
+					children: "Footer"
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "grid grid-cols-1 gap-3.5",
+					children: [inputField("footer_email", "Contact email", "", false, "email"), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+						className: "block space-y-1.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-xs font-semibold text-[var(--text-muted)]",
+							children: "Footer notice"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+							rows: 3,
+							value: String(form.footer_notice ?? ""),
+							onChange: (e) => setVal("footer_notice", e.target.value),
+							className: "w-full p-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-[#00b7ba]"
+						})]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "sticky bottom-2 z-20 p-3 rounded-2xl bg-[var(--bg-surface-1)]/95 backdrop-blur-md border border-[var(--border-strong)] shadow-xl flex flex-wrap items-center justify-between gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					className: "text-xs text-[var(--text-muted)] pl-1",
+					children: dirty ? "Unsaved changes" : "All settings saved"
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					disabled: saving,
+					onClick: () => void handleSave(),
+					className: "inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] disabled:opacity-60 cursor-pointer",
+					children: [saving ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Save, { className: "w-4 h-4" }), saving ? "Saving…" : "Save settings"]
+				})]
+			})
+		]
+	});
+};
+// src/components/ControlCenterView.tsx
+var ControlCenterView = ({ authUser, authToken, initialSection = "dash", onExit, onOpenAuth, onOpenItem }) => {
+	const [config, setConfig] = import_react.useState(null);
+	const [configLoading, setConfigLoading] = import_react.useState(true);
+	const [configError, setConfigError] = import_react.useState("");
+	const [sessionExpired, setSessionExpired] = import_react.useState(false);
+	const [section, setSection] = import_react.useState(initialSection);
+	const [editId, setEditId] = import_react.useState(0);
+	const [editType, setEditType] = import_react.useState("movies");
+	const [editAnime, setEditAnime] = import_react.useState(false);
+	const [toast, setToast] = import_react.useState(null);
+	const toastTimer = import_react.useRef(null);
+	const [stats, setStats] = import_react.useState(null);
+	const [dashLoading, setDashLoading] = import_react.useState(false);
+	const [busyRowId, setBusyRowId] = import_react.useState(null);
+	const [recatBusy, setRecatBusy] = import_react.useState(false);
+	const [recatLog, setRecatLog] = import_react.useState("");
+	const [fbulkBusy, setFbulkBusy] = import_react.useState(false);
+	const [fbulkLog, setFbulkLog] = import_react.useState("");
+	const [srBusy, setSrBusy] = import_react.useState(false);
+	const [srLog, setSrLog] = import_react.useState("");
+	const [srAutoInfo, setSrAutoInfo] = import_react.useState(null);
+	const [maintBusy, setMaintBusy] = import_react.useState("");
+	const [maintLog, setMaintLog] = import_react.useState("");
+	const [noLinksPreview, setNoLinksPreview] = import_react.useState(null);
+	const [listData, setListData] = import_react.useState(null);
+	const [listLoading, setListLoading] = import_react.useState(false);
+	const [listPage, setListPage] = import_react.useState(1);
+	const [listSearch, setListSearch] = import_react.useState("");
+	const [listStatus, setListStatus] = import_react.useState("");
+	const [listFlag, setListFlag] = import_react.useState("");
+	const [listSub, setListSub] = import_react.useState("");
+	const [impAnime, setImpAnime] = import_react.useState(false);
+	const [impStatus, setImpStatus] = import_react.useState("draft");
+	const [impSrc, setImpSrc] = import_react.useState("tmdb");
+	const [impQuery, setImpQuery] = import_react.useState("");
+	const [impType, setImpType] = import_react.useState("movies");
+	const [impResults, setImpResults] = import_react.useState(null);
+	const [impSearching, setImpSearching] = import_react.useState(false);
+	const [impBusyId, setImpBusyId] = import_react.useState("");
+	const [bulkText, setBulkText] = import_react.useState("");
+	const [bulkType, setBulkType] = import_react.useState("movies");
+	const [bulkRunning, setBulkRunning] = import_react.useState(false);
+	const [bulkPct, setBulkPct] = import_react.useState(0);
+	const [bulkLogs, setBulkLogs] = import_react.useState([]);
+	const bulkStopRef = import_react.useRef(false);
+	const showToast = import_react.useCallback((msg, err = false) => {
+		setToast({
+			msg,
+			err
+		});
+		if (toastTimer.current) window.clearTimeout(toastTimer.current);
+		toastTimer.current = window.setTimeout(() => setToast(null), 3e3);
+	}, []);
+	const handleSessionExpired = import_react.useCallback((msg) => {
+		setSessionExpired(true);
+		setConfigError(msg);
+	}, []);
+	const loadConfig = import_react.useCallback(async () => {
+		setConfigLoading(true);
+		setConfigError("");
+		setSessionExpired(false);
+		try {
+			const cfg = await ccGetConfig(authToken);
+			setConfig(cfg);
+			if (cfg.canPub) setImpStatus("publish");
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : "Could not open Control Center.";
+			if (err instanceof Error && err.name === "CcSessionExpiredError") setSessionExpired(true);
+			setConfigError(msg);
+		} finally {
+			setConfigLoading(false);
+		}
+	}, [authToken]);
+	import_react.useEffect(() => {
+		loadConfig();
+	}, [loadConfig]);
+	const loadDashboard = import_react.useCallback(async () => {
+		if (!config) return;
+		setDashLoading(true);
+		try {
+			const data = await ccAction(authToken, "stats");
+			setStats(data);
+			setConfig((prev) => prev ? {
+				...prev,
+				hasKey: data.hasKey
+			} : prev);
+			if (config.canOpts) ccAction(authToken, "sr_auto").then(setSrAutoInfo).catch(() => {});
+		} catch (err) {
+			if (err instanceof Error && err.name === "CcSessionExpiredError") handleSessionExpired(err.message);
+			else showToast(err instanceof Error ? err.message : "Failed to load stats.", true);
+		} finally {
+			setDashLoading(false);
+		}
+	}, [
+		authToken,
+		config?.canOpts,
+		Boolean(config),
+		handleSessionExpired,
+		showToast
+	]);
+	const loadList = import_react.useCallback(async (targetSection, pageNum, q, status, flag, sub) => {
+		if (!config) return;
+		setListLoading(true);
+		try {
+			const res = await ccAction(authToken, "list", {
+				type: targetSection,
+				page: pageNum,
+				s: q.trim(),
+				status,
+				flag,
+				sub: targetSection === "anime" ? sub : ""
+			});
+			setListData(res);
+		} catch (err) {
+			if (err instanceof Error && err.name === "CcSessionExpiredError") handleSessionExpired(err.message);
+			else showToast(err instanceof Error ? err.message : "Failed to load list.", true);
+		} finally {
+			setListLoading(false);
+		}
+	}, [
+		authToken,
+		Boolean(config),
+		handleSessionExpired,
+		showToast
+	]);
+	import_react.useEffect(() => {
+		if (!config) return;
+		if (section === "dash") loadDashboard();
+	}, [section, Boolean(config)]);
+	import_react.useEffect(() => {
+		if (!config) return;
+		if (section === "movies" || section === "tvshows" || section === "anime") {
+			const timer = window.setTimeout(() => {
+				loadList(section, listPage, listSearch, listStatus, listFlag, listSub);
+			}, 260);
+			return () => window.clearTimeout(timer);
+		}
+	}, [
+		section,
+		listPage,
+		listSearch,
+		listStatus,
+		listFlag,
+		listSub,
+		Boolean(config)
+	]);
+	const openEditor = (id, type = "movies", anime = false) => {
+		setEditId(id);
+		setEditType(type);
+		setEditAnime(anime);
+		setSection("edit");
+	};
+	const handleViewInApp = (item) => {
+		onOpenItem({
+			id: item.id,
+			type: item.type,
+			anime: false,
+			title: item.title,
+			poster: item.thumb,
+			year: item.year,
+			rating: item.rating,
+			quality: "",
+			language: "",
+			soon: false,
+			date: item.date,
+			web_url: item.link
+		});
+	};
+	const patchItemInState = (updated) => {
+		setStats((prev) => prev ? {
+			...prev,
+			recent: prev.recent.map((r) => r.id === updated.id ? updated : r)
+		} : prev);
+		setListData((prev) => prev ? {
+			...prev,
+			items: prev.items.map((r) => r.id === updated.id ? updated : r)
+		} : prev);
+	};
+	const removeItemFromState = (id) => {
+		setStats((prev) => prev ? {
+			...prev,
+			recent: prev.recent.filter((r) => r.id !== id)
+		} : prev);
+		setListData((prev) => prev ? {
+			...prev,
+			total: Math.max(0, prev.total - 1),
+			items: prev.items.filter((r) => r.id !== id)
+		} : prev);
+	};
+	const handleToggleFlag = async (item, key) => {
+		setBusyRowId(item.id);
+		try {
+			const updated = await ccAction(authToken, "flag", {
+				id: item.id,
+				key,
+				val: !item[key]
+			});
+			patchItemInState(updated);
+			clearApiCache();
+			showToast(key === "slider" ? updated.slider ? "Added to slider" : "Removed from slider" : key === "featured" ? updated.featured ? "Marked featured" : "Removed from featured" : updated.pinned ? "Pinned to top" : "Unpinned");
+		} catch (err) {
+			if (err instanceof Error && err.name === "CcSessionExpiredError") handleSessionExpired(err.message);
+			else showToast(err instanceof Error ? err.message : "Action failed.", true);
+		} finally {
+			setBusyRowId(null);
+		}
+	};
+	const handleToggleStatus = async (item) => {
+		const nextStatus = item.status === "publish" ? "draft" : "publish";
+		setBusyRowId(item.id);
+		try {
+			const updated = await ccAction(authToken, "status", {
+				id: item.id,
+				status: nextStatus
+			});
+			patchItemInState(updated);
+			clearApiCache();
+			showToast(nextStatus === "publish" ? "Published" : "Moved to drafts");
+		} catch (err) {
+			if (err instanceof Error && err.name === "CcSessionExpiredError") handleSessionExpired(err.message);
+			else showToast(err instanceof Error ? err.message : "Action failed.", true);
+		} finally {
+			setBusyRowId(null);
+		}
+	};
+	const handleTrash = async (item) => {
+		setBusyRowId(item.id);
+		try {
+			await ccAction(authToken, "trash", { id: item.id });
+			removeItemFromState(item.id);
+			clearApiCache();
+			showToast("Moved to trash");
+		} catch (err) {
+			if (err instanceof Error && err.name === "CcSessionExpiredError") handleSessionExpired(err.message);
+			else showToast(err instanceof Error ? err.message : "Could not delete.", true);
+		} finally {
+			setBusyRowId(null);
+		}
+	};
+	const runAutoCategorize = async () => {
+		setRecatBusy(true);
+		setRecatLog("Working…");
+		try {
+			let offset = 0;
+			let done = false;
+			while (!done) {
+				const r = await ccAction(authToken, "recat_bulk", { offset });
+				offset = r.next;
+				done = r.done;
+				if (done && r.counts) setRecatLog(`${r.next} items checked · Dual Audio: ${r.counts["Dual Audio"] ?? 0}, Hindi Dubbed: ${r.counts["Hindi Dubbed"] ?? 0}, HEVC: ${r.counts["HEVC Collection"] ?? 0}, Top 250: ${r.counts["IMDb Top 250 Movies"] ?? 0}`);
+				else setRecatLog(`${r.next} items checked…`);
+			}
+			showToast("Auto-categorize completed");
+		} catch (err) {
+			setRecatLog(err instanceof Error ? err.message : "Failed");
+			showToast(err instanceof Error ? err.message : "Failed", true);
+		} finally {
+			setRecatBusy(false);
+		}
+	};
+	const runFetchMissingLinks = async () => {
+		setFbulkBusy(true);
+		setFbulkLog("Working…");
+		const doneIds = [];
+		let ok = 0;
+		let bad = 0;
+		let lastErr = "";
+		try {
+			while (true) {
+				const r = await ccAction(authToken, "fetch_bulk", { done: doneIds });
+				r.tried.forEach((id) => doneIds.push(id));
+				r.results.forEach((x) => {
+					if (x.ok) ok++;
+					else {
+						bad++;
+						lastErr = `${x.title}: ${String(x.msg || "").slice(0, 180)}`;
+					}
+				});
+				setFbulkLog(`${ok} done, ${bad} failed, ${r.remaining} left${lastErr ? ` · Last: ${lastErr}` : ""}`);
+				if (!r.tried.length || r.remaining <= 0) break;
+			}
+			showToast(`Finished: ${ok} done, ${bad} failed`);
+			loadDashboard();
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : "Failed", true);
+		} finally {
+			setFbulkBusy(false);
+		}
+	};
+	const runSourceRecent = async () => {
+		setSrBusy(true);
+		setSrLog("Checking source sites for the last 3 days…");
+		let ok = 0;
+		let dr = 0;
+		let ex = 0;
+		let bad = 0;
+		const notes = [];
+		try {
+			const r = await ccAction(authToken, "sr_list");
+			const items = r.items || [];
+			if (!items.length) {
+				setSrLog(`Nothing new found. ${(r.notes || []).join(" | ")}`);
+				showToast("Nothing new found");
+				return;
+			}
+			for (let i = 0; i < items.length; i++) {
+				const it = items[i];
+				setSrLog(`${i + 1}/${items.length} ${it.type === "tvshows" ? "[Series] " : ""}${it.anime ? "[Anime] " : ""}${it.ref} · ${ok} uploaded, ${dr} drafts, ${ex} had, ${bad} failed`);
+				try {
+					const x = await ccAction(authToken, "sr_import", {
+						ref: it.ref,
+						type: it.type,
+						anime: it.anime ? 1 : 0,
+						src: it.src,
+						url: it.url || ""
+					});
+					if (x.state === "ok") ok++;
+					else if (x.state === "draft") {
+						dr++;
+						notes.push(`Draft: ${x.title} (#${x.id})`);
+					} else if (x.state === "exists") ex++;
+					else {
+						bad++;
+						notes.push(`Fail: ${it.ref} — ${x.msg || "failed"}`);
+					}
+				} catch (err) {
+					bad++;
+					notes.push(`Fail: ${it.ref} — ${err instanceof Error ? err.message : "failed"}`);
+				}
+			}
+			setSrLog(`Done: ${ok} uploaded, ${dr} saved as draft, ${ex} already had, ${bad} failed${notes.length ? `\n\n${notes.join("\n")}` : ""}`);
+			showToast(`Done: ${ok} uploaded`);
+			loadDashboard();
+		} catch (err) {
+			setSrLog(err instanceof Error ? err.message : "Check failed");
+			showToast(err instanceof Error ? err.message : "Check failed", true);
+		} finally {
+			setSrBusy(false);
+		}
+	};
+	const toggleSrAuto = async () => {
+		if (!srAutoInfo) return;
+		try {
+			const next = await ccAction(authToken, "sr_auto", { set: srAutoInfo.on ? 0 : 1 });
+			setSrAutoInfo(next);
+			showToast(next.on ? "Daily auto-check enabled" : "Daily auto-check paused");
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : "Failed to update schedule.", true);
+		}
+	};
+	const runOscarBulk = async () => {
+		setMaintBusy("oscar");
+		setMaintLog("Checking Oscar winners…");
+		try {
+			let off = 0;
+			let won = 0;
+			let done = false;
+			while (!done) {
+				const r = await ccAction(authToken, "oscar_bulk", { offset: off });
+				off = r.next;
+				won += Number(r.won || 0);
+				done = r.done;
+				setMaintLog(`${off} items checked · ${won} Oscar winners matched`);
+			}
+			showToast("Oscar check complete");
+		} catch (err) {
+			setMaintLog(err instanceof Error ? err.message : "Oscar check failed");
+		} finally {
+			setMaintBusy("");
+		}
+	};
+	const checkNoLinks = async () => {
+		setMaintBusy("nolinks");
+		try {
+			const r = await ccAction(authToken, "nolinks_count");
+			setNoLinksPreview(r);
+			setMaintLog(`${r.count} items have no download links.`);
+		} catch (err) {
+			setMaintLog(err instanceof Error ? err.message : "Failed to scan.");
+		} finally {
+			setMaintBusy("");
+		}
+	};
+	const deleteNoLinks = async () => {
+		setMaintBusy("nolinks_del");
+		try {
+			let remaining = 1;
+			let totalDel = 0;
+			while (remaining > 0) {
+				const r = await ccAction(authToken, "nolinks_delete");
+				totalDel += r.deleted;
+				remaining = r.remaining;
+				setMaintLog(`Deleted ${totalDel} items · ${remaining} remaining…`);
+			}
+			setNoLinksPreview(null);
+			showToast(`Deleted ${totalDel} items without links`);
+			loadDashboard();
+		} catch (err) {
+			setMaintLog(err instanceof Error ? err.message : "Delete failed.");
+		} finally {
+			setMaintBusy("");
+		}
+	};
+	const handleImpSearch = async (e) => {
+		e.preventDefault();
+		if (!impQuery.trim()) return;
+		setImpSearching(true);
+		setImpResults(null);
+		try {
+			const rows = await ccAction(authToken, "tmdb_search", {
+				q: impQuery.trim(),
+				type: impType,
+				src: impSrc
+			});
+			setImpResults(rows || []);
+		} catch (err) {
+			if (err instanceof Error && err.name === "CcSessionExpiredError") handleSessionExpired(err.message);
+			else showToast(err instanceof Error ? err.message : "Search failed.", true);
+		} finally {
+			setImpSearching(false);
+		}
+	};
+	const handleImportOne = async (ref) => {
+		const key = String(ref);
+		setImpBusyId(key);
+		try {
+			const it = await ccAction(authToken, "import", {
+				ref: key,
+				type: impType,
+				status: impStatus,
+				anime: impAnime ? 1 : 0
+			});
+			setImpResults((prev) => prev ? prev.map((r) => String(r.tmdb) === key ? {
+				...r,
+				have: it.id
+			} : r) : prev);
+			clearApiCache();
+			showToast(`Imported: ${it.title}`);
+		} catch (err) {
+			if (err instanceof CcApiError && err.data?.existing) {
+				const ex = err.data.existing;
+				setImpResults((prev) => prev ? prev.map((r) => String(r.tmdb) === key ? {
+					...r,
+					have: ex.id
+				} : r) : prev);
+				showToast(`Already imported: ${ex.title}`);
+			} else showToast(err instanceof Error ? err.message : "Import failed.", true);
+		} finally {
+			setImpBusyId("");
+		}
+	};
+	const runBulkImport = async () => {
+		const lines = bulkText.split(/\n/).map((s) => s.trim()).filter(Boolean);
+		if (!lines.length) return;
+		bulkStopRef.current = false;
+		setBulkRunning(true);
+		setBulkPct(0);
+		setBulkLogs([]);
+		let ok = 0;
+		for (let i = 0; i < lines.length; i++) {
+			if (bulkStopRef.current) break;
+			const ref = lines[i];
+			setBulkPct(Math.round((i + 1) / lines.length * 100));
+			try {
+				const it = await ccAction(authToken, "import", {
+					ref,
+					type: bulkType,
+					status: impStatus,
+					anime: impAnime ? 1 : 0
+				});
+				ok++;
+				setBulkLogs((prev) => [{
+					kind: "ok",
+					text: it.title,
+					editId: it.id,
+					editLabel: "Edit"
+				}, ...prev]);
+			} catch (err) {
+				if (err instanceof CcApiError && err.data?.existing) {
+					const ex = err.data.existing;
+					setBulkLogs((prev) => [{
+						kind: "sk",
+						text: `${ref}: ${err.message}`,
+						editId: ex.id,
+						editLabel: ex.title
+					}, ...prev]);
+				} else setBulkLogs((prev) => [{
+					kind: "er",
+					text: `${ref}: ${err instanceof Error ? err.message : "Failed"}`
+				}, ...prev]);
+			}
+		}
+		setBulkRunning(false);
+		clearApiCache();
+		showToast(`${bulkStopRef.current ? "Stopped" : "Finished"}: ${ok} imported`);
+	};
+	const navItems = [
+		{
+			id: "dash",
+			label: "Dashboard",
+			icon: LayoutDashboard
+		},
+		{
+			id: "import",
+			label: "Import",
+			icon: Download
+		},
+		{
+			id: "movies",
+			label: "Movies",
+			icon: Film
+		},
+		{
+			id: "tvshows",
+			label: "Series",
+			icon: Tv
+		},
+		{
+			id: "anime",
+			label: "Anime",
+			icon: Sparkles
+		}
+	];
+	if (config?.canOpts) navItems.push({
+		id: "settings",
+		label: "Settings",
+		icon: Settings
+	});
+	const switchSection = (next) => {
+		setSection(next);
+		if (next === "movies" || next === "tvshows" || next === "anime") setListPage(1);
+	};
+	if (configLoading) return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "min-h-[60vh] flex flex-col items-center justify-center gap-3 text-[var(--text-muted)]",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-7 h-7 animate-spin text-[#00b7ba]" }), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+			className: "text-sm font-medium",
+			children: "Connecting to Control Center…"
+		})]
+	});
+	if (configError || !config) return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "max-w-lg mx-auto my-12 p-6 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center space-y-4",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "w-12 h-12 rounded-2xl bg-[#f5b50a]/15 text-[var(--gold)] flex items-center justify-center mx-auto",
+				children: /* @__PURE__ */ import_jsx_runtime.jsx(TriangleAlert, { className: "w-6 h-6" })
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "space-y-1.5",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+					className: "text-lg font-bold text-[var(--text-primary)]",
+					children: "Control Center unavailable"
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed",
+					children: configError || "Could not establish a Control Center session."
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex flex-wrap items-center justify-center gap-2.5 pt-1",
+				children: [
+					sessionExpired && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onOpenAuth,
+						className: "min-h-[42px] px-5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] cursor-pointer",
+						children: "Sign In Again"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => void loadConfig(),
+						className: "min-h-[42px] px-4 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-sm font-semibold text-[var(--text-primary)] cursor-pointer",
+						children: "Retry"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onExit,
+						className: "min-h-[42px] px-4 rounded-xl border border-[var(--border-subtle)] text-sm font-medium text-[var(--text-muted)] cursor-pointer",
+						children: "Back to App"
+					})
+				]
+			})
+		]
+	});
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "grid grid-cols-1 lg:grid-cols-[232px_1fr] gap-5 items-start pb-10",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("aside", {
+				className: "hidden lg:flex flex-col sticky top-20 p-3.5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] gap-1",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-2.5 px-2.5 pt-1 pb-4 mb-1 border-b border-[var(--border-subtle)]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "w-9 h-9 rounded-xl bg-[#00b7ba] text-[#04171a] flex items-center justify-center shrink-0",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(Settings, { className: "w-4 h-4" })
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "text-sm font-bold text-[var(--text-primary)] leading-tight",
+								children: "Control Center"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "text-[11px] text-[var(--text-muted)] truncate",
+								children: config.site
+							})]
+						})]
+					}),
+					navItems.map((item) => {
+						const Icon = item.icon;
+						const active = section === item.id || section === "edit" && item.id === (editType === "tvshows" ? "tvshows" : "movies");
+						return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => switchSection(item.id),
+							className: `flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors text-left cursor-pointer ${active ? "bg-[#00b7ba]/15 text-[#00b7ba]" : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-primary)]"}`,
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Icon, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: item.label })]
+						}, item.id);
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "h-px bg-[var(--border-subtle)] my-2" }),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: onExit,
+						className: "flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-primary)] text-left cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Back to App" })]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "mt-3 p-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-[11px] text-[var(--text-muted)]",
+							children: "Logged in as"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-xs font-bold text-[var(--text-primary)] truncate mt-0.5",
+							children: config.user || authUser.name
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "lg:hidden flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					onClick: onExit,
+					className: "inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-muted)] shrink-0 cursor-pointer",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-3.5 h-3.5" }), "Back"]
+				}), navItems.map((item) => {
+					const Icon = item.icon;
+					const active = section === item.id || section === "edit" && item.id === (editType === "tvshows" ? "tvshows" : "movies");
+					return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => switchSection(item.id),
+						className: `inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border text-xs font-semibold shrink-0 cursor-pointer ${active ? "bg-[#00b7ba] text-[#04171a] border-transparent" : "bg-[var(--bg-surface-1)] border-[var(--border-subtle)] text-[var(--text-muted)]"}`,
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Icon, { className: "w-3.5 h-3.5" }), item.label]
+					}, item.id);
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "min-w-0 space-y-5",
+				children: [
+					!config.hasKey && section !== "settings" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "p-3.5 rounded-xl bg-[#f5b50a]/10 border border-[#f5b50a]/30 text-xs text-[#f3d48a] flex flex-wrap items-center justify-between gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "TMDB API key is missing, so auto-import will not work yet." }), config.canOpts && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => switchSection("settings"),
+							className: "underline font-semibold cursor-pointer",
+							children: "Add it in Settings"
+						})]
+					}),
+					section === "dash" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap items-center justify-between gap-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h1", {
+								className: "text-2xl sm:text-3xl font-bold text-[var(--text-primary)]",
+								children: ["Hi, ", config.user || authUser.name]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs sm:text-sm text-[var(--text-muted)] mt-0.5",
+								children: "Everything about your IMWBD catalog in one place."
+							})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => void loadDashboard(),
+								className: "inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: `w-3.5 h-3.5 ${dashLoading ? "animate-spin" : ""}` }), "Refresh"]
+							})]
+						}), dashLoading && !stats ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "flex items-center justify-center py-20",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#00b7ba]" })
+						}) : stats && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3",
+								children: [
+									{
+										val: stats.counts.movies.publish,
+										label: "Movies live"
+									},
+									{
+										val: stats.counts.tvshows.publish,
+										label: "Series live"
+									},
+									{
+										val: stats.counts.anime?.publish ?? 0,
+										label: "Anime live"
+									},
+									{
+										val: stats.counts.movies.draft + stats.counts.tvshows.draft,
+										label: "Drafts waiting"
+									},
+									{
+										val: stats.nolinks,
+										label: "Live without links"
+									}
+								].map((s) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "p-4 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] relative overflow-hidden",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-2xl font-bold text-[var(--text-primary)] tabular-nums",
+										children: s.val
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-xs text-[var(--text-muted)] mt-0.5",
+										children: s.label
+									})]
+								}, s.label))
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap gap-2.5",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => switchSection("import"),
+										className: "inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs sm:text-sm font-semibold hover:bg-[#19c8cb] cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-4 h-4" }), "Import from TMDB / IMDb"]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => openEditor(0, "movies", false),
+										className: "inline-flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-semibold hover:border-[#00b7ba] cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4" }), "Add movie"]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => openEditor(0, "tvshows", false),
+										className: "inline-flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-semibold hover:border-[#00b7ba] cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4" }), "Add series"]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => openEditor(0, "tvshows", true),
+										className: "inline-flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-semibold hover:border-[#00b7ba] cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4" }), "Add anime series"]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => openEditor(0, "movies", true),
+										className: "inline-flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-semibold hover:border-[#00b7ba] cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4" }), "Add anime movie"]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-1 xl:grid-cols-2 gap-4",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+									className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+											className: "text-sm font-bold text-[var(--text-primary)]",
+											children: "Auto categories"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-xs text-[var(--text-muted)] mt-0.5",
+											children: "Sort every movie and series into Dual Audio, Hindi Dubbed, HEVC, Top 250."
+										})] }),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											disabled: recatBusy,
+											onClick: () => void runAutoCategorize(),
+											className: "inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-semibold hover:bg-[#19c8cb] disabled:opacity-60 cursor-pointer",
+											children: [recatBusy && /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }), "Auto-categorize all"]
+										}),
+										recatLog && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-xs text-[#f3d48a] bg-[#f5b50a]/10 border border-[#f5b50a]/30 rounded-xl px-3 py-2",
+											children: recatLog
+										})
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+									className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+											className: "text-sm font-bold text-[var(--text-primary)]",
+											children: "Auto download links"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-xs text-[var(--text-muted)] mt-0.5",
+											children: "Fetch links from the source site for every item missing links."
+										})] }),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											disabled: fbulkBusy,
+											onClick: () => void runFetchMissingLinks(),
+											className: "inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-semibold hover:bg-[#19c8cb] disabled:opacity-60 cursor-pointer",
+											children: [fbulkBusy && /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }), "Fetch links for all without links"]
+										}),
+										fbulkLog && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-xs text-[#f3d48a] bg-[#f5b50a]/10 border border-[#f5b50a]/30 rounded-xl px-3 py-2",
+											children: fbulkLog
+										})
+									]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+								className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-start justify-between gap-3",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+											className: "text-sm font-bold text-[var(--text-primary)]",
+											children: "Source sites: new uploads"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-xs text-[var(--text-muted)] mt-0.5",
+											children: "Check the last 3 days across movies, series & anime and auto-upload missing titles."
+										})] }), srAutoInfo && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => void toggleSrAuto(),
+											className: `h-9 px-3 rounded-xl border text-xs font-semibold cursor-pointer ${srAutoInfo.on ? "bg-[#00b7ba]/15 border-[#00b7ba]/50 text-[#00b7ba]" : "bg-[var(--bg-surface-2)] border-[var(--border-strong)] text-[var(--text-muted)]"}`,
+											children: ["Daily Auto: ", srAutoInfo.on ? "ON" : "OFF"]
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center gap-3",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											disabled: srBusy,
+											onClick: () => void runSourceRecent(),
+											className: "inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-semibold hover:bg-[#19c8cb] disabled:opacity-60 cursor-pointer",
+											children: [srBusy && /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }), "Check last 3 days & auto upload"]
+										}), srAutoInfo?.next && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "text-[11px] text-[var(--text-muted)]",
+											children: ["Next run: ", srAutoInfo.next]
+										})]
+									}),
+									srAutoInfo?.last && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-[11px] text-[var(--text-muted)]",
+										children: ["Last: ", srAutoInfo.last]
+									}),
+									srLog && /* @__PURE__ */ import_jsx_runtime.jsx("pre", {
+										className: "text-xs whitespace-pre-wrap text-[#f3d48a] bg-[#f5b50a]/10 border border-[#f5b50a]/30 rounded-xl px-3 py-2 max-h-60 overflow-auto",
+										children: srLog
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+								className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
+										className: "text-sm font-bold text-[var(--text-primary)] flex items-center gap-2",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Wrench, { className: "w-4 h-4 text-[#00b7ba]" }), "Maintenance"]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap gap-2",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												disabled: Boolean(maintBusy),
+												onClick: () => void runOscarBulk(),
+												className: "inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold hover:border-[#00b7ba] disabled:opacity-50 cursor-pointer",
+												children: [maintBusy === "oscar" && /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }), "Check Oscar winners"]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												disabled: Boolean(maintBusy),
+												onClick: () => void checkNoLinks(),
+												className: "inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold hover:border-[#00b7ba] disabled:opacity-50 cursor-pointer",
+												children: [maintBusy === "nolinks" && /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }), "Scan items without links"]
+											}),
+											noLinksPreview && noLinksPreview.count > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												disabled: Boolean(maintBusy),
+												onClick: () => void deleteNoLinks(),
+												className: "inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#ff5a5a] text-white text-xs font-semibold disabled:opacity-50 cursor-pointer",
+												children: [
+													maintBusy === "nolinks_del" && /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }),
+													"Permanently delete ",
+													noLinksPreview.count
+												]
+											})
+										]
+									}),
+									maintLog && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-[var(--text-muted)]",
+										children: maintLog
+									}),
+									noLinksPreview && noLinksPreview.examples.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-[11px] text-[var(--text-muted)]",
+										children: ["Examples: ", noLinksPreview.examples.join(", ")]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+								className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+									className: "text-sm font-bold text-[var(--text-primary)] pb-1",
+									children: "Recently added"
+								}), stats.recent.length > 0 ? stats.recent.map((it) => /* @__PURE__ */ import_jsx_runtime.jsx(CcItemRow, {
+									item: it,
+									canPub: config.canPub,
+									busy: busyRowId === it.id,
+									onToggleFlag: handleToggleFlag,
+									onToggleStatus: handleToggleStatus,
+									onEdit: (item) => openEditor(item.id, item.type),
+									onView: handleViewInApp,
+									onTrash: handleTrash
+								}, it.id)) : /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "py-10 text-center text-sm text-[var(--text-muted)]",
+									children: "Nothing yet. Start with Import."
+								})]
+							})
+						] })]
+					}),
+					section === "import" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-5",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+									className: "text-2xl sm:text-3xl font-bold text-[var(--text-primary)]",
+									children: "Import"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs sm:text-sm text-[var(--text-muted)] mt-0.5",
+									children: "Search by title or paste IMDb / TMDB IDs and links."
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center gap-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+										className: "inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)] cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+											type: "checkbox",
+											checked: impAnime,
+											onChange: (e) => setImpAnime(e.target.checked),
+											className: "w-4 h-4 accent-[#00b7ba]"
+										}), "Anime"]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+										value: impStatus,
+										onChange: (e) => setImpStatus(e.target.value),
+										className: "h-10 px-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-semibold focus:outline-none focus:border-[#00b7ba]",
+										children: [config.canPub && /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+											value: "publish",
+											className: "bg-[var(--bg-surface-1)]",
+											children: "Publish right away"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+											value: "draft",
+											className: "bg-[var(--bg-surface-1)]",
+											children: "Save as draft"
+										})]
+									})]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+								className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-4",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+										className: "text-sm font-bold text-[var(--text-primary)]",
+										children: "Search by title"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-[var(--text-muted)] mt-0.5",
+										children: "Add year like “Inception (2010)” for exact matches"
+									})] }),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+										onSubmit: (e) => void handleImpSearch(e),
+										className: "flex flex-col sm:flex-row gap-2.5",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												type: "text",
+												required: true,
+												value: impQuery,
+												onChange: (e) => setImpQuery(e.target.value),
+												placeholder: "Movie or series name",
+												className: "flex-1 min-h-[42px] px-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-sm focus:outline-none focus:border-[#00b7ba]"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+												value: impSrc,
+												onChange: (e) => setImpSrc(e.target.value),
+												className: "min-h-[42px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs font-semibold focus:outline-none focus:border-[#00b7ba]",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+													value: "tmdb",
+													className: "bg-[var(--bg-surface-1)]",
+													children: "TMDB"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+													value: "imdb",
+													className: "bg-[var(--bg-surface-1)]",
+													children: "IMDb"
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+												value: impType,
+												onChange: (e) => setImpType(e.target.value),
+												className: "min-h-[42px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs font-semibold focus:outline-none focus:border-[#00b7ba]",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+													value: "movies",
+													className: "bg-[var(--bg-surface-1)]",
+													children: "Movie"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+													value: "tvshows",
+													className: "bg-[var(--bg-surface-1)]",
+													children: "Series"
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "submit",
+												disabled: impSearching,
+												className: "inline-flex items-center justify-center gap-2 min-h-[42px] px-5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] disabled:opacity-60 cursor-pointer",
+												children: [impSearching ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Search, { className: "w-4 h-4" }), "Search"]
+											})
+										]
+									}),
+									impResults && (impResults.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "py-8 text-center text-sm text-[var(--text-muted)]",
+										children: "No results."
+									}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3.5",
+										children: impResults.map((r) => {
+											const key = String(r.tmdb);
+											return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] overflow-hidden flex flex-col",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "aspect-[2/3] bg-[var(--bg-canvas)] overflow-hidden",
+													children: r.poster ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+														src: r.poster,
+														alt: r.title,
+														loading: "lazy",
+														className: "w-full h-full object-cover"
+													}) : null
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "p-2.5 flex flex-col gap-2 flex-1",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+														className: "text-xs font-semibold text-[var(--text-primary)] line-clamp-2",
+														children: r.title
+													}), r.year && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+														className: "text-[11px] text-[var(--text-muted)] mt-0.5",
+														children: r.year
+													})] }), r.have > 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+														type: "button",
+														onClick: () => openEditor(r.have, impType),
+														className: "mt-auto w-full h-8 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
+														children: "Imported — Edit"
+													}) : /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+														type: "button",
+														disabled: impBusyId === key,
+														onClick: () => void handleImportOne(r.tmdb),
+														className: "mt-auto w-full h-8 rounded-lg bg-[#00b7ba] text-[#04171a] text-xs font-semibold hover:bg-[#19c8cb] disabled:opacity-60 cursor-pointer",
+														children: impBusyId === key ? "Importing…" : "Import"
+													})]
+												})]
+											}, key);
+										})
+									}))
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+								className: "p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] space-y-3.5",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+										className: "text-sm font-bold text-[var(--text-primary)]",
+										children: "Bulk import"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-[var(--text-muted)] mt-0.5",
+										children: "One IMDb ID, TMDB ID, or URL per line"
+									})] }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+										rows: 6,
+										value: bulkText,
+										onChange: (e) => setBulkText(e.target.value),
+										placeholder: "tt4154796\nhttps://www.imdb.com/title/tt1375666/\nhttps://www.themoviedb.org/tv/92749\n299534",
+										className: "w-full p-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs font-mono focus:outline-none focus:border-[#00b7ba]"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center gap-2.5",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "text-xs text-[var(--text-muted)]",
+												children: "Plain numbers are"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+												value: bulkType,
+												onChange: (e) => setBulkType(e.target.value),
+												className: "h-9 px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs font-semibold",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+													value: "movies",
+													className: "bg-[var(--bg-surface-1)]",
+													children: "Movies"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+													value: "tvshows",
+													className: "bg-[var(--bg-surface-1)]",
+													children: "Series"
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												disabled: bulkRunning,
+												onClick: () => void runBulkImport(),
+												className: "inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-semibold hover:bg-[#19c8cb] disabled:opacity-60 cursor-pointer",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), "Import all"]
+											}),
+											bulkRunning && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => {
+													bulkStopRef.current = true;
+												},
+												className: "h-9 px-3.5 rounded-xl border border-[var(--border-strong)] text-xs font-semibold cursor-pointer",
+												children: "Stop"
+											})
+										]
+									}),
+									(bulkRunning || bulkPct > 0) && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "h-1.5 rounded-full bg-[var(--bg-surface-2)] overflow-hidden",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "h-full bg-[#00b7ba] transition-all duration-300",
+											style: { width: `${bulkPct}%` }
+										})
+									}),
+									bulkLogs.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "space-y-1.5 max-h-72 overflow-auto",
+										children: bulkLogs.map((l, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: `px-3 py-2 rounded-lg bg-[var(--bg-surface-2)] text-xs flex items-center justify-between gap-2 border-l-2 ${l.kind === "ok" ? "border-[#1fb57a]" : l.kind === "sk" ? "border-[#e0a019]" : "border-[#ff6b6b]"}`,
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "truncate",
+												children: l.text
+											}), l.editId && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => openEditor(l.editId, bulkType),
+												className: "text-[#00b7ba] font-semibold shrink-0 hover:underline cursor-pointer",
+												children: l.editLabel || "Edit"
+											})]
+										}, idx))
+									})
+								]
+							})
+						]
+					}),
+					(section === "movies" || section === "tvshows" || section === "anime") && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-4",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+									className: "text-2xl sm:text-3xl font-bold text-[var(--text-primary)]",
+									children: section === "anime" ? "Anime" : section === "tvshows" ? "Series" : "Movies"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs sm:text-sm text-[var(--text-muted)] mt-0.5",
+									children: listData ? `${listData.total} total` : "Loading…"
+								})] }), section === "anime" ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => openEditor(0, "tvshows", true),
+										className: "inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-semibold cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4" }), "Add series"]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => openEditor(0, "movies", true),
+										className: "inline-flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-semibold cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4" }), "Add movie"]
+									})]
+								}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => openEditor(0, section === "tvshows" ? "tvshows" : "movies", false),
+									className: "inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-semibold cursor-pointer",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4" }),
+										"Add ",
+										section === "tvshows" ? "series" : "movie"
+									]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-col sm:flex-row gap-2.5 flex-wrap",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "search",
+										value: listSearch,
+										onChange: (e) => {
+											setListSearch(e.target.value);
+											setListPage(1);
+										},
+										placeholder: "Search titles…",
+										className: "flex-1 min-w-[180px] min-h-[40px] px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-sm focus:outline-none focus:border-[#00b7ba]"
+									}),
+									section === "anime" && /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+										value: listSub,
+										onChange: (e) => {
+											setListSub(e.target.value);
+											setListPage(1);
+										},
+										className: "min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs font-semibold",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												value: "",
+												className: "bg-[var(--bg-surface-1)]",
+												children: "Series + movies"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												value: "series",
+												className: "bg-[var(--bg-surface-1)]",
+												children: "Series only"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												value: "movies",
+												className: "bg-[var(--bg-surface-1)]",
+												children: "Movies only"
+											})
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+										value: listStatus,
+										onChange: (e) => {
+											setListStatus(e.target.value);
+											setListPage(1);
+										},
+										className: "min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs font-semibold",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												value: "",
+												className: "bg-[var(--bg-surface-1)]",
+												children: "All statuses"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												value: "publish",
+												className: "bg-[var(--bg-surface-1)]",
+												children: "Published"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												value: "draft",
+												className: "bg-[var(--bg-surface-1)]",
+												children: "Drafts"
+											})
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+										value: listFlag,
+										onChange: (e) => {
+											setListFlag(e.target.value);
+											setListPage(1);
+										},
+										className: "min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-xs font-semibold",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												value: "",
+												className: "bg-[var(--bg-surface-1)]",
+												children: "Any flag"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												value: "slider",
+												className: "bg-[var(--bg-surface-1)]",
+												children: "In slider"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												value: "featured",
+												className: "bg-[var(--bg-surface-1)]",
+												children: "Featured"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												value: "pinned",
+												className: "bg-[var(--bg-surface-1)]",
+												children: "Pinned"
+											})
+										]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("section", {
+								className: "px-4 py-2 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)]",
+								children: listLoading ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "flex items-center justify-center py-16",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-6 h-6 animate-spin text-[#00b7ba]" })
+								}) : listData && listData.items.length > 0 ? listData.items.map((it) => /* @__PURE__ */ import_jsx_runtime.jsx(CcItemRow, {
+									item: it,
+									canPub: config.canPub,
+									busy: busyRowId === it.id,
+									onToggleFlag: handleToggleFlag,
+									onToggleStatus: handleToggleStatus,
+									onEdit: (item) => openEditor(item.id, item.type),
+									onView: handleViewInApp,
+									onTrash: handleTrash
+								}, it.id)) : /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "py-12 text-center text-sm text-[var(--text-muted)]",
+									children: "Nothing found."
+								})
+							}),
+							listData && listData.pages > 1 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-center gap-3 pt-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										disabled: listPage <= 1,
+										onClick: () => setListPage((p) => Math.max(1, p - 1)),
+										className: "h-9 px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-semibold disabled:opacity-40 cursor-pointer",
+										children: "Prev"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "text-xs text-[var(--text-muted)] tabular-nums",
+										children: [
+											"Page ",
+											listPage,
+											" of ",
+											listData.pages
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										disabled: listPage >= listData.pages,
+										onClick: () => setListPage((p) => p + 1),
+										className: "h-9 px-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-xs font-semibold disabled:opacity-40 cursor-pointer",
+										children: "Next"
+									})
+								]
+							})
+						]
+					}),
+					section === "edit" && /* @__PURE__ */ import_jsx_runtime.jsx(CcEditorView, {
+						token: authToken,
+						config,
+						itemId: editId,
+						initialType: editType,
+						initialAnime: editAnime,
+						onBack: (t) => switchSection(t),
+						onOpenId: (id) => {
+							setEditId(id);
+							setSection("edit");
+						},
+						onPreviewItem: (id, type, title, poster) => onOpenItem({
+							id,
+							type,
+							anime: false,
+							title,
+							poster,
+							year: "",
+							rating: "",
+							quality: "",
+							language: "",
+							soon: false,
+							date: ""
+						}),
+						onToast: showToast,
+						onSessionExpired: handleSessionExpired
+					}),
+					section === "settings" && config.canOpts && /* @__PURE__ */ import_jsx_runtime.jsx(CcSettingsView, {
+						token: authToken,
+						onHasKeyChange: (hasKey) => setConfig((prev) => prev ? {
+							...prev,
+							hasKey
+						} : prev),
+						onToast: showToast,
+						onSessionExpired: handleSessionExpired
+					})
+				]
+			}),
+			toast && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: `fixed left-1/2 -translate-x-1/2 bottom-20 lg:bottom-8 z-50 px-5 py-2.5 rounded-full text-xs font-semibold shadow-2xl border max-w-[90vw] truncate ${toast.err ? "bg-[#2a1517] border-[#ff6b6b] text-[#ffb3b3]" : "bg-[var(--bg-surface-2)] border-[var(--border-strong)] text-[var(--text-primary)]"}`,
+				children: toast.msg
+			})
+		]
+	});
+};
 // src/lib/downloads.ts
 var AndroidDownloads = registerPlugin("IMWBDDownloads");
 var STORAGE_KEY = "imwbd_downloads_v1";
@@ -15969,33 +18944,6 @@ function recordWebDownloadEntry(url, title) {
 		completedAt: now,
 		source: "web"
 	});
-}
-async function openInAppViewer(url, title) {
-	if (!isSafeHttpUrl(url)) return;
-	const cleanTitle = (title || "IMWBD Admin").trim();
-	const mode = getDownloadPlatformMode();
-	if (mode === "electron") {
-		const desktop = getDesktopBridge();
-		if (desktop?.openDownloadLink) {
-			await desktop.openDownloadLink({
-				url,
-				title: cleanTitle
-			});
-			return;
-		}
-	}
-	if (mode === "android") try {
-		await AndroidDownloads.openViewer({
-			url,
-			title: cleanTitle
-		});
-		return;
-	} catch {}
-	viewer = {
-		url,
-		title: cleanTitle
-	};
-	notify();
 }
 async function handleInAppDownloadLink(url, title) {
 	if (!isSafeHttpUrl(url)) return;
@@ -16305,35 +19253,35 @@ var HorizontalRow = ({ title, items, onSelect, onViewAll }) => {
 		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "flex items-center justify-between gap-4",
 			children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-				className: "text-lg sm:text-xl font-bold text-[var(--text-primary)] tracking-tight",
+				className: "imwbd-section-head text-lg sm:text-xl font-bold text-[var(--text-primary)] tracking-tight",
 				children: title
 			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex items-center gap-2 shrink-0",
-				children: [onViewAll && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+				children: [onViewAll && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "button",
 					onClick: onViewAll,
-					className: "text-xs sm:text-sm font-medium text-[#00b7ba] hover:text-[#33d4d7] px-2 py-1 min-h-[40px] flex items-center whitespace-nowrap cursor-pointer",
-					children: "View all"
+					className: "group text-xs sm:text-sm font-medium text-[#00b7ba] hover:text-[#33d4d7] px-2 py-1 min-h-[40px] flex items-center gap-0.5 whitespace-nowrap cursor-pointer transition-colors",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "View all" }), /* @__PURE__ */ import_jsx_runtime.jsx(ChevronRight, { className: "w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" })]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "hidden md:flex items-center gap-1.5",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						"aria-label": `Scroll ${title} left`,
 						onClick: () => scrollBy(-1),
-						className: "w-9 h-9 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] flex items-center justify-center transition-colors cursor-pointer",
+						className: "w-9 h-9 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] active:scale-[0.95] flex items-center justify-center transition-all cursor-pointer",
 						children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronLeft, { className: "w-4 h-4" })
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						"aria-label": `Scroll ${title} right`,
 						onClick: () => scrollBy(1),
-						className: "w-9 h-9 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] flex items-center justify-center transition-colors cursor-pointer",
+						className: "w-9 h-9 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] active:scale-[0.95] flex items-center justify-center transition-all cursor-pointer",
 						children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronRight, { className: "w-4 h-4" })
 					})]
 				})]
 			})]
 		}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 			ref: scrollerRef,
-			className: "flex gap-3 sm:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2",
+			className: "flex gap-3 sm:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pt-2 -mt-2 pb-4 px-0.5",
 			children: items.map((item, idx) => /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "w-[140px] sm:w-[165px] lg:w-[180px] shrink-0 snap-start",
 				children: /* @__PURE__ */ import_jsx_runtime.jsx(PosterCard, {
@@ -16792,15 +19740,35 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 		if (!item || remainingLinks.length === 0) return [];
 		return groupLinks(remainingLinks, item.type === "tvshows");
 	}, [item, remainingLinks]);
-	const playServerInInlinePlayer = (srv) => {
+	const scrollPlayerIntoViewIfNeeded = () => {
+		window.setTimeout(() => {
+			const el = inlinePlayerRef.current;
+			if (!el) return;
+			const rect = el.getBoundingClientRect();
+			if (rect.top < 0 || rect.top > window.innerHeight * .45) el.scrollIntoView({
+				behavior: "smooth",
+				block: "start"
+			});
+		}, 30);
+	};
+	const playServerInInlinePlayer = (srv, forceScroll = true) => {
 		setActiveServer(srv);
 		if (item) recordHistory(item, { lastServer: srv.name });
-		window.setTimeout(() => {
+		if (forceScroll) window.setTimeout(() => {
 			inlinePlayerRef.current?.scrollIntoView({
 				behavior: "smooth",
 				block: "start"
 			});
 		}, 30);
+		else scrollPlayerIntoViewIfNeeded();
+	};
+	const selectAndPlayEpisode = (ep) => {
+		setSelectedEpisodeNum(ep.episode);
+		if (ep.servers.length === 0) return;
+		const preferredLower = preferredServer.trim().toLowerCase();
+		const currentSuffix = activeServer?.name.includes("·") ? activeServer.name.split("·").slice(1).join("·").trim().toLowerCase() : "";
+		const targetSrv = (currentSuffix ? ep.servers.find((s) => s.name.toLowerCase().includes(currentSuffix)) : void 0) || (preferredLower ? ep.servers.find((s) => s.name.toLowerCase() === preferredLower || s.name.toLowerCase().includes(preferredLower)) : void 0) || ep.servers[0];
+		playServerInInlinePlayer(targetSrv, false);
 	};
 	const { directors, castMembers } = import_react.useMemo(() => {
 		const dirs = [];
@@ -16869,7 +19837,7 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 		}
 	};
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-8 pb-8",
+		className: "space-y-8 pb-8 imwbd-view-in",
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex items-center justify-between gap-3",
@@ -17015,7 +19983,9 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 									type: "button",
 									onClick: () => {
 										setActiveSeason(s.season);
-										setSelectedEpisodeNum(s.episodes[0]?.episode ?? null);
+										const firstEp = s.episodes[0];
+										if (firstEp) selectAndPlayEpisode(firstEp);
+										else setSelectedEpisodeNum(null);
 									},
 									className: `min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${selected ? "bg-[#00b7ba] text-[#04171a]" : "bg-[var(--bg-surface-1)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]"}`,
 									children: s.name || `Season ${s.season}`
@@ -17050,12 +20020,13 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 								className: "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3",
 								children: sortedEpisodes.map((ep, idx) => {
 									const isSelected = activeEpisode?.episode === ep.episode;
+									const isPlayingEp = Boolean(activeServer && ep.servers.some((srv) => srv.url === activeServer.url));
 									return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 										type: "button",
 										"aria-pressed": isSelected,
-										onClick: () => setSelectedEpisodeNum(ep.episode),
-										className: `min-h-[48px] sm:min-h-[52px] px-2 rounded-xl text-sm font-bold tracking-wide tabular-nums transition-all cursor-pointer ${isSelected ? "bg-[#00b7ba] text-[#04171a] shadow-[0_0_20px_rgba(0,183,186,0.45)]" : "bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/60"}`,
-										children: ["EP ", ep.episode]
+										onClick: () => selectAndPlayEpisode(ep),
+										className: `group relative overflow-hidden min-h-[48px] sm:min-h-[52px] px-2 rounded-xl text-sm font-bold tracking-wide tabular-nums inline-flex items-center justify-center gap-1.5 active:scale-[0.95] transition-all duration-200 cursor-pointer ${isSelected ? "bg-[#00b7ba] text-[#04171a] shadow-[0_0_20px_rgba(0,183,186,0.45)] imwbd-shine" : "bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/60 hover:-translate-y-0.5 hover:text-[#00b7ba]"}`,
+										children: [isPlayingEp && /* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5 fill-current shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["EP ", ep.episode] })]
 									}, `ep-grid-${currentSeason.season}-${ep.episode}-${idx}`);
 								})
 							})]
@@ -17068,27 +20039,27 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 								const overviewOpen = Boolean(expandedOverview[epKey]);
 								const fallbackAnchor = packLinks.length > 0 ? "#packs-section" : groupedLinks.length > 0 ? "#downloads-section" : "";
 								return /* @__PURE__ */ import_jsx_runtime.jsx("article", {
-									className: `rounded-2xl bg-[var(--bg-surface-1)] border overflow-hidden transition-colors ${isPlayingEp ? "border-[#00b7ba]" : "border-[var(--border-subtle)] hover:border-[var(--border-strong)]"}`,
+									className: `rounded-2xl bg-[var(--bg-surface-1)] border overflow-hidden transition-colors imwbd-up-in ${isPlayingEp ? "border-[#00b7ba]" : "border-[var(--border-subtle)] hover:border-[var(--border-strong)]"}`,
 									children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "p-3.5 sm:p-4 flex flex-col sm:flex-row gap-3.5 sm:gap-4",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 											type: "button",
 											disabled: ep.servers.length === 0,
 											onClick: () => ep.servers[0] && playServerInInlinePlayer(ep.servers[0]),
-											className: `relative w-full sm:w-44 md:w-48 aspect-video shrink-0 rounded-xl overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] flex items-center justify-center ${ep.servers.length > 0 ? "cursor-pointer group" : "cursor-default"}`,
+											className: `relative w-full sm:w-44 md:w-48 aspect-video shrink-0 rounded-xl overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/60 flex items-center justify-center transition-colors ${ep.servers.length > 0 ? "cursor-pointer group" : "cursor-default"}`,
 											children: [ep.still ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 												src: ep.still,
 												alt: `${ep.code} — ${ep.name}`,
 												loading: "lazy",
 												referrerPolicy: "no-referrer",
-												className: "w-full h-full object-cover"
+												className: "w-full h-full object-cover transition-transform duration-500 group-hover:scale-107"
 											}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "text-sm font-bold text-[#00b7ba]/80 tabular-nums",
 												children: ep.code
 											}), ep.servers.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: "absolute inset-0 bg-black/35 group-hover:bg-black/50 flex items-center justify-center transition-colors",
+												className: "absolute inset-0 bg-black/30 group-hover:bg-black/50 flex items-center justify-center transition-colors duration-200",
 												children: /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: "w-10 h-10 rounded-full bg-[#00b7ba] text-[#04171a] flex items-center justify-center shadow-md",
+													className: "w-10 h-10 rounded-full bg-[#00b7ba] text-[#04171a] flex items-center justify-center shadow-md transition-transform duration-200 group-hover:scale-110 imwbd-play-hover-pulse",
 													children: /* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4 fill-current ml-0.5" })
 												})
 											})]
@@ -17185,7 +20156,7 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "relative p-5 sm:p-8 flex flex-col md:flex-row gap-6 md:gap-8 items-start",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "w-36 sm:w-48 md:w-56 shrink-0 aspect-[2/3] rounded-xl overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border-strong)] mx-auto md:mx-0",
+						className: "w-36 sm:w-48 md:w-56 shrink-0 aspect-[2/3] rounded-xl overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border-strong)] mx-auto md:mx-0 imwbd-pop-in",
 						children: posterImg ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 							src: posterImg,
 							alt: item?.title || card.title,
@@ -17196,7 +20167,7 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 							children: /* @__PURE__ */ import_jsx_runtime.jsx(Film, { className: "w-10 h-10 text-[#00b7ba]/50" })
 						})
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex-1 min-w-0 space-y-4",
+						className: "flex-1 min-w-0 space-y-4 imwbd-hero-stagger",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -17322,14 +20293,14 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 									allServers.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 										type: "button",
 										onClick: openPlayerOverlay,
-										className: "inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap",
+										className: "inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap imwbd-shine",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4 fill-current" }), "Fullscreen Player"]
 									}),
 									totalDownloadCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 										href: currentSeason ? "#episodes-section" : packLinks.length > 0 ? "#packs-section" : "#downloads-section",
-										className: `inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap ${allServers.length === 0 ? "bg-[#00b7ba] text-[#04171a] hover:bg-[#19c8cb]" : "bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]"}`,
+										className: `inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold active:scale-[0.97] transition-all whitespace-nowrap imwbd-dl-hover ${allServers.length === 0 ? "bg-[#00b7ba] text-[#04171a] hover:bg-[#19c8cb] imwbd-shine" : "bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]"}`,
 										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-4 h-4" }),
+											/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-4 h-4 imwbd-dl-icon" }),
 											"Download (",
 											totalDownloadCount,
 											")"
@@ -17378,7 +20349,7 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] overflow-hidden",
 					children: packLinks.map((pack, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 hover:bg-[var(--bg-surface-2)] transition-colors",
+						className: "flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 hover:bg-[var(--bg-surface-2)] transition-colors imwbd-link-row",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "min-w-0 space-y-0.5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -17412,8 +20383,8 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => handleDownloadTap(pack),
-							className: "inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs sm:text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.98] transition-all cursor-pointer shrink-0",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-4 h-4" }), "Download ZIP"]
+							className: "inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs sm:text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.97] transition-all cursor-pointer shrink-0 imwbd-shine imwbd-dl-hover",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-4 h-4 imwbd-dl-icon" }), "Download ZIP"]
 						})]
 					}, `pack-${pack.url}-${idx}`))
 				})]
@@ -17434,7 +20405,7 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "divide-y divide-[var(--border-subtle)]",
 							children: items.map((link, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-[var(--bg-surface-2)] transition-colors",
+								className: "flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-[var(--bg-surface-2)] transition-colors imwbd-link-row",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "min-w-0 space-y-0.5",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
@@ -17462,8 +20433,8 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: () => handleDownloadTap(link),
-									className: "inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs sm:text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.98] transition-all cursor-pointer shrink-0",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-4 h-4" }), "Download"]
+									className: "inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs sm:text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.97] transition-all cursor-pointer shrink-0 imwbd-shine imwbd-dl-hover",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-4 h-4 imwbd-dl-icon" }), "Download"]
 								})]
 							}, `${link.url}-${idx}`))
 						})]
@@ -17477,17 +20448,17 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 					children: "Screenshots"
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3",
-					children: item.screenshots.map((shot, idx) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					children: item.screenshots.map((shot, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => openLightbox(shot),
-						className: "aspect-video rounded-xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] hover:border-[#00b7ba] transition-colors cursor-pointer",
-						children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+						className: "group relative aspect-video rounded-xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] hover:border-[#00b7ba] transition-all duration-200 cursor-zoom-in",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
 							src: shot,
 							alt: `Screenshot ${idx + 1}`,
 							loading: "lazy",
 							referrerPolicy: "no-referrer",
-							className: "w-full h-full object-cover"
-						})
+							className: "w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-200 pointer-events-none" })]
 					}, `${shot}-${idx}`))
 				})]
 			}),
@@ -17501,7 +20472,7 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "flex gap-3 overflow-x-auto no-scrollbar pb-1",
 						children: directors.map((person, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "w-28 shrink-0 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] p-2.5 text-center space-y-2",
+							className: "group w-28 shrink-0 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/45 hover:-translate-y-1 transition-all duration-200 p-2.5 text-center space-y-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "w-16 h-16 mx-auto rounded-full overflow-hidden bg-[var(--bg-surface-3)] flex items-center justify-center",
 								children: person.photo ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
@@ -17509,7 +20480,7 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 									alt: person.name,
 									loading: "lazy",
 									referrerPolicy: "no-referrer",
-									className: "w-full h-full object-cover"
+									className: "w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
 								}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-sm font-semibold text-[#00b7ba]",
 									children: person.name.slice(0, 2).toUpperCase()
@@ -17531,7 +20502,7 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "flex gap-3 overflow-x-auto no-scrollbar pb-1",
 						children: castMembers.map((person, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "w-28 shrink-0 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] p-2.5 text-center space-y-2",
+							className: "group w-28 shrink-0 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/45 hover:-translate-y-1 transition-all duration-200 p-2.5 text-center space-y-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "w-16 h-16 mx-auto rounded-full overflow-hidden bg-[var(--bg-surface-3)] flex items-center justify-center",
 								children: person.photo ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
@@ -17539,7 +20510,7 @@ var DetailsView = ({ card, preferredServer, authUser, authToken, onBack, onSelec
 									alt: person.name,
 									loading: "lazy",
 									referrerPolicy: "no-referrer",
-									className: "w-full h-full object-cover"
+									className: "w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
 								}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-sm font-semibold text-[#00b7ba]",
 									children: person.name.slice(0, 2).toUpperCase()
@@ -17938,7 +20909,7 @@ var HeroSlider = ({ items, onSelect }) => {
 	const active = slides[index % slides.length];
 	const heroImage = active.backdrop || active.poster;
 	return /* @__PURE__ */ import_jsx_runtime.jsx("section", {
-		className: "relative w-full rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)]",
+		className: "imwbd-hero group relative w-full rounded-2xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/35 transition-colors duration-300",
 		onMouseEnter: () => setPaused(true),
 		onMouseLeave: () => setPaused(false),
 		"aria-label": "Featured spotlight",
@@ -17949,12 +20920,12 @@ var HeroSlider = ({ items, onSelect }) => {
 					src: heroImage,
 					alt: active.title,
 					referrerPolicy: "no-referrer",
-					className: "w-full h-full object-cover object-center transition-opacity duration-500"
-				}, heroImage) : /* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "w-full h-full bg-gradient-to-br from-[#1b2127] to-[#0e1215]" }),
+					className: "imwbd-hero-img w-full h-full object-cover object-center"
+				}, `${active.id}-${heroImage}`) : /* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "w-full h-full bg-gradient-to-br from-[#1b2127] to-[#0e1215]" }),
 				/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "absolute inset-0 bg-gradient-to-t from-[#0e1215] via-[#0e1215]/55 to-transparent" }),
 				/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "absolute inset-0 bg-gradient-to-r from-[#0e1215]/90 via-[#0e1215]/35 to-transparent" }),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "absolute inset-x-0 bottom-0 p-5 sm:p-8 lg:p-10 flex flex-col justify-end max-w-3xl",
+					className: "absolute inset-x-0 bottom-0 p-5 sm:p-8 lg:p-10 flex flex-col justify-end max-w-3xl imwbd-hero-stagger",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-2 text-xs sm:text-sm text-[#e9edf0]/85 tabular-nums mb-2",
@@ -17990,12 +20961,12 @@ var HeroSlider = ({ items, onSelect }) => {
 							children: /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: () => onSelect(active),
-								className: "inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer",
+								className: "imwbd-shine inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.97] shadow-[0_6px_22px_rgba(0,183,186,0.32)] transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4 fill-current" }), "Watch & Download"]
 							})
 						})
 					]
-				}),
+				}, `cap-${active.id}-${index}`),
 				slides.length > 1 && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "hidden sm:flex items-center gap-2 absolute right-6 bottom-8 z-10",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
@@ -18419,100 +21390,45 @@ var SearchView = ({ onSelect }) => {
 	});
 };
 // src/components/SettingsView.tsx
-var WP_ADMIN_BASE = "https://imwbd.zhlaundry.com/wp-admin";
-var ADMIN_TOOLS = [
+var CONTROL_CENTER_SHORTCUTS = [
 	{
+		section: "dash",
 		label: "Dashboard",
-		path: "/",
-		desc: "Site overview & activity",
+		desc: "Stats, auto-fetch & recent",
 		icon: LayoutDashboard
 	},
 	{
-		label: "All Movies",
-		path: "/edit.php?post_type=movies",
-		desc: "Manage movies",
+		section: "import",
+		label: "Import",
+		desc: "TMDB / IMDb & bulk import",
+		icon: Download
+	},
+	{
+		section: "movies",
+		label: "Movies",
+		desc: "Edit, publish & links",
 		icon: Film
 	},
 	{
-		label: "Add Movie",
-		path: "/post-new.php?post_type=movies",
-		desc: "Publish a movie",
-		icon: FolderPlus
-	},
-	{
-		label: "TV Series",
-		path: "/edit.php?post_type=tvshows",
-		desc: "Manage series",
+		section: "tvshows",
+		label: "Series",
+		desc: "Manage TV & web series",
 		icon: Tv
 	},
 	{
-		label: "Add Series",
-		path: "/post-new.php?post_type=tvshows",
-		desc: "Publish a series",
-		icon: FolderPlus
+		section: "anime",
+		label: "Anime",
+		desc: "Anime series & movies",
+		icon: Sparkles
 	},
 	{
-		label: "Episodes",
-		path: "/edit.php?post_type=episodes",
-		desc: "Manage episodes",
-		icon: Layers
-	},
-	{
-		label: "Media Library",
-		path: "/upload.php",
-		desc: "Posters & uploads",
-		icon: Image
-	},
-	{
-		label: "Comments",
-		path: "/edit-comments.php",
-		desc: "Approve or reply",
-		icon: MessageSquare
-	},
-	{
-		label: "Categories",
-		path: "/edit-tags.php?taxonomy=category",
-		desc: "Collections",
-		icon: Tags
-	},
-	{
-		label: "Genres",
-		path: "/edit-tags.php?taxonomy=genres",
-		desc: "Movie & series genres",
-		icon: Tags
-	},
-	{
-		label: "Users",
-		path: "/users.php",
-		desc: "Manage accounts",
-		icon: Users
-	},
-	{
-		label: "Appearance",
-		path: "/themes.php",
-		desc: "Themes & layout",
-		icon: Palette
-	},
-	{
-		label: "Plugins",
-		path: "/plugins.php",
-		desc: "Manage plugins",
-		icon: Plug
-	},
-	{
+		section: "settings",
 		label: "Site Settings",
-		path: "/options-general.php",
-		desc: "General options",
+		desc: "TMDB, shortener & layout",
 		icon: Settings2
-	},
-	{
-		label: "Customize",
-		path: "/customize.php",
-		desc: "Live theme editor",
-		icon: Palette
 	}
 ];
-var SettingsView = ({ config, authUser, authToken, onOpenAuth, onLogout, onDataCleared, onSettingsChanged }) => {
+var SettingsView = ({ config, authUser, authToken, onOpenAuth, onLogout, onDataCleared, onSettingsChanged, onOpenControlCenter }) => {
 	const [settings, setSettings] = import_react.useState(() => getSettings());
 	const [feedback, setFeedback] = import_react.useState("");
 	const [appInfo, setAppInfo] = import_react.useState(null);
@@ -18543,9 +21459,9 @@ var SettingsView = ({ config, authUser, authToken, onOpenAuth, onLogout, onDataC
 		saveSettings(next);
 		onSettingsChanged(next);
 	};
-	const handleOpenAdminTool = (label, path) => {
+	const handleOpenControlCenter = (section) => {
 		if (!isAdmin) return;
-		openInAppViewer(`${WP_ADMIN_BASE}${path}`, `Admin — ${label}`).catch(() => {});
+		onOpenControlCenter(section);
 	};
 	const handleReviewSubmit = async (e) => {
 		e.preventDefault();
@@ -18801,10 +21717,10 @@ var SettingsView = ({ config, authUser, authToken, onOpenAuth, onLogout, onDataC
 								children: /* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-5 h-5" })
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 								className: "text-base sm:text-lg font-bold text-[var(--text-primary)]",
-								children: "Admin Control Panel"
+								children: "Control Center"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-xs text-[var(--text-muted)]",
-								children: "Open WordPress dashboard tools directly inside the app"
+								children: "Manage movies, series, anime, imports & settings right inside the app"
 							})] })]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-2",
@@ -18819,19 +21735,19 @@ var SettingsView = ({ config, authUser, authToken, onOpenAuth, onLogout, onDataC
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3.5 h-3.5 text-[#00b7ba]" }), "Refresh Cache"]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
-								onClick: () => handleOpenAdminTool("Dashboard", "/"),
+								onClick: () => handleOpenControlCenter("dash"),
 								className: "inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-semibold hover:bg-[#19c8cb] cursor-pointer",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(LayoutDashboard, { className: "w-3.5 h-3.5" }), "Open Panel"]
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(LayoutDashboard, { className: "w-3.5 h-3.5" }), "Open Control Center"]
 							})]
 						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "grid grid-cols-2 sm:grid-cols-3 gap-2.5",
-						children: ADMIN_TOOLS.map((tool) => {
+						children: CONTROL_CENTER_SHORTCUTS.map((tool) => {
 							const Icon = tool.icon;
 							return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
-								onClick: () => handleOpenAdminTool(tool.label, tool.path),
-								className: "flex flex-col items-start gap-1.5 p-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] hover:border-[#00b7ba] text-left transition-colors cursor-pointer group",
+								onClick: () => handleOpenControlCenter(tool.section),
+								className: "flex flex-col items-start gap-1.5 p-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] hover:border-[#00b7ba] text-left transition-colors cursor-pointer group",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsx(Icon, { className: "w-4 h-4 text-[#00b7ba]" }),
 									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -18843,7 +21759,7 @@ var SettingsView = ({ config, authUser, authToken, onOpenAuth, onLogout, onDataC
 										children: tool.desc
 									})
 								]
-							}, tool.path);
+							}, tool.section);
 						})
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
@@ -19022,6 +21938,7 @@ function App() {
 	const [letterFilter, setLetterFilter] = import_react.useState("");
 	const [authSession, setAuthSession] = import_react.useState(null);
 	const [showAuthModal, setShowAuthModal] = import_react.useState(false);
+	const [ccInitialSection, setCcInitialSection] = import_react.useState("dash");
 	const [config, setConfig] = import_react.useState(null);
 	const [homeData, setHomeData] = import_react.useState(null);
 	const [taxonomies, setTaxonomies] = import_react.useState(null);
@@ -19032,9 +21949,16 @@ function App() {
 	const [history, setHistory] = import_react.useState(() => getHistory());
 	const [settings, setSettings] = import_react.useState(() => getSettings());
 	const [downloadsSnap, setDownloadsSnap] = import_react.useState(() => getDownloadsSnapshot());
+	const [scrolled, setScrolled] = import_react.useState(false);
 	import_react.useEffect(() => {
 		applyTheme(settings.theme);
 	}, [settings.theme]);
+	import_react.useEffect(() => {
+		const onScroll = () => setScrolled(window.scrollY > 10);
+		onScroll();
+		window.addEventListener("scroll", onScroll, { passive: true });
+		return () => window.removeEventListener("scroll", onScroll);
+	}, []);
 	import_react.useEffect(() => {
 		const unsubStore = subscribeDownloads(() => {
 			setDownloadsSnap(getDownloadsSnapshot());
@@ -19310,7 +22234,7 @@ function App() {
 		className: "min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col transition-colors duration-200",
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsx("header", {
-				className: "hidden md:block sticky top-0 z-40 bg-[var(--bg-header)] backdrop-blur-md border-b border-[var(--border-subtle)]",
+				className: `imwbd-header ${scrolled ? "is-scrolled" : ""} hidden md:block sticky top-0 z-40 bg-[var(--bg-header)] backdrop-blur-md border-b border-[var(--border-subtle)]`,
 				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: `${isElectronDesktop ? "w-full px-5 lg:px-8" : "max-w-7xl mx-auto px-5 lg:px-6"} h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4`,
 					children: [
@@ -19323,10 +22247,11 @@ function App() {
 								...hasAnime ? [["anime", config?.anime.title || "Anime"]] : [],
 								["all", "A–Z"]
 							].map(([tabId, label]) => {
+								const isActive = !selectedCard && activeTab === tabId;
 								return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => handleTabChange(tabId),
-									className: `py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 ${!selectedCard && activeTab === tabId ? "text-[#00b7ba] border-[#00b7ba]" : "text-[var(--text-muted)] border-transparent hover:text-[var(--text-primary)]"}`,
+									className: `imwbd-nav-link ${isActive ? "is-active" : ""} py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${isActive ? "text-[#00b7ba]" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`,
 									children: tabId === "all" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "xl:hidden",
 										children: label
@@ -19428,7 +22353,7 @@ function App() {
 				})
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
-				className: "md:hidden sticky top-0 z-40 h-14 bg-[var(--bg-mobile-header)] backdrop-blur-md border-b border-[var(--border-subtle)] px-2 grid grid-cols-[1fr_auto_1fr] items-center",
+				className: `imwbd-header ${scrolled ? "is-scrolled" : ""} md:hidden sticky top-0 z-40 h-14 bg-[var(--bg-mobile-header)] backdrop-blur-md border-b border-[var(--border-subtle)] px-2 grid grid-cols-[1fr_auto_1fr] items-center`,
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center gap-0.5 justify-self-start",
@@ -19517,7 +22442,7 @@ function App() {
 						overlayBackHandlerRef.current = handler;
 					}
 				}) : activeTab === "home" ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "space-y-8",
+					className: "space-y-8 imwbd-view-in",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center justify-between gap-3",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
@@ -19710,14 +22635,25 @@ function App() {
 					initialLetter: activeTab === "all" ? letterFilter : "",
 					menuSections: config?.menu_sections,
 					onSelect: handleSelectCard
-				}) : activeTab === "search" ? /* @__PURE__ */ import_jsx_runtime.jsx(SearchView, { onSelect: handleSelectCard }) : activeTab === "library" ? /* @__PURE__ */ import_jsx_runtime.jsx(LibraryView, { onSelect: handleSelectCard }) : activeTab === "downloads" ? /* @__PURE__ */ import_jsx_runtime.jsx(DownloadsView, { items: downloadsSnap.items }) : /* @__PURE__ */ import_jsx_runtime.jsx(SettingsView, {
+				}) : activeTab === "search" ? /* @__PURE__ */ import_jsx_runtime.jsx(SearchView, { onSelect: handleSelectCard }) : activeTab === "library" ? /* @__PURE__ */ import_jsx_runtime.jsx(LibraryView, { onSelect: handleSelectCard }) : activeTab === "downloads" ? /* @__PURE__ */ import_jsx_runtime.jsx(DownloadsView, { items: downloadsSnap.items }) : activeTab === "control-center" && authSession?.user?.role === "admin" ? /* @__PURE__ */ import_jsx_runtime.jsx(ControlCenterView, {
+					authUser: authSession.user,
+					authToken: authSession.token,
+					initialSection: ccInitialSection,
+					onExit: () => handleTabChange("settings"),
+					onOpenAuth: () => setShowAuthModal(true),
+					onOpenItem: handleSelectCard
+				}) : /* @__PURE__ */ import_jsx_runtime.jsx(SettingsView, {
 					config,
 					authUser: authSession?.user || null,
 					authToken: authSession?.token || null,
 					onOpenAuth: () => setShowAuthModal(true),
 					onLogout: handleLogout,
 					onDataCleared: refreshHistoryState,
-					onSettingsChanged: setSettings
+					onSettingsChanged: setSettings,
+					onOpenControlCenter: (sec) => {
+						setCcInitialSection(sec);
+						handleTabChange("control-center");
+					}
 				})]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx("nav", {

@@ -1,7 +1,18 @@
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handleGetMe, handleLogin, handleRegister, verifyBearerToken } from './server/auth.ts';
+import {
+  deleteWpSession,
+  handleGetMe,
+  handleLogin,
+  handleRegister,
+  verifyBearerToken,
+} from './server/auth.ts';
+import {
+  handleCcAction,
+  handleCcConfig,
+  handleCcUpload,
+} from './server/controlCenter.ts';
 import type {
   AppPageInfo,
   AppReviewItem,
@@ -1240,7 +1251,15 @@ async function startServer() {
   app.post('/api/auth/login', handleLogin);
   app.post('/api/auth/register', handleRegister);
   app.get('/api/auth/me', handleGetMe);
-  app.post('/api/auth/logout', (_req, res) => res.json({ ok: true }));
+  app.post('/api/auth/logout', (req, res) => {
+    deleteWpSession(req.headers.authorization);
+    res.json({ ok: true });
+  });
+
+  // Native in-app Control Center proxy (admin-only, verified server-side via WP session)
+  app.get('/api/cc/config', handleCcConfig);
+  app.post('/api/cc/action', express.json({ limit: '1mb' }), handleCcAction);
+  app.post('/api/cc/upload', express.json({ limit: '10mb' }), handleCcUpload);
 
   app.get('/api/imwbd/config', async (_req, res) => {
     try {

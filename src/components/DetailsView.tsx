@@ -425,14 +425,54 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
     return groupLinks(remainingLinks, item.type === 'tvshows');
   }, [item, remainingLinks]);
 
-  const playServerInInlinePlayer = (srv: ServerSource) => {
+  const scrollPlayerIntoViewIfNeeded = () => {
+    window.setTimeout(() => {
+      const el = inlinePlayerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top < 0 || rect.top > window.innerHeight * 0.45) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 30);
+  };
+
+  const playServerInInlinePlayer = (srv: ServerSource, forceScroll = true) => {
     setActiveServer(srv);
     if (item) {
       recordHistory(item, { lastServer: srv.name });
     }
-    window.setTimeout(() => {
-      inlinePlayerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 30);
+    if (forceScroll) {
+      window.setTimeout(() => {
+        inlinePlayerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 30);
+    } else {
+      scrollPlayerIntoViewIfNeeded();
+    }
+  };
+
+  const selectAndPlayEpisode = (ep: EpisodeItem) => {
+    setSelectedEpisodeNum(ep.episode);
+    if (ep.servers.length === 0) return;
+
+    const preferredLower = preferredServer.trim().toLowerCase();
+    const currentSuffix = activeServer?.name.includes('·')
+      ? activeServer.name.split('·').slice(1).join('·').trim().toLowerCase()
+      : '';
+
+    const targetSrv =
+      (currentSuffix
+        ? ep.servers.find((s) => s.name.toLowerCase().includes(currentSuffix))
+        : undefined) ||
+      (preferredLower
+        ? ep.servers.find(
+            (s) =>
+              s.name.toLowerCase() === preferredLower ||
+              s.name.toLowerCase().includes(preferredLower),
+          )
+        : undefined) ||
+      ep.servers[0];
+
+    playServerInInlinePlayer(targetSrv, false);
   };
 
   const { directors, castMembers } = useMemo(() => {
@@ -515,7 +555,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
   };
 
   return (
-    <div className="space-y-8 pb-8">
+    <div className="space-y-8 pb-8 imwbd-view-in">
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
@@ -693,7 +733,12 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                     type="button"
                     onClick={() => {
                       setActiveSeason(s.season);
-                      setSelectedEpisodeNum(s.episodes[0]?.episode ?? null);
+                      const firstEp = s.episodes[0];
+                      if (firstEp) {
+                        selectAndPlayEpisode(firstEp);
+                      } else {
+                        setSelectedEpisodeNum(null);
+                      }
                     }}
                     className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       selected
@@ -737,19 +782,25 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3">
               {sortedEpisodes.map((ep: EpisodeItem, idx: number) => {
                 const isSelected = activeEpisode?.episode === ep.episode;
+                const isPlayingEp = Boolean(
+                  activeServer && ep.servers.some((srv) => srv.url === activeServer.url),
+                );
                 return (
                   <button
                     key={`ep-grid-${currentSeason.season}-${ep.episode}-${idx}`}
                     type="button"
                     aria-pressed={isSelected}
-                    onClick={() => setSelectedEpisodeNum(ep.episode)}
-                    className={`min-h-[48px] sm:min-h-[52px] px-2 rounded-xl text-sm font-bold tracking-wide tabular-nums transition-all cursor-pointer ${
+                    onClick={() => selectAndPlayEpisode(ep)}
+                    className={`group relative overflow-hidden min-h-[48px] sm:min-h-[52px] px-2 rounded-xl text-sm font-bold tracking-wide tabular-nums inline-flex items-center justify-center gap-1.5 active:scale-[0.95] transition-all duration-200 cursor-pointer ${
                       isSelected
-                        ? 'bg-[#00b7ba] text-[#04171a] shadow-[0_0_20px_rgba(0,183,186,0.45)]'
-                        : 'bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/60'
+                        ? 'bg-[#00b7ba] text-[#04171a] shadow-[0_0_20px_rgba(0,183,186,0.45)] imwbd-shine'
+                        : 'bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/60 hover:-translate-y-0.5 hover:text-[#00b7ba]'
                     }`}
                   >
-                    EP {ep.episode}
+                    {isPlayingEp && (
+                      <Play className="w-3.5 h-3.5 fill-current shrink-0" />
+                    )}
+                    <span>EP {ep.episode}</span>
                   </button>
                 );
               })}
@@ -774,7 +825,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
               return (
                 <article
                   key={epKey}
-                  className={`rounded-2xl bg-[var(--bg-surface-1)] border overflow-hidden transition-colors ${
+                  className={`rounded-2xl bg-[var(--bg-surface-1)] border overflow-hidden transition-colors imwbd-up-in ${
                     isPlayingEp
                       ? 'border-[#00b7ba]'
                       : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
@@ -786,7 +837,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                       type="button"
                       disabled={ep.servers.length === 0}
                       onClick={() => ep.servers[0] && playServerInInlinePlayer(ep.servers[0])}
-                      className={`relative w-full sm:w-44 md:w-48 aspect-video shrink-0 rounded-xl overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] flex items-center justify-center ${
+                      className={`relative w-full sm:w-44 md:w-48 aspect-video shrink-0 rounded-xl overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/60 flex items-center justify-center transition-colors ${
                         ep.servers.length > 0 ? 'cursor-pointer group' : 'cursor-default'
                       }`}
                     >
@@ -796,7 +847,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                           alt={`${ep.code} — ${ep.name}`}
                           loading="lazy"
                           referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-107"
                         />
                       ) : (
                         <span className="text-sm font-bold text-[#00b7ba]/80 tabular-nums">
@@ -804,8 +855,8 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                         </span>
                       )}
                       {ep.servers.length > 0 && (
-                        <div className="absolute inset-0 bg-black/35 group-hover:bg-black/50 flex items-center justify-center transition-colors">
-                          <span className="w-10 h-10 rounded-full bg-[#00b7ba] text-[#04171a] flex items-center justify-center shadow-md">
+                        <div className="absolute inset-0 bg-black/30 group-hover:bg-black/50 flex items-center justify-center transition-colors duration-200">
+                          <span className="w-10 h-10 rounded-full bg-[#00b7ba] text-[#04171a] flex items-center justify-center shadow-md transition-transform duration-200 group-hover:scale-110 imwbd-play-hover-pulse">
                             <Play className="w-4 h-4 fill-current ml-0.5" />
                           </span>
                         </div>
@@ -948,7 +999,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
         )}
 
         <div className="relative p-5 sm:p-8 flex flex-col md:flex-row gap-6 md:gap-8 items-start">
-          <div className="w-36 sm:w-48 md:w-56 shrink-0 aspect-[2/3] rounded-xl overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border-strong)] mx-auto md:mx-0">
+          <div className="w-36 sm:w-48 md:w-56 shrink-0 aspect-[2/3] rounded-xl overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border-strong)] mx-auto md:mx-0 imwbd-pop-in">
             {posterImg ? (
               <img
                 src={posterImg}
@@ -963,7 +1014,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
             )}
           </div>
 
-          <div className="flex-1 min-w-0 space-y-4">
+          <div className="flex-1 min-w-0 space-y-4 imwbd-hero-stagger">
             <div>
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-[var(--text-muted)] tabular-nums mb-2">
                 <span>{(item?.type || card.type) === 'tvshows' ? 'TV Series' : 'Movie'}</span>
@@ -1115,7 +1166,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                   <button
                     type="button"
                     onClick={openPlayerOverlay}
-                    className="inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap imwbd-shine"
                   >
                     <Play className="w-4 h-4 fill-current" />
                     Fullscreen Player
@@ -1131,13 +1182,13 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                           ? '#packs-section'
                           : '#downloads-section'
                     }
-                    className={`inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap ${
+                    className={`inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold active:scale-[0.97] transition-all whitespace-nowrap imwbd-dl-hover ${
                       allServers.length === 0
-                        ? 'bg-[#00b7ba] text-[#04171a] hover:bg-[#19c8cb]'
+                        ? 'bg-[#00b7ba] text-[#04171a] hover:bg-[#19c8cb] imwbd-shine'
                         : 'bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]'
                     }`}
                   >
-                    <Download className="w-4 h-4" />
+                    <Download className="w-4 h-4 imwbd-dl-icon" />
                     Download ({totalDownloadCount})
                   </a>
                 )}
@@ -1184,7 +1235,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
             {packLinks.map((pack, idx) => (
               <div
                 key={`pack-${pack.url}-${idx}`}
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 hover:bg-[var(--bg-surface-2)] transition-colors"
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 hover:bg-[var(--bg-surface-2)] transition-colors imwbd-link-row"
               >
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
@@ -1204,9 +1255,9 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleDownloadTap(pack)}
-                  className="inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs sm:text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.98] transition-all cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs sm:text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.97] transition-all cursor-pointer shrink-0 imwbd-shine imwbd-dl-hover"
                 >
-                  <Download className="w-4 h-4" />
+                  <Download className="w-4 h-4 imwbd-dl-icon" />
                   Download ZIP
                 </button>
               </div>
@@ -1238,7 +1289,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                   {items.map((link, idx) => (
                     <div
                       key={`${link.url}-${idx}`}
-                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-[var(--bg-surface-2)] transition-colors"
+                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-[var(--bg-surface-2)] transition-colors imwbd-link-row"
                     >
                       <div className="min-w-0 space-y-0.5">
                         <p className="text-sm font-semibold text-[var(--text-primary)]">{link.label}</p>
@@ -1253,9 +1304,9 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleDownloadTap(link)}
-                        className="inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs sm:text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.98] transition-all cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs sm:text-sm font-semibold hover:bg-[#19c8cb] active:scale-[0.97] transition-all cursor-pointer shrink-0 imwbd-shine imwbd-dl-hover"
                       >
-                        <Download className="w-4 h-4" />
+                        <Download className="w-4 h-4 imwbd-dl-icon" />
                         Download
                       </button>
                     </div>
@@ -1277,15 +1328,16 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                 key={`${shot}-${idx}`}
                 type="button"
                 onClick={() => openLightbox(shot)}
-                className="aspect-video rounded-xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] hover:border-[#00b7ba] transition-colors cursor-pointer"
+                className="group relative aspect-video rounded-xl overflow-hidden bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] hover:border-[#00b7ba] transition-all duration-200 cursor-zoom-in"
               >
                 <img
                   src={shot}
                   alt={`Screenshot ${idx + 1}`}
                   loading="lazy"
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
+                <span className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-200 pointer-events-none" />
               </button>
             ))}
           </div>
@@ -1304,7 +1356,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                 {directors.map((person, idx) => (
                   <div
                     key={`${person.name}-${idx}`}
-                    className="w-28 shrink-0 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] p-2.5 text-center space-y-2"
+                    className="group w-28 shrink-0 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/45 hover:-translate-y-1 transition-all duration-200 p-2.5 text-center space-y-2"
                   >
                     <div className="w-16 h-16 mx-auto rounded-full overflow-hidden bg-[var(--bg-surface-3)] flex items-center justify-center">
                       {person.photo ? (
@@ -1313,7 +1365,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                           alt={person.name}
                           loading="lazy"
                           referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
                         />
                       ) : (
                         <span className="text-sm font-semibold text-[#00b7ba]">
@@ -1340,7 +1392,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                 {castMembers.map((person, idx) => (
                   <div
                     key={`${person.name}-${idx}`}
-                    className="w-28 shrink-0 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] p-2.5 text-center space-y-2"
+                    className="group w-28 shrink-0 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/45 hover:-translate-y-1 transition-all duration-200 p-2.5 text-center space-y-2"
                   >
                     <div className="w-16 h-16 mx-auto rounded-full overflow-hidden bg-[var(--bg-surface-3)] flex items-center justify-center">
                       {person.photo ? (
@@ -1349,7 +1401,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                           alt={person.name}
                           loading="lazy"
                           referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
                         />
                       ) : (
                         <span className="text-sm font-semibold text-[#00b7ba]">

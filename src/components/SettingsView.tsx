@@ -1,34 +1,28 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Check,
+  Download,
   ExternalLink,
   Film,
-  FolderPlus,
-  Image as ImageIcon,
-  Layers,
   LayoutDashboard,
   LogIn,
   LogOut,
   Mail,
-  MessageSquare,
   Moon,
-  Palette,
-  Plug,
   RefreshCw,
   Send,
   Settings2,
   ShieldCheck,
+  Sparkles,
   Star,
   Sun,
-  Tags,
   Trash2,
   Tv,
   User,
-  Users,
 } from 'lucide-react';
 import { clearApiCache, getAppPageInfo, postAppReview } from '../lib/api.ts';
-import { openInAppViewer } from '../lib/downloads.ts';
 import { clearHistory, clearWatchlist, getSettings, saveSettings } from '../lib/storage.ts';
+import type { CcSection } from '../types/controlCenter.ts';
 import type { AppPageInfo, AppSettings, AuthUser, ConfigResponse } from '../types/imwbd.ts';
 
 interface SettingsViewProps {
@@ -39,31 +33,21 @@ interface SettingsViewProps {
   onLogout: () => void;
   onDataCleared: () => void;
   onSettingsChanged: (settings: AppSettings) => void;
+  onOpenControlCenter: (section: CcSection) => void;
 }
 
-const WP_ADMIN_BASE = 'https://imwbd.zhlaundry.com/wp-admin';
-
-const ADMIN_TOOLS: Array<{
+const CONTROL_CENTER_SHORTCUTS: Array<{
+  section: CcSection;
   label: string;
-  path: string;
   desc: string;
   icon: React.FC<{ className?: string }>;
 }> = [
-  { label: 'Dashboard', path: '/', desc: 'Site overview & activity', icon: LayoutDashboard },
-  { label: 'All Movies', path: '/edit.php?post_type=movies', desc: 'Manage movies', icon: Film },
-  { label: 'Add Movie', path: '/post-new.php?post_type=movies', desc: 'Publish a movie', icon: FolderPlus },
-  { label: 'TV Series', path: '/edit.php?post_type=tvshows', desc: 'Manage series', icon: Tv },
-  { label: 'Add Series', path: '/post-new.php?post_type=tvshows', desc: 'Publish a series', icon: FolderPlus },
-  { label: 'Episodes', path: '/edit.php?post_type=episodes', desc: 'Manage episodes', icon: Layers },
-  { label: 'Media Library', path: '/upload.php', desc: 'Posters & uploads', icon: ImageIcon },
-  { label: 'Comments', path: '/edit-comments.php', desc: 'Approve or reply', icon: MessageSquare },
-  { label: 'Categories', path: '/edit-tags.php?taxonomy=category', desc: 'Collections', icon: Tags },
-  { label: 'Genres', path: '/edit-tags.php?taxonomy=genres', desc: 'Movie & series genres', icon: Tags },
-  { label: 'Users', path: '/users.php', desc: 'Manage accounts', icon: Users },
-  { label: 'Appearance', path: '/themes.php', desc: 'Themes & layout', icon: Palette },
-  { label: 'Plugins', path: '/plugins.php', desc: 'Manage plugins', icon: Plug },
-  { label: 'Site Settings', path: '/options-general.php', desc: 'General options', icon: Settings2 },
-  { label: 'Customize', path: '/customize.php', desc: 'Live theme editor', icon: Palette },
+  { section: 'dash', label: 'Dashboard', desc: 'Stats, auto-fetch & recent', icon: LayoutDashboard },
+  { section: 'import', label: 'Import', desc: 'TMDB / IMDb & bulk import', icon: Download },
+  { section: 'movies', label: 'Movies', desc: 'Edit, publish & links', icon: Film },
+  { section: 'tvshows', label: 'Series', desc: 'Manage TV & web series', icon: Tv },
+  { section: 'anime', label: 'Anime', desc: 'Anime series & movies', icon: Sparkles },
+  { section: 'settings', label: 'Site Settings', desc: 'TMDB, shortener & layout', icon: Settings2 },
 ];
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -74,6 +58,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onLogout,
   onDataCleared,
   onSettingsChanged,
+  onOpenControlCenter,
 }) => {
   const [settings, setSettings] = useState<AppSettings>(() => getSettings());
   const [feedback, setFeedback] = useState('');
@@ -112,10 +97,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     onSettingsChanged(next);
   };
 
-  const handleOpenAdminTool = (label: string, path: string) => {
+  const handleOpenControlCenter = (section: CcSection) => {
     if (!isAdmin) return;
-    const url = `${WP_ADMIN_BASE}${path}`;
-    openInAppViewer(url, `Admin — ${label}`).catch(() => {});
+    onOpenControlCenter(section);
   };
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
@@ -391,7 +375,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         {/* Right Column: Full Admin Panel (admin-only) + Community Ratings */}
         <div className="lg:col-span-7 space-y-6">
-          {/* Admin Panel — strictly visible only to verified Administrator */}
+          {/* Native In-App Control Center — strictly visible only to verified Administrator */}
           {isAdmin && (
             <section className="p-5 rounded-2xl bg-[var(--bg-surface-1)] border border-[#00b7ba]/45 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -401,10 +385,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   </div>
                   <div>
                     <h2 className="text-base sm:text-lg font-bold text-[var(--text-primary)]">
-                      Admin Control Panel
+                      Control Center
                     </h2>
                     <p className="text-xs text-[var(--text-muted)]">
-                      Open WordPress dashboard tools directly inside the app
+                      Manage movies, series, anime, imports &amp; settings right inside the app
                     </p>
                   </div>
                 </div>
@@ -424,24 +408,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleOpenAdminTool('Dashboard', '/')}
+                    onClick={() => handleOpenControlCenter('dash')}
                     className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-semibold hover:bg-[#19c8cb] cursor-pointer"
                   >
                     <LayoutDashboard className="w-3.5 h-3.5" />
-                    Open Panel
+                    Open Control Center
                   </button>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                {ADMIN_TOOLS.map((tool) => {
+                {CONTROL_CENTER_SHORTCUTS.map((tool) => {
                   const Icon = tool.icon;
                   return (
                     <button
-                      key={tool.path}
+                      key={tool.section}
                       type="button"
-                      onClick={() => handleOpenAdminTool(tool.label, tool.path)}
-                      className="flex flex-col items-start gap-1.5 p-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] hover:border-[#00b7ba] text-left transition-colors cursor-pointer group"
+                      onClick={() => handleOpenControlCenter(tool.section)}
+                      className="flex flex-col items-start gap-1.5 p-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] hover:border-[#00b7ba] text-left transition-colors cursor-pointer group"
                     >
                       <Icon className="w-4 h-4 text-[#00b7ba]" />
                       <span className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] group-hover:text-[#00b7ba] transition-colors">
