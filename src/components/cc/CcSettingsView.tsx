@@ -269,6 +269,22 @@ export const CcSettingsView: React.FC<CcSettingsViewProps> = ({
               />
             </div>
           ))}
+
+          <div className="p-3.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-2.5">
+            <span className="text-xs font-semibold text-[var(--text-primary)]">
+              Allowed Shortener / Ad Domains (Download Browser)
+            </span>
+            <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+              Ads stay allowed on these domains (one per line or comma-separated) and are automatically blocked on any final download page opened after them. Built-in: <span className="font-mono text-[var(--text-primary)]">zhlaundry.com, shrinkearn.com, cuty.io, shrinkme.io</span>.
+            </p>
+            <textarea
+              rows={2}
+              value={appAds.shortenerDomains}
+              onChange={(e) => setAdVal('shortenerDomains', e.target.value)}
+              placeholder="example.com, step.myshortener.io"
+              className="w-full p-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)] placeholder:font-sans focus:outline-none focus:border-[#00b7ba]"
+            />
+          </div>
         </div>
       </section>
 

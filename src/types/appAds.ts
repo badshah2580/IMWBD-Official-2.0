@@ -12,6 +12,8 @@ export interface AppAdsConfig {
   /** Step 3 (10s countdown) ad page before download */
   step3Code: string;
   step3Link: string;
+  /** Comma/newline separated extra shortener or ad-stage domains allowed to show ads inside the download viewer */
+  shortenerDomains: string;
   updatedAt: number;
 }
 
@@ -25,5 +27,6 @@ export const DEFAULT_APP_ADS: AppAdsConfig = {
   step2Link: '',
   step3Code: '',
   step3Link: '',
+  shortenerDomains: '',
   updatedAt: 0,
 };

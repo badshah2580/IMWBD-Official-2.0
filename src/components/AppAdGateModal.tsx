@@ -14,6 +14,10 @@ interface AppAdGateModalProps {
   onCancel: () => void;
 }
 
+type AdFrameSlot = 'interstitial' | 'step1' | 'step2' | 'step3';
+
+const REMOTE_AD_FRAME_BASE = 'https://imwbd.zhlaundry.com/';
+
 interface AdStep {
   key: string;
   label: string;
@@ -21,6 +25,7 @@ interface AdStep {
   seconds: number;
   code: string;
   link: string;
+  frameSlot: AdFrameSlot | null;
 }
 
 function normalizeAdCode(rawCode: string): string {
@@ -78,36 +83,43 @@ function buildAdDocument(rawCode: string, theme: 'dark' | 'light'): string {
 </html>`;
 }
 
-function resolveFirstAd(cfg: AppAdsConfig): { code: string; link: string } {
-  const candidates: Array<[string, string]> = [
-    [cfg.interstitialCode, cfg.interstitialLink],
-    [cfg.step1Code, cfg.step1Link],
-    [cfg.step2Code, cfg.step2Link],
-    [cfg.step3Code, cfg.step3Link],
+interface ResolvedAd {
+  code: string;
+  link: string;
+  frameSlot: AdFrameSlot | null;
+}
+
+function resolveFirstAd(cfg: AppAdsConfig): ResolvedAd {
+  const candidates: Array<[AdFrameSlot, string, string]> = [
+    ['interstitial', cfg.interstitialCode, cfg.interstitialLink],
+    ['step1', cfg.step1Code, cfg.step1Link],
+    ['step2', cfg.step2Code, cfg.step2Link],
+    ['step3', cfg.step3Code, cfg.step3Link],
   ];
-  for (const [code, link] of candidates) {
+  for (const [slot, code, link] of candidates) {
     if (code.trim() || sanitizeHttpUrl(link)) {
-      return { code: code.trim(), link: sanitizeHttpUrl(link) };
+      return { code: code.trim(), link: sanitizeHttpUrl(link), frameSlot: code.trim() ? slot : null };
     }
   }
-  return { code: '', link: '' };
+  return { code: '', link: '', frameSlot: null };
 }
 
 function resolveStepAd(
+  slot: AdFrameSlot,
   codeRaw: string,
   linkRaw: string,
-  fallback: { code: string; link: string },
-): { code: string; link: string } {
+  fallback: ResolvedAd,
+): ResolvedAd {
   const code = codeRaw.trim();
   const link = sanitizeHttpUrl(linkRaw);
-  if (code) return { code, link };
-  if (link) return { code: '', link };
+  if (code) return { code, link, frameSlot: slot };
+  if (link) return { code: '', link, frameSlot: null };
   return fallback;
 }
 
 function buildSteps(mode: 'content' | 'download', cfg: AppAdsConfig): AdStep[] {
   const fallback = resolveFirstAd(cfg);
-  const intro = resolveStepAd(cfg.interstitialCode, cfg.interstitialLink, fallback);
+  const intro = resolveStepAd('interstitial', cfg.interstitialCode, cfg.interstitialLink, fallback);
 
   if (mode === 'content') {
     return [
@@ -118,13 +130,14 @@ function buildSteps(mode: 'content' | 'download', cfg: AppAdsConfig): AdStep[] {
         seconds: 8,
         code: intro.code,
         link: intro.link,
+        frameSlot: intro.frameSlot,
       },
     ];
   }
 
-  const s1 = resolveStepAd(cfg.step1Code, cfg.step1Link, intro);
-  const s2 = resolveStepAd(cfg.step2Code, cfg.step2Link, intro);
-  const s3 = resolveStepAd(cfg.step3Code, cfg.step3Link, intro);
+  const s1 = resolveStepAd('step1', cfg.step1Code, cfg.step1Link, intro);
+  const s2 = resolveStepAd('step2', cfg.step2Code, cfg.step2Link, intro);
+  const s3 = resolveStepAd('step3', cfg.step3Code, cfg.step3Link, intro);
 
   return [
     {
@@ -134,6 +147,7 @@ function buildSteps(mode: 'content' | 'download', cfg: AppAdsConfig): AdStep[] {
       seconds: 8,
       code: intro.code,
       link: intro.link,
+      frameSlot: intro.frameSlot,
     },
     {
       key: 'dl-step-1',
@@ -142,6 +156,7 @@ function buildSteps(mode: 'content' | 'download', cfg: AppAdsConfig): AdStep[] {
       seconds: 10,
       code: s1.code,
       link: s1.link,
+      frameSlot: s1.frameSlot,
     },
     {
       key: 'dl-step-2',
@@ -150,6 +165,7 @@ function buildSteps(mode: 'content' | 'download', cfg: AppAdsConfig): AdStep[] {
       seconds: 10,
       code: s2.code,
       link: s2.link,
+      frameSlot: s2.frameSlot,
     },
     {
       key: 'dl-step-3',
@@ -158,6 +174,7 @@ function buildSteps(mode: 'content' | 'download', cfg: AppAdsConfig): AdStep[] {
       seconds: 10,
       code: s3.code,
       link: s3.link,
+      frameSlot: s3.frameSlot,
     },
   ];
 }
@@ -265,9 +282,23 @@ export const AppAdGateModal: React.FC<AppAdGateModalProps> = ({
     document.documentElement.getAttribute('data-theme') === 'light'
       ? 'light'
       : 'dark';
+  const remoteFrameUrl = useMemo(() => {
+    if (!hasCode || isImage || !step.frameSlot || !config.updatedAt) return '';
+    return `${REMOTE_AD_FRAME_BASE}?imwbd_ad_frame=${encodeURIComponent(step.frameSlot)}&_t=${config.updatedAt}`;
+  }, [hasCode, isImage, step.frameSlot, config.updatedAt]);
+
+  const isCrossOriginRemoteFrame = useMemo(() => {
+    if (!remoteFrameUrl || typeof window === 'undefined') return false;
+    try {
+      return new URL(remoteFrameUrl).origin !== window.location.origin;
+    } catch {
+      return false;
+    }
+  }, [remoteFrameUrl]);
+
   const adSrcDoc = useMemo(
-    () => (!hasCode || isImage ? '' : buildAdDocument(step.code, theme)),
-    [hasCode, isImage, step.code, theme],
+    () => (!hasCode || isImage || remoteFrameUrl ? '' : buildAdDocument(step.code, theme)),
+    [hasCode, isImage, remoteFrameUrl, step.code, theme],
   );
 
   const adMediaNode = isImage ? (
@@ -322,10 +353,15 @@ export const AppAdGateModal: React.FC<AppAdGateModalProps> = ({
   ) : (
     <div className="w-full h-full flex flex-col">
       <iframe
-        key={step.key}
+        key={remoteFrameUrl || step.key}
         title={step.label}
-        srcDoc={adSrcDoc}
-        sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms"
+        src={remoteFrameUrl || undefined}
+        srcDoc={remoteFrameUrl ? undefined : adSrcDoc}
+        sandbox={
+          isCrossOriginRemoteFrame
+            ? 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms'
+            : 'allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms'
+        }
         referrerPolicy="strict-origin-when-cross-origin"
         className="w-full h-[300px] sm:h-[340px] border-0 bg-transparent [color-scheme:light] dark:[color-scheme:dark]"
       />

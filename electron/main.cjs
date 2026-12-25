@@ -297,9 +297,207 @@ function attachDownloadListener(targetSession) {
   });
 }
 
+const DL_AD_BLOCKED_HOST_TOKENS = [
+  'doubleclick.', 'googlesyndication.', 'googleadservices.', 'googletagmanager.',
+  'google-analytics.', 'adservice.google.', 'admob.',
+  'adsterra.', 'highperformanceformat.', 'highrevenuegate.', 'profitablegate',
+  'effectivegatecpm', 'topcreativeformat', 'effectiveratecpm', 'profitableratecpm',
+  'bauval.', 'araplhn.', 'bancadeltempoidea.', 'directyp.',
+  'propellerads.', 'propush.', 'monetag.', 'al5sm.', 'otieu.', 'nap5k.',
+  'libtl.', 'grook.', 'popads.', 'popcash.', 'adcash.', 'acscdn.',
+  'exoclick.', 'exosrv.', 'realsrv.', 'juicyads.', 'trafficjunky.', 'trafficstars.',
+  'clickadu.', 'admaven.', 'ad-maven.', 'hilltopads.', 'galaksion.', 'evadav.',
+  'richads.', 'adspyglass.', 'plugrush.', 'bidvertiser.', 'mgid.', 'taboola.',
+  'outbrain.', 'revcontent.', 'pubmatic.', 'criteo.', 'rubiconproject.', 'adnxs.',
+  'openx.', 'unityads.', 'applovin.', 'inmobi.', 'snvhost.', 'a-ads.', 'coinzilla.',
+  'bitmedia.', 'yllix.', 'adskeeper.', 'adform.', 'smartadserver.', 'yieldlove.',
+  'infolinks.', 'viglink.', 'skimresources.',
+  'notix.', 'pushame.', 'pushwhy.', 'xml-v4.', 'lzr.', 'acint.', 'yandex.',
+  'fbevents.', 'scorecardresearch.', 'histats.', 'statcounter.', 'amung.us',
+  'yadro.', 'liveinternet.', 'clarity.ms', 'hotjar.', 'adclick.', 'adsrvr.',
+  'adsystem.', 'adtech.', 'advertising.', 'popunder', 'clickadilla.', 'rollerads.',
+  'kadam.', 'trafficforce.', 'adxpansion.', 'ero-advertising.', 'bongacams.',
+  'chaturbate.', 'stripchat.', 'livejasmin.', 'camsoda.', 'myfreecams.',
+  'sexad.', 'adultfriendfinder.', 'theporndude.', 'dtscout.', 'tsyndicate.',
+  'magsrv.', 'pemsrv.', 'awept.', 'whos.amung.', 'bvtpk.', 'bm-ad.', 'dolohen.',
+  'pndn.', 'pubadx.',
+];
+
+const DL_AD_ZONE_PATH_RE =
+  /\/(?:4|21|22)\/[a-f0-9]{24,}|\/afu\.php|\/popunder|\/pop\.js|\/ads\.js|\/adserver|\/invoke\.js|\/smartlink|\/directlink|age[-_]?verif/i;
+
+const DL_AD_QUERY_RE =
+  /(?:^|[?&])(?:zoneid|bannerid|popunder|clickid|campaign_id|ad_unit)=/i;
+
+const DL_TRUSTED_HOSTS = [
+  'zhlaundry.com', 'challenges.cloudflare.com', 'hcaptcha.com',
+  'recaptcha.net', 'gstatic.com', 'accounts.google.com',
+  'drive.google.com', 'drive.usercontent.google.com', 'googleusercontent.com',
+  'hubdrive.', 'hubcloud.', 'hubcdn.', 'gdflix.', 'vcloud.',
+  'pixeldrain.', 'gofile.', 'mediafire.', 'mega.nz', '1fichier.',
+  'workers.dev', 'r2.dev', 't.me', 'telegram.org',
+];
+
+const DL_SHORTENER_EXACT_DOMAINS = [
+  'zhlaundry.com', 'cuty.io', 'cuty.link', 'cuty.me', 'cuty.to', 'cutyion.com',
+];
+
+const DL_SHORTENER_PREFIX_TOKENS = ['shrinkearn.', 'shrinkme.'];
+
+let dynamicAllowedAdHosts = [];
+
+function normalizeDomainToken(raw) {
+  let token = String(raw || '').trim().toLowerCase();
+  if (!token) return '';
+  token = token.replace(/^\*\./, '');
+  if (/^https?:\/\//i.test(token)) {
+    try {
+      token = new URL(token).hostname.toLowerCase();
+    } catch {
+      return '';
+    }
+  } else {
+    token = token.split('/')[0].split('?')[0].split('#')[0].split(':')[0];
+  }
+  token = token.replace(/^www\./, '').replace(/^\.+|\.+$/g, '');
+  if (!token || !token.includes('.') || /[^a-z0-9.-]/.test(token)) return '';
+  return token;
+}
+
+function isAllowedAdStageHost(targetUrl) {
+  try {
+    const host = new URL(String(targetUrl || '')).hostname.toLowerCase();
+    if (!host) return false;
+    if (DL_SHORTENER_EXACT_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`))) {
+      return true;
+    }
+    if (DL_SHORTENER_PREFIX_TOKENS.some((p) => host.startsWith(p) || host.includes(`.${p}`))) {
+      return true;
+    }
+    return dynamicAllowedAdHosts.some((d) => host === d || host.endsWith(`.${d}`));
+  } catch {
+    return false;
+  }
+}
+
+function isTrustedDownloadHost(targetUrl) {
+  try {
+    const parsed = new URL(String(targetUrl || ''));
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'google.com' || host.endsWith('.google.com')) {
+      if (parsed.pathname.startsWith('/recaptcha') || parsed.pathname.startsWith('/uc') || parsed.pathname.startsWith('/drive')) {
+        return true;
+      }
+    }
+    return DL_TRUSTED_HOSTS.some((w) =>
+      w.endsWith('.') ? host.startsWith(w) || host.includes(`.${w}`) : host === w || host.endsWith(`.${w}`),
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isBlockedDownloadAdUrl(targetUrl, isMainFrame) {
+  try {
+    const parsed = new URL(String(targetUrl || ''));
+    const host = parsed.hostname.toLowerCase();
+    if (!host) return false;
+    if (isAllowedAdStageHost(targetUrl)) return false;
+    if (isTrustedDownloadHost(targetUrl)) return false;
+
+    for (const token of DL_AD_BLOCKED_HOST_TOKENS) {
+      if (token.endsWith('.')) {
+        const bare = token.slice(0, -1);
+        if (host.startsWith(token) || host.includes(`.${token}`) || host === bare) return true;
+      } else if (host === token || host.endsWith(`.${token}`) || host.includes(token)) {
+        return true;
+      }
+    }
+    if (/^(?:ads|ad|pop|banner|track|analytics)\./i.test(host)) return true;
+    if (DL_AD_ZONE_PATH_RE.test(parsed.pathname || '')) return true;
+    if (!isMainFrame && DL_AD_QUERY_RE.test(parsed.search || '')) return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+const DL_AD_BLOCK_JS = `(function(){
+  try {
+    var id = 'imwbd-dl-adblock-css';
+    if (!document.getElementById(id)) {
+      var s = document.createElement('style');
+      s.id = id;
+      s.textContent = 'ins.adsbygoogle,[id^="div-gpt-ad"],[id^="ad_"],[id^="ad-"],[class*="ad-banner"],[class*="ad-box"],[class*="ad-container"],[class*="ad-slot"],[class*="popunder"],[data-ad-slot],[data-ad-client],a[href*="snvhost" i],a[href*="adsterra" i],a[href*="propeller" i],a[href*="monetag" i],a[href*="directyp" i],a[href*="araplhn" i],a[href*="bauval" i],a[href*="bancadeltempoidea" i],a[href*="popads" i],a[href*="popcash" i],a[href*="exoclick" i],a[href*="clickadu" i],a[href*="hilltopads" i],a[href*="admaven" i],a[href*="juicyads" i],a[href*="age-verif" i],iframe[src*="doubleclick" i],iframe[src*="googlesyndication" i],iframe[src*="snvhost" i],iframe[src*="pop" i],iframe[src*="ads" i],img[src*="snvhost" i],div[class*="sponsor" i]{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;pointer-events:none!important;overflow:hidden!important;}';
+      (document.head || document.documentElement).appendChild(s);
+    }
+    var blockRe = /snvhost|doubleclick|googlesyndication|adsterra|propeller|monetag|directyp|araplhn|bauval|bancadeltempoidea|popads|popcash|exoclick|clickadu|hilltopads|admaven|juicyads|age[-_]?verif|\\/afu\\.php|\\/(?:4|21|22)\\/[a-f0-9]{24,}/i;
+    if (!window.__imwbdOpenPatched) {
+      window.__imwbdOpenPatched = true;
+      var origOpen = window.open;
+      window.open = function(u) {
+        if (u && blockRe.test(String(u))) return null;
+        return origOpen ? origOpen.apply(this, arguments) : null;
+      };
+    }
+    document.querySelectorAll('a[href],img[src],iframe[src]').forEach(function(el) {
+      var v = el.getAttribute('href') || el.getAttribute('src') || '';
+      if (v && blockRe.test(v)) {
+        el.style.setProperty('display', 'none', 'important');
+        el.style.setProperty('pointer-events', 'none', 'important');
+      }
+    });
+    document.querySelectorAll('div,a,span').forEach(function(el) {
+      var cs = window.getComputedStyle(el);
+      if (cs.position === 'fixed' && parseFloat(cs.zIndex || '0') > 500 && parseFloat(cs.opacity || '1') <= 0.05 && el.offsetWidth >= window.innerWidth * 0.6 && el.offsetHeight >= window.innerHeight * 0.6) {
+        el.style.setProperty('pointer-events', 'none', 'important');
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+  } catch (e) {}
+})();`;
+
+function isActiveViewerOnAdStage() {
+  try {
+    const active = viewerTabs[viewerActiveIndex];
+    if (!active || active.view.webContents.isDestroyed()) return false;
+    return Boolean(active.allowsAds);
+  } catch {
+    return false;
+  }
+}
+
+function attachDownloadAdBlocker(targetSession) {
+  if (!targetSession || targetSession.__imwbdAdBlockerAttached) return;
+  targetSession.__imwbdAdBlockerAttached = true;
+
+  targetSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (details, callback) => {
+    try {
+      const isMain = details.resourceType === 'mainFrame';
+      // Never block resources on user's own theme or ShrinkEarn/Cuty/ShrinkMe shorteners
+      if (!isMain && (isActiveViewerOnAdStage() || isAllowedAdStageHost(details.referrer || ''))) {
+        callback({ cancel: false });
+        return;
+      }
+      if (isMain && isAllowedAdStageHost(details.url)) {
+        callback({ cancel: false });
+        return;
+      }
+      if (isBlockedDownloadAdUrl(details.url, isMain)) {
+        callback({ cancel: true });
+        return;
+      }
+    } catch {
+      // allow on unexpected parse errors
+    }
+    callback({ cancel: false });
+  });
+}
+
 function getDownloadSession() {
   const dlSession = session.fromPartition('persist:imwbd-dl');
   attachDownloadListener(dlSession);
+  attachDownloadAdBlocker(dlSession);
   return dlSession;
 }
 
@@ -425,9 +623,11 @@ function openViewerTab(url, labelOverride) {
     },
   });
 
+  const tabRecord = { view, label, allowsAds: isAllowedAdStageHost(url) };
   const wc = view.webContents;
+
   wc.setWindowOpenHandler(({ url: nextUrl }) => {
-    if (isSafeHttpUrl(nextUrl)) {
+    if (isSafeHttpUrl(nextUrl) && (tabRecord.allowsAds || isAllowedAdStageHost(nextUrl) || !isBlockedDownloadAdUrl(nextUrl, true))) {
       openViewerTab(nextUrl);
     }
     return { action: 'deny' };
@@ -436,6 +636,35 @@ function openViewerTab(url, labelOverride) {
   wc.on('will-navigate', (event, nextUrl) => {
     if (!isSafeHttpUrl(nextUrl)) {
       event.preventDefault();
+      return;
+    }
+    const nextIsAdStage = isAllowedAdStageHost(nextUrl);
+    if (!nextIsAdStage && isBlockedDownloadAdUrl(nextUrl, true)) {
+      event.preventDefault();
+      return;
+    }
+    tabRecord.allowsAds = nextIsAdStage;
+  });
+
+  wc.on('did-start-navigation', (_event, nextUrl, _isInPlace, isMainFrame) => {
+    if (isMainFrame && nextUrl && isSafeHttpUrl(nextUrl)) {
+      tabRecord.allowsAds = isAllowedAdStageHost(nextUrl);
+    }
+  });
+
+  wc.on('did-finish-load', () => {
+    try {
+      const curUrl = wc.getURL();
+      if (curUrl && isSafeHttpUrl(curUrl)) {
+        const allowHere = isAllowedAdStageHost(curUrl);
+        tabRecord.allowsAds = allowHere;
+        // Never strip ads on IMWBD's theme or ShrinkEarn/Cuty/ShrinkMe shorteners
+        if (!allowHere) {
+          wc.executeJavaScript(DL_AD_BLOCK_JS, true).catch(() => {});
+        }
+      }
+    } catch {
+      // ignore
     }
   });
 
@@ -454,7 +683,6 @@ function openViewerTab(url, labelOverride) {
     }
   });
 
-  const tabRecord = { view, label };
   viewerTabs.push(tabRecord);
   viewerWindow.contentView.addChildView(view);
   switchViewerTab(viewerTabs.length - 1);
@@ -470,8 +698,15 @@ function cleanupViewerTabs() {
   viewerNextTabNum = 2;
 }
 
-function openDownloadViewer(url, title) {
+function openDownloadViewer(url, title, allowAdsHosts) {
   if (!isSafeHttpUrl(url)) return;
+  if (Array.isArray(allowAdsHosts)) {
+    dynamicAllowedAdHosts = Array.from(
+      new Set(allowAdsHosts.map(normalizeDomainToken).filter(Boolean)),
+    );
+  } else {
+    dynamicAllowedAdHosts = [];
+  }
   pendingTitle = String(title || 'IMWBD Download').trim() || 'IMWBD Download';
   getDownloadSession();
 
@@ -541,7 +776,7 @@ function registerIpcHandlers() {
 
   ipcMain.handle('imwbd-dl:open-viewer', (_event, payload) => {
     if (payload && isSafeHttpUrl(payload.url)) {
-      openDownloadViewer(payload.url, payload.title);
+      openDownloadViewer(payload.url, payload.title, payload.allowAdsHosts);
     }
   });
 

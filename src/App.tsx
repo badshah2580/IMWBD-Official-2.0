@@ -121,8 +121,25 @@ export default function App() {
   const pendingSelectReqRef = useRef(0);
 
   useEffect(() => {
+    let lastFetchAt = Date.now();
+    const refresh = () => {
+      const now = Date.now();
+      if (now - lastFetchAt < 15_000) return;
+      lastFetchAt = now;
+      fetchAppAds().then(setAppAds).catch(() => {});
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
     fetchAppAds().then(setAppAds).catch(() => {});
-    return subscribeAppAds(setAppAds);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', onVisibility);
+    const unsub = subscribeAppAds(setAppAds);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', onVisibility);
+      unsub();
+    };
   }, []);
 
   useEffect(() => {

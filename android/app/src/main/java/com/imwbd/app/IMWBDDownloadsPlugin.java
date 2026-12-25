@@ -30,6 +30,7 @@ import android.webkit.CookieManager;
 import android.webkit.URLUtil;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -116,14 +117,233 @@ public class IMWBDDownloadsPlugin extends Plugin {
         return String.format("%.0f KB", Math.max(1.0, bytes / 1024.0));
     }
 
+    private static final String[] AD_BLOCKED_HOST_TOKENS = new String[] {
+        "doubleclick.", "googlesyndication.", "googleadservices.", "googletagmanager.",
+        "google-analytics.", "adservice.google.", "admob.",
+        "adsterra.", "highperformanceformat.", "highrevenuegate.", "profitablegate",
+        "effectivegatecpm", "topcreativeformat", "effectiveratecpm", "profitableratecpm",
+        "bauval.", "araplhn.", "bancadeltempoidea.", "directyp.",
+        "propellerads.", "propush.", "monetag.", "al5sm.", "otieu.", "nap5k.",
+        "libtl.", "grook.", "popads.", "popcash.", "adcash.", "acscdn.",
+        "exoclick.", "exosrv.", "realsrv.", "juicyads.", "trafficjunky.", "trafficstars.",
+        "clickadu.", "admaven.", "ad-maven.", "hilltopads.", "galaksion.", "evadav.",
+        "richads.", "adspyglass.", "plugrush.", "bidvertiser.", "mgid.", "taboola.",
+        "outbrain.", "revcontent.", "pubmatic.", "criteo.", "rubiconproject.", "adnxs.",
+        "openx.", "unityads.", "applovin.", "inmobi.", "snvhost.", "a-ads.", "coinzilla.",
+        "bitmedia.", "yllix.", "adskeeper.", "adform.", "smartadserver.", "yieldlove.",
+        "infolinks.", "viglink.", "skimresources.",
+        "notix.", "pushame.", "pushwhy.", "xml-v4.", "lzr.", "acint.", "yandex.",
+        "fbevents.", "scorecardresearch.", "histats.", "statcounter.", "amung.us",
+        "yadro.", "liveinternet.", "clarity.ms", "hotjar.", "adclick.", "adsrvr.",
+        "adsystem.", "adtech.", "advertising.", "popunder", "clickadilla.", "rollerads.",
+        "kadam.", "trafficforce.", "adxpansion.", "ero-advertising.", "bongacams.",
+        "chaturbate.", "stripchat.", "livejasmin.", "camsoda.", "myfreecams.",
+        "sexad.", "adultfriendfinder.", "theporndude.", "dtscout.", "tsyndicate.",
+        "magsrv.", "pemsrv.", "awept.", "whos.amung.", "bvtpk.", "bm-ad.", "dolohen.",
+        "pndn.", "trk.", "pubadx."
+    };
+
+    private static final Pattern AD_ZONE_PATH_PATTERN = Pattern.compile(
+        "/(?:4|21|22)/[a-f0-9]{24,}|/afu\\.php|/popunder|/pop\\.js|/ads\\.js|/adserver|/invoke\\.js|/smartlink|/directlink|age[-_]?verif",
+        Pattern.CASE_INSENSITIVE
+    );
+
+    private static final Pattern AD_QUERY_PATTERN = Pattern.compile(
+        "(?:^|[?&])(?:zoneid|bannerid|popunder|clickid|campaign_id|ad_unit)=",
+        Pattern.CASE_INSENSITIVE
+    );
+
+    private static final String[] DOWNLOAD_WHITELIST_HOSTS = new String[] {
+        "zhlaundry.com", "challenges.cloudflare.com", "hcaptcha.com",
+        "recaptcha.net", "gstatic.com", "accounts.google.com",
+        "drive.google.com", "drive.usercontent.google.com", "googleusercontent.com",
+        "hubdrive.", "hubcloud.", "hubcdn.", "gdflix.", "vcloud.",
+        "pixeldrain.", "gofile.", "mediafire.", "mega.nz", "1fichier.",
+        "workers.dev", "r2.dev", "t.me", "telegram.org"
+    };
+
+    private static boolean isHostMatching(String host, String token) {
+        if (host == null || host.isEmpty()) return false;
+        if (token.endsWith(".")) {
+            return host.startsWith(token) || host.contains("." + token) || host.equals(token.substring(0, token.length() - 1));
+        }
+        return host.equals(token) || host.endsWith("." + token) || host.contains(token);
+    }
+
+    private static boolean isOwnOrTrustedDownloadHost(String url) {
+        if (url == null || url.isEmpty()) return false;
+        try {
+            String host = Uri.parse(url).getHost();
+            if (host == null) return false;
+            host = host.toLowerCase();
+            if (host.equals("google.com") || host.endsWith(".google.com")) {
+                String path = Uri.parse(url).getPath();
+                if (path != null && (path.startsWith("/recaptcha") || path.startsWith("/uc") || path.startsWith("/drive"))) {
+                    return true;
+                }
+            }
+            for (String w : DOWNLOAD_WHITELIST_HOSTS) {
+                if (w.endsWith(".")) {
+                    if (host.startsWith(w) || host.contains("." + w)) return true;
+                } else if (host.equals(w) || host.endsWith("." + w)) {
+                    return true;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
+    private static final String[] SHORTENER_EXACT_DOMAINS = new String[] {
+        "zhlaundry.com", "cuty.io", "cuty.link", "cuty.me", "cuty.to", "cutyion.com"
+    };
+
+    private static final String[] SHORTENER_PREFIX_TOKENS = new String[] {
+        "shrinkearn.", "shrinkme."
+    };
+
+    private static volatile List<String> dynamicAllowedAdHosts = new ArrayList<>();
+
+    private static String normalizeDomainToken(String raw) {
+        if (raw == null) return "";
+        String token = raw.trim().toLowerCase();
+        if (token.isEmpty()) return "";
+        if (token.startsWith("*.")) token = token.substring(2);
+        if (token.startsWith("http://") || token.startsWith("https://")) {
+            try {
+                String h = Uri.parse(token).getHost();
+                token = h != null ? h.toLowerCase() : "";
+            } catch (Exception ignored) {
+                return "";
+            }
+        } else {
+            int slash = token.indexOf('/');
+            if (slash >= 0) token = token.substring(0, slash);
+            int q = token.indexOf('?');
+            if (q >= 0) token = token.substring(0, q);
+            int colon = token.indexOf(':');
+            if (colon >= 0) token = token.substring(0, colon);
+        }
+        if (token.startsWith("www.")) token = token.substring(4);
+        while (token.startsWith(".")) token = token.substring(1);
+        while (token.endsWith(".")) token = token.substring(0, token.length() - 1);
+        return token.contains(".") ? token : "";
+    }
+
+    private static boolean isAllowedAdStageHost(String url) {
+        if (url == null || url.isEmpty()) return false;
+        try {
+            String host = Uri.parse(url).getHost();
+            if (host == null) return false;
+            host = host.toLowerCase();
+            for (String domain : SHORTENER_EXACT_DOMAINS) {
+                if (host.equals(domain) || host.endsWith("." + domain)) {
+                    return true;
+                }
+            }
+            for (String prefix : SHORTENER_PREFIX_TOKENS) {
+                if (host.startsWith(prefix) || host.contains("." + prefix)) {
+                    return true;
+                }
+            }
+            List<String> extra = dynamicAllowedAdHosts;
+            for (String domain : extra) {
+                if (host.equals(domain) || host.endsWith("." + domain)) {
+                    return true;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
+    private static boolean isBlockedAdUrl(String url, boolean isMainFrame) {
+        if (url == null || url.isEmpty()) return false;
+        try {
+            Uri uri = Uri.parse(url);
+            String host = uri.getHost();
+            if (host == null) return false;
+            host = host.toLowerCase();
+
+            if (isAllowedAdStageHost(url)) {
+                return false;
+            }
+            if (isOwnOrTrustedDownloadHost(url)) {
+                return false;
+            }
+            for (String token : AD_BLOCKED_HOST_TOKENS) {
+                if (isHostMatching(host, token)) {
+                    return true;
+                }
+            }
+            if (host.startsWith("ads.") || host.startsWith("ad.") || host.startsWith("pop.")
+                || host.startsWith("banner.") || host.startsWith("track.") || host.startsWith("analytics.")) {
+                return true;
+            }
+            String path = uri.getPath();
+            String query = uri.getQuery();
+            if (path != null && AD_ZONE_PATH_PATTERN.matcher(path).find()) {
+                return true;
+            }
+            if (!isMainFrame && query != null && AD_QUERY_PATTERN.matcher("?" + query).find()) {
+                return true;
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
+    private static WebResourceResponse emptyBlockedResponse() {
+        return new WebResourceResponse(
+            "text/plain",
+            "utf-8",
+            new java.io.ByteArrayInputStream(new byte[0])
+        );
+    }
+
+    private static final String DOWNLOAD_AD_BLOCK_JS =
+        "(function(){"
+        + "try{"
+        + "var id='imwbd-dl-adblock-css';"
+        + "if(!document.getElementById(id)){"
+        + "var s=document.createElement('style');s.id=id;"
+        + "s.textContent='ins.adsbygoogle,[id^=\"div-gpt-ad\"],[id^=\"ad_\"],[id^=\"ad-\"],[class*=\"ad-banner\"],[class*=\"ad-box\"],[class*=\"ad-container\"],[class*=\"ad-slot\"],[class*=\"popunder\"],[data-ad-slot],[data-ad-client],a[href*=\"snvhost\" i],a[href*=\"adsterra\" i],a[href*=\"propeller\" i],a[href*=\"monetag\" i],a[href*=\"directyp\" i],a[href*=\"araplhn\" i],a[href*=\"bauval\" i],a[href*=\"bancadeltempoidea\" i],a[href*=\"popads\" i],a[href*=\"popcash\" i],a[href*=\"exoclick\" i],a[href*=\"clickadu\" i],a[href*=\"hilltopads\" i],a[href*=\"admaven\" i],a[href*=\"juicyads\" i],a[href*=\"age-verif\" i],iframe[src*=\"doubleclick\" i],iframe[src*=\"googlesyndication\" i],iframe[src*=\"snvhost\" i],iframe[src*=\"pop\" i],iframe[src*=\"ads\" i],img[src*=\"snvhost\" i],div[class*=\"sponsor\" i]{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;pointer-events:none!important;overflow:hidden!important;}';"
+        + "(document.head||document.documentElement).appendChild(s);"
+        + "}"
+        + "var blockRe=/snvhost|doubleclick|googlesyndication|adsterra|propeller|monetag|directyp|araplhn|bauval|bancadeltempoidea|popads|popcash|exoclick|clickadu|hilltopads|admaven|juicyads|age[-_]?verif|\\/afu\\.php|\\/(?:4|21|22)\\/[a-f0-9]{24,}/i;"
+        + "if(!window.__imwbdOpenPatched){"
+        + "window.__imwbdOpenPatched=true;"
+        + "var origOpen=window.open;"
+        + "window.open=function(u){if(u&&blockRe.test(String(u))){return null;}return origOpen?origOpen.apply(this,arguments):null;};"
+        + "}"
+        + "document.querySelectorAll('a[href],img[src],iframe[src]').forEach(function(el){"
+        + "var v=el.getAttribute('href')||el.getAttribute('src')||'';"
+        + "if(v&&blockRe.test(v)){el.style.setProperty('display','none','important');el.style.setProperty('pointer-events','none','important');}"
+        + "});"
+        + "document.querySelectorAll('div,a,span').forEach(function(el){"
+        + "var cs=window.getComputedStyle(el);"
+        + "if(cs.position==='fixed'&&parseFloat(cs.zIndex||'0')>500&&parseFloat(cs.opacity||'1')<=0.05&&el.offsetWidth>=window.innerWidth*0.6&&el.offsetHeight>=window.innerHeight*0.6){"
+        + "el.style.setProperty('pointer-events','none','important');el.style.setProperty('display','none','important');}"
+        + "});"
+        + "}catch(e){}"
+        + "})();";
+
     private static class TabItem {
         final WebView webView;
         final String label;
+        final boolean isPopup;
+        volatile boolean allowsAds = false;
+        boolean loadedAnyValidUrl = false;
         int progress = 10;
 
         TabItem(WebView webView, String label) {
+            this(webView, label, false);
+        }
+
+        TabItem(WebView webView, String label, boolean isPopup) {
             this.webView = webView;
             this.label = label;
+            this.isPopup = isPopup;
         }
     }
 
@@ -533,12 +753,17 @@ public class IMWBDDownloadsPlugin extends Plugin {
     }
 
     private WebView createTabWebView(Activity activity, final String tabLabel) {
+        return createTabWebView(activity, tabLabel, false);
+    }
+
+    private WebView createTabWebView(Activity activity, final String tabLabel, final boolean isPopup) {
         WebView wv = new WebView(activity);
         WebSettings settings = wv.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setSupportMultipleWindows(true);
-        settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        // Prevent silent/auto background popunder windows in download link pages
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setLoadWithOverviewMode(true);
@@ -552,7 +777,7 @@ public class IMWBDDownloadsPlugin extends Plugin {
             cm.setAcceptThirdPartyCookies(wv, true);
         }
 
-        final TabItem item = new TabItem(wv, tabLabel);
+        final TabItem item = new TabItem(wv, tabLabel, isPopup);
 
         wv.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -568,12 +793,13 @@ public class IMWBDDownloadsPlugin extends Plugin {
             @Override
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
                 if (webContainer == null || resultMsg == null) return false;
+                if (!isUserGesture && !item.allowsAds) return false;
                 // Cap open tabs to prevent runaway ad spam; reuse oldest extra tab if full
                 if (tabs.size() >= MAX_TABS) {
                     closeTab(1);
                 }
                 String popupLabel = "Tab " + (nextTabNumber++);
-                WebView newWv = createTabWebView(activity, popupLabel);
+                WebView newWv = createTabWebView(activity, popupLabel, true);
                 int newIdx = tabs.size() - 1;
                 switchToTab(newIdx);
 
@@ -600,11 +826,69 @@ public class IMWBDDownloadsPlugin extends Plugin {
 
         wv.setWebViewClient(new WebViewClient() {
             @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                super.onPageStarted(view, url, favicon);
+                if (url != null && isSafeHttpUrl(url)) {
+                    // Ads stay ON on own theme and configured shorteners; turn OFF on any destination download page
+                    item.allowsAds = isAllowedAdStageHost(url);
+                }
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                try {
+                    String reqUrl = request.getUrl().toString();
+                    boolean isMain = request.isForMainFrame();
+                    // Never block resources while the user is on their own theme or ShrinkEarn/Cuty/ShrinkMe
+                    if (item.allowsAds && !isMain) {
+                        return super.shouldInterceptRequest(view, request);
+                    }
+                    if (!isMain && isBlockedAdUrl(reqUrl, false)) {
+                        return emptyBlockedResponse();
+                    }
+                    if (isMain && !item.allowsAds && isBlockedAdUrl(reqUrl, true)) {
+                        return emptyBlockedResponse();
+                    }
+                } catch (Exception ignored) {
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String nextUrl = request.getUrl().toString();
                 if (!isSafeHttpUrl(nextUrl)) {
                     // Block intent://, market://, and unknown external schemes safely
                     return true;
+                }
+                boolean nextIsAdStage = isAllowedAdStageHost(nextUrl);
+                if (!nextIsAdStage && isBlockedAdUrl(nextUrl, request.isForMainFrame())) {
+                    // Close newly spawned ad popup tab immediately so user stays on download host
+                    if (item.isPopup && !item.loadedAnyValidUrl) {
+                        activity.runOnUiThread(() -> {
+                            int idx = tabs.indexOf(item);
+                            if (idx > 0) closeTab(idx);
+                        });
+                    }
+                    return true;
+                }
+                // Block non-gesture redirects to unrelated unknown third-party sites inside destination download pages
+                if (request.isForMainFrame()
+                    && !item.allowsAds
+                    && !nextIsAdStage
+                    && !request.hasGesture()
+                    && item.loadedAnyValidUrl
+                    && !DIRECT_FILE_PATTERN.matcher(nextUrl).find()
+                    && !isOwnOrTrustedDownloadHost(nextUrl)) {
+                    try {
+                        String curUrl = view.getUrl();
+                        String curHost = curUrl != null ? Uri.parse(curUrl).getHost() : null;
+                        String nextHost = Uri.parse(nextUrl).getHost();
+                        if (curHost != null && nextHost != null && !curHost.equalsIgnoreCase(nextHost)) {
+                            return true;
+                        }
+                    } catch (Exception ignored) {
+                    }
                 }
                 if (DIRECT_FILE_PATTERN.matcher(nextUrl).find()) {
                     try {
@@ -624,7 +908,23 @@ public class IMWBDDownloadsPlugin extends Plugin {
                     }
                     return true;
                 }
+                item.allowsAds = nextIsAdStage;
+                item.loadedAnyValidUrl = true;
                 return false;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                if (url != null && isSafeHttpUrl(url)) {
+                    item.loadedAnyValidUrl = true;
+                    boolean allowHere = isAllowedAdStageHost(url);
+                    item.allowsAds = allowHere;
+                    // Never strip ads on IMWBD's theme or ShrinkEarn/Cuty/ShrinkMe shorteners
+                    if (!allowHere) {
+                        view.evaluateJavascript(DOWNLOAD_AD_BLOCK_JS, null);
+                    }
+                }
             }
         });
 
@@ -715,6 +1015,21 @@ public class IMWBDDownloadsPlugin extends Plugin {
             call.reject("Activity unavailable");
             return;
         }
+
+        List<String> parsedHosts = new ArrayList<>();
+        JSArray hostsArr = call.getArray("allowAdsHosts");
+        if (hostsArr != null) {
+            for (int i = 0; i < hostsArr.length(); i++) {
+                try {
+                    String norm = normalizeDomainToken(hostsArr.getString(i));
+                    if (!norm.isEmpty() && !parsedHosts.contains(norm)) {
+                        parsedHosts.add(norm);
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        dynamicAllowedAdHosts = parsedHosts;
 
         activity.runOnUiThread(() -> {
             dismissViewer();
@@ -862,6 +1177,9 @@ public class IMWBDDownloadsPlugin extends Plugin {
             });
 
             dialog.show();
+            if (!tabs.isEmpty()) {
+                tabs.get(0).allowsAds = isAllowedAdStageHost(url);
+            }
             mainWv.loadUrl(url);
 
             JSObject ok = new JSObject();

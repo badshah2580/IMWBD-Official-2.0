@@ -1,4 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { getCachedAppAds, parseShortenerDomains } from './appAds.ts';
 
 export type DownloadStatus =
   | 'queued'
@@ -33,7 +34,7 @@ export interface ViewerState {
 export interface DesktopDownloadsBridge {
   isElectron: boolean;
   platform: string;
-  openDownloadLink?: (payload: { url: string; title: string }) => Promise<void>;
+  openDownloadLink?: (payload: { url: string; title: string; allowAdsHosts?: string[] }) => Promise<void>;
   startDownload?: (payload: { url: string; title: string; filename?: string }) => Promise<{ id: string }>;
   pauseDownload?: (id: string) => Promise<void>;
   resumeDownload?: (id: string) => Promise<void>;
@@ -47,7 +48,7 @@ export interface DesktopDownloadsBridge {
 }
 
 interface IMWBDDownloadsPlugin {
-  openViewer(options: { url: string; title: string }): Promise<{ ok: boolean }>;
+  openViewer(options: { url: string; title: string; allowAdsHosts?: string[] }): Promise<{ ok: boolean }>;
   closeViewer(): Promise<void>;
   startDownload(options: {
     url: string;
@@ -339,18 +340,19 @@ export async function openInAppViewer(url: string, title: string): Promise<void>
   if (!isSafeHttpUrl(url)) return;
   const cleanTitle = (title || 'IMWBD Admin').trim();
   const mode = getDownloadPlatformMode();
+  const allowAdsHosts = parseShortenerDomains(getCachedAppAds().shortenerDomains);
 
   if (mode === 'electron') {
     const desktop = getDesktopBridge();
     if (desktop?.openDownloadLink) {
-      await desktop.openDownloadLink({ url, title: cleanTitle });
+      await desktop.openDownloadLink({ url, title: cleanTitle, allowAdsHosts });
       return;
     }
   }
 
   if (mode === 'android') {
     try {
-      await AndroidDownloads.openViewer({ url, title: cleanTitle });
+      await AndroidDownloads.openViewer({ url, title: cleanTitle, allowAdsHosts });
       return;
     } catch {
       // fall through to web modal
@@ -365,6 +367,7 @@ export async function handleInAppDownloadLink(url: string, title: string): Promi
   if (!isSafeHttpUrl(url)) return;
   const cleanTitle = (title || 'Download').trim();
   const mode = getDownloadPlatformMode();
+  const allowAdsHosts = parseShortenerDomains(getCachedAppAds().shortenerDomains);
 
   if (mode === 'electron') {
     const desktop = getDesktopBridge();
@@ -379,7 +382,7 @@ export async function handleInAppDownloadLink(url: string, title: string): Promi
       return;
     }
     if (desktop.openDownloadLink) {
-      await desktop.openDownloadLink({ url, title: cleanTitle });
+      await desktop.openDownloadLink({ url, title: cleanTitle, allowAdsHosts });
       return;
     }
   }
@@ -396,7 +399,7 @@ export async function handleInAppDownloadLink(url: string, title: string): Promi
         openDownloadsHandler?.();
         return;
       }
-      await AndroidDownloads.openViewer({ url, title: cleanTitle });
+      await AndroidDownloads.openViewer({ url, title: cleanTitle, allowAdsHosts });
       return;
     } catch {
       // Fall through to in-app web modal if native call unavailable

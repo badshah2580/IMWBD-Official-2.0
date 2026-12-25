@@ -1589,6 +1589,7 @@ export async function nativeSaveAppAds(
     step2Link: payload.step2Link,
     step3Code: payload.step3Code,
     step3Link: payload.step3Link,
+    shortenerDomains: payload.shortenerDomains,
     updatedAt: payload.updatedAt,
   });
 }

@@ -25,6 +25,7 @@ if (!APP_ADS_FILE.startsWith(DATA_DIR + path.sep)) {
 
 const MAX_CODE_LEN = 30_000;
 const MAX_LINK_LEN = 2_000;
+const MAX_DOMAINS_LEN = 4_000;
 
 function sanitizeLink(raw: unknown): string {
   if (typeof raw !== 'string') return '';
@@ -62,6 +63,10 @@ function normalizeConfig(raw: unknown): AppAdsConfig {
     step2Link: sanitizeLink(obj.step2Link),
     step3Code: sanitizeCode(obj.step3Code),
     step3Link: sanitizeLink(obj.step3Link),
+    shortenerDomains:
+      typeof obj.shortenerDomains === 'string'
+        ? obj.shortenerDomains.trim().slice(0, MAX_DOMAINS_LEN)
+        : '',
     updatedAt:
       typeof obj.updatedAt === 'number' && Number.isFinite(obj.updatedAt) ? obj.updatedAt : 0,
   };
@@ -116,14 +121,17 @@ async function fetchWpAppAds(): Promise<AppAdsConfig | null> {
 
 export async function handleGetAppAds(_req: Request, res: Response): Promise<void> {
   res.setHeader('Cache-Control', 'no-store');
+  const cached = await readAppAds();
   const remote = await fetchWpAppAds();
   if (remote) {
+    if (!remote.shortenerDomains && cached.shortenerDomains) {
+      remote.shortenerDomains = cached.shortenerDomains;
+    }
     await writeAppAds(remote).catch(() => {});
     res.json(remote);
     return;
   }
-  const fallback = await readAppAds();
-  res.json(fallback);
+  res.json(cached);
 }
 
 export async function handleSaveAppAds(req: Request, res: Response): Promise<void> {
@@ -178,6 +186,15 @@ export async function handleSaveAppAds(req: Request, res: Response): Promise<voi
       : next;
 
   const finalCfg = normalizeConfig(candidate);
+  if (
+    !(
+      candidate &&
+      typeof candidate === 'object' &&
+      'shortenerDomains' in (candidate as Record<string, unknown>)
+    )
+  ) {
+    finalCfg.shortenerDomains = next.shortenerDomains;
+  }
   await writeAppAds(finalCfg).catch(() => {});
   res.json({ ok: true, config: finalCfg });
 }

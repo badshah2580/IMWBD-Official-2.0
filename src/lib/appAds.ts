@@ -8,6 +8,31 @@ const API_BASE = (import.meta.env.VITE_API_BASE || '').trim().replace(/\/$/, '')
 
 const MAX_CODE_LEN = 30_000;
 const MAX_LINK_LEN = 2_000;
+const MAX_DOMAINS_LEN = 4_000;
+
+export function parseShortenerDomains(raw: string): string[] {
+  if (!raw) return [];
+  const parts = raw.split(/[\s,;]+/);
+  const seen = new Set<string>();
+  for (const part of parts) {
+    let token = part.trim().toLowerCase();
+    if (!token) continue;
+    token = token.replace(/^\*\./, '');
+    if (/^https?:\/\//i.test(token)) {
+      try {
+        token = new URL(token).hostname.toLowerCase();
+      } catch {
+        continue;
+      }
+    } else {
+      token = token.split('/')[0].split('?')[0].split('#')[0].split(':')[0];
+    }
+    token = token.replace(/^www\./, '').replace(/^\.+|\.+$/g, '');
+    if (!token || !token.includes('.') || /[^a-z0-9.-]/.test(token)) continue;
+    seen.add(token);
+  }
+  return Array.from(seen);
+}
 
 export function sanitizeHttpUrl(raw: string): string {
   const trimmed = (raw || '').trim();
@@ -55,6 +80,7 @@ export function normalizeAppAdsConfig(raw: unknown): AppAdsConfig {
     step2Link: sanitizeHttpUrl(str('step2Link', MAX_LINK_LEN)),
     step3Code: str('step3Code', MAX_CODE_LEN),
     step3Link: sanitizeHttpUrl(str('step3Link', MAX_LINK_LEN)),
+    shortenerDomains: str('shortenerDomains', MAX_DOMAINS_LEN),
     updatedAt: typeof obj.updatedAt === 'number' && Number.isFinite(obj.updatedAt) ? obj.updatedAt : 0,
   };
 }
@@ -110,10 +136,20 @@ function useNativeDirect(): boolean {
 
 export async function fetchAppAds(): Promise<AppAdsConfig> {
   const cached = getCachedAppAds();
+  const mergeDomains = (raw: unknown): AppAdsConfig => {
+    const normalized = normalizeAppAdsConfig(raw);
+    const hasRemoteDomains =
+      raw && typeof raw === 'object' && 'shortenerDomains' in (raw as Record<string, unknown>);
+    if (!hasRemoteDomains && cached.shortenerDomains) {
+      normalized.shortenerDomains = cached.shortenerDomains;
+    }
+    return normalized;
+  };
+
   if (useNativeDirect()) {
     const data = await nativeGetAppAds();
     if (!data) return cached;
-    const normalized = normalizeAppAdsConfig(data);
+    const normalized = mergeDomains(data);
     setCachedAppAds(normalized);
     return normalized;
   }
@@ -128,7 +164,7 @@ export async function fetchAppAds(): Promise<AppAdsConfig> {
     const ct = (res.headers.get('content-type') || '').toLowerCase();
     if (!ct.includes('application/json')) return cached;
     const data = await res.json();
-    const normalized = normalizeAppAdsConfig(data);
+    const normalized = mergeDomains(data);
     setCachedAppAds(normalized);
     return normalized;
   } catch {
@@ -153,6 +189,15 @@ export async function saveAppAds(
             : normalized
         : normalized;
     const finalCfg = normalizeAppAdsConfig(candidate);
+    if (
+      !(
+        candidate &&
+        typeof candidate === 'object' &&
+        'shortenerDomains' in (candidate as Record<string, unknown>)
+      )
+    ) {
+      finalCfg.shortenerDomains = normalized.shortenerDomains;
+    }
     setCachedAppAds(finalCfg);
     return { config: finalCfg, savedToServer: true };
   }
@@ -187,7 +232,17 @@ export async function saveAppAds(
   }
 
   const savedJson = await res.json().catch(() => normalized);
-  const finalCfg = normalizeAppAdsConfig(savedJson?.config ?? savedJson);
+  const candidate = savedJson?.config ?? savedJson;
+  const finalCfg = normalizeAppAdsConfig(candidate);
+  if (
+    !(
+      candidate &&
+      typeof candidate === 'object' &&
+      'shortenerDomains' in (candidate as Record<string, unknown>)
+    )
+  ) {
+    finalCfg.shortenerDomains = normalized.shortenerDomains;
+  }
   setCachedAppAds(finalCfg);
   return { config: finalCfg, savedToServer: true };
 }
