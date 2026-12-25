@@ -320,14 +320,27 @@ export const AppAdGateModal: React.FC<AppAdGateModalProps> = ({
       </span>
     </a>
   ) : (
-    <iframe
-      key={step.key}
-      title={step.label}
-      srcDoc={adSrcDoc}
-      sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms"
-      referrerPolicy="strict-origin-when-cross-origin"
-      className="w-full h-[300px] sm:h-[340px] border-0 bg-transparent [color-scheme:light] dark:[color-scheme:dark]"
-    />
+    <div className="w-full h-full flex flex-col">
+      <iframe
+        key={step.key}
+        title={step.label}
+        srcDoc={adSrcDoc}
+        sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms"
+        referrerPolicy="strict-origin-when-cross-origin"
+        className="w-full h-[300px] sm:h-[340px] border-0 bg-transparent [color-scheme:light] dark:[color-scheme:dark]"
+      />
+      {safeBannerLink && (
+        <a
+          href={safeBannerLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-center gap-2 min-h-[42px] px-4 bg-[var(--bg-surface-2)] border-t border-[var(--border-subtle)] text-xs font-semibold text-[#00b7ba] hover:bg-[var(--bg-surface-3)] transition-colors"
+        >
+          <span>Visit Sponsor</span>
+          <ExternalLink className="w-3.5 h-3.5" />
+        </a>
+      )}
+    </div>
   );
 
   const primaryActionLabel =
