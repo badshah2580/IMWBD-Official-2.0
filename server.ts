@@ -1470,6 +1470,95 @@ async function startServer() {
     }
   });
 
+  app.post('/api/imwbd/request/submit', async (req, res) => {
+    const title = typeof req.body?.title === 'string'
+      ? req.body.title.trim().replace(/\s+/g, ' ').slice(0, 120)
+      : '';
+    const kind = req.body?.kind === 'tvshows' ? 'tvshows' : 'movies';
+    const rawTs = Number(req.body?.ts || 0);
+    const ts = Number.isFinite(rawTs) && rawTs > 0 ? Math.floor(rawTs) : Date.now() - 2500;
+
+    if (title.length < 2) {
+      return res.status(400).json({ error: 'Please type the name of the movie or series.' });
+    }
+
+    try {
+      const form = new URLSearchParams({
+        action: 'imwbd_req_submit',
+        t: title,
+        k: kind,
+        hp: '',
+        ts: String(ts),
+      });
+      const wpRes = await fetch(`${SITE_BASE}/wp-admin/admin-ajax.php`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Cookie: 'hc_js_gate=1',
+          'User-Agent': 'IMWBD-App/2.0',
+        },
+        body: form.toString(),
+      });
+      const json = (await wpRes.json().catch(() => null)) as {
+        success?: boolean;
+        data?: {
+          state?: string;
+          id?: number;
+          t?: string;
+          url?: string;
+          title?: string;
+          msg?: string;
+        };
+      } | null;
+      if (!json || !json.success || !json.data) {
+        return res.status(400).json({ error: json?.data?.msg || 'Could not submit request. Please try again.' });
+      }
+      return res.json(json.data);
+    } catch {
+      return res.status(502).json({ error: 'Unable to reach IMWBD right now. Please try again.' });
+    }
+  });
+
+  app.post('/api/imwbd/request/status', async (req, res) => {
+    const id = Math.floor(Number(req.body?.id || 0));
+    const token = typeof req.body?.token === 'string' ? req.body.token.trim().slice(0, 32) : '';
+
+    if (!Number.isInteger(id) || id <= 0 || !token) {
+      return res.status(400).json({ error: 'Unknown request.' });
+    }
+
+    try {
+      const form = new URLSearchParams({
+        action: 'imwbd_req_status',
+        id: String(id),
+        t: token,
+      });
+      const wpRes = await fetch(`${SITE_BASE}/wp-admin/admin-ajax.php`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Cookie: 'hc_js_gate=1',
+          'User-Agent': 'IMWBD-App/2.0',
+        },
+        body: form.toString(),
+      });
+      const json = (await wpRes.json().catch(() => null)) as {
+        success?: boolean;
+        data?: {
+          state?: string;
+          url?: string;
+          msg?: string;
+        };
+      } | null;
+      if (!json || !json.success || !json.data) {
+        return res.status(400).json({ error: json?.data?.msg || 'Unknown request.' });
+      }
+      return res.json(json.data);
+    } catch {
+      return res.status(502).json({ error: 'Unable to check request status right now.' });
+    }
+  });
+
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'API endpoint not found.' });
   });

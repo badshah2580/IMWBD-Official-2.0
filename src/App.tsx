@@ -7,6 +7,7 @@ import {
   Home,
   LayoutGrid,
   Mail,
+  MessageSquarePlus,
   RefreshCw,
   Search,
   Settings,
@@ -27,6 +28,7 @@ import { InAppDownloadModal } from './components/InAppDownloadModal.tsx';
 import { LibraryView } from './components/LibraryView.tsx';
 import { OfflineIndicator } from './components/OfflineIndicator.tsx';
 import { CardLoadingContext, getCardKey, PosterCardSkeleton } from './components/PosterCard.tsx';
+import { RequestView } from './components/RequestView.tsx';
 import { SearchView } from './components/SearchView.tsx';
 import { SettingsView } from './components/SettingsView.tsx';
 import { getConfig, getHome, getItemDetail, getTaxonomies } from './lib/api.ts';
@@ -71,6 +73,7 @@ type NavTab =
   | 'tvshows'
   | 'anime'
   | 'search'
+  | 'request'
   | 'library'
   | 'downloads'
   | 'settings'
@@ -568,6 +571,7 @@ export default function App() {
                 ['tvshows', 'Series'],
                 ...(hasAnime ? [['anime', config?.anime.title || 'Anime']] : []),
                 ['all', 'A–Z'],
+                ['request', 'Request'],
               ] as Array<[NavTab, string]>
             ).map(([tabId, label]) => {
               const isActive = !selectedCard && activeTab === tabId;
@@ -770,9 +774,20 @@ export default function App() {
           )}
           <button
             type="button"
+            aria-label="Request"
+            title="Request"
+            onClick={() => handleTabChange('request')}
+            className={`min-h-[44px] min-w-[36px] flex items-center justify-center rounded-xl cursor-pointer ${
+              activeTab === 'request' && !selectedCard ? 'text-[#00b7ba]' : 'text-[var(--text-primary)]'
+            }`}
+          >
+            <MessageSquarePlus className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
             aria-label="Settings"
             onClick={() => handleTabChange('settings')}
-            className={`min-h-[44px] min-w-[40px] flex items-center justify-center rounded-xl cursor-pointer ${
+            className={`min-h-[44px] min-w-[36px] flex items-center justify-center rounded-xl cursor-pointer ${
               activeTab === 'settings' && !selectedCard ? 'text-[#00b7ba]' : 'text-[var(--text-primary)]'
             }`}
           >
@@ -1048,6 +1063,8 @@ export default function App() {
           />
         ) : activeTab === 'search' ? (
           <SearchView onSelect={handleSelectCard} />
+        ) : activeTab === 'request' ? (
+          <RequestView config={config} onSelect={handleSelectCard} />
         ) : activeTab === 'library' ? (
           <LibraryView onSelect={handleSelectCard} />
         ) : activeTab === 'downloads' ? (

@@ -1594,3 +1594,84 @@ export async function nativeSaveAppAds(
   });
 }
 
+export interface WpRequestSubmitResponse {
+  state: 'exists' | 'pending';
+  id?: number;
+  t?: string;
+  url?: string;
+  title?: string;
+  msg?: string;
+}
+
+export interface WpRequestStatusResponse {
+  state: 'pending' | 'done' | 'failed';
+  url?: string;
+  msg?: string;
+}
+
+export async function nativeSubmitMovieRequest(payload: {
+  title: string;
+  kind: 'movies' | 'tvshows';
+  ts: number;
+}): Promise<WpRequestSubmitResponse> {
+  const form = new URLSearchParams({
+    action: 'imwbd_req_submit',
+    t: payload.title.trim().replace(/\s+/g, ' ').slice(0, 120),
+    k: payload.kind === 'tvshows' ? 'tvshows' : 'movies',
+    hp: '',
+    ts: String(Math.floor(payload.ts)),
+  });
+  const res = await CapacitorHttp.request({
+    url: `${SITE_BASE}/wp-admin/admin-ajax.php`,
+    method: 'POST',
+    connectTimeout: 10000,
+    readTimeout: 12000,
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'User-Agent': 'IMWBD-App/2.0',
+      Accept: 'application/json',
+      Cookie: 'hc_js_gate=1',
+    },
+    data: form.toString(),
+  });
+  const parsed = parseJsonData<{ success?: boolean; data?: WpRequestSubmitResponse & { msg?: string } } | null>(
+    res,
+    null,
+  );
+  if (!parsed || !parsed.success || !parsed.data) {
+    throw new Error(parsed?.data?.msg || 'Could not submit request. Please try again.');
+  }
+  return parsed.data;
+}
+
+export async function nativeCheckMovieRequestStatus(payload: {
+  id: number;
+  token: string;
+}): Promise<WpRequestStatusResponse> {
+  const form = new URLSearchParams({
+    action: 'imwbd_req_status',
+    id: String(Math.floor(payload.id)),
+    t: payload.token.trim(),
+  });
+  const res = await CapacitorHttp.request({
+    url: `${SITE_BASE}/wp-admin/admin-ajax.php`,
+    method: 'POST',
+    connectTimeout: 10000,
+    readTimeout: 12000,
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'User-Agent': 'IMWBD-App/2.0',
+      Accept: 'application/json',
+      Cookie: 'hc_js_gate=1',
+    },
+    data: form.toString(),
+  });
+  const parsed = parseJsonData<{ success?: boolean; data?: WpRequestStatusResponse & { msg?: string } } | null>(
+    res,
+    null,
+  );
+  if (!parsed || !parsed.success || !parsed.data) {
+    throw new Error(parsed?.data?.msg || 'Unknown request.');
+  }
+  return parsed.data;
+}

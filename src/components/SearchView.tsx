@@ -9,6 +9,7 @@ import {
 } from '../lib/storage.ts';
 import type { CardItem } from '../types/imwbd.ts';
 import { PosterCard, PosterCardSkeleton } from './PosterCard.tsx';
+import { RequestFormCard } from './RequestView.tsx';
 
 interface SearchViewProps {
   onSelect: (item: CardItem) => void;
@@ -149,11 +150,16 @@ export const SearchView: React.FC<SearchViewProps> = ({ onSelect }) => {
           ))}
         </div>
       ) : results.length === 0 ? (
-        <div className="p-10 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center">
-          <p className="text-base font-semibold text-[var(--text-primary)]">
-            No matches for &ldquo;{debouncedQuery}&rdquo;
-          </p>
-          <p className="text-sm text-[var(--text-muted)] mt-1">Check spelling or try a shorter title.</p>
+        <div className="space-y-5">
+          <div className="p-6 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center max-w-2xl mx-auto">
+            <p className="text-base font-semibold text-[var(--text-primary)]">
+              No matches for &ldquo;{debouncedQuery}&rdquo;
+            </p>
+            <p className="text-sm text-[var(--text-muted)] mt-1">
+              Check spelling, try a shorter title, or request it below.
+            </p>
+          </div>
+          <RequestFormCard compact initialQuery={debouncedQuery} onOpenCard={onSelect} />
         </div>
       ) : (
         <div className="space-y-3">
