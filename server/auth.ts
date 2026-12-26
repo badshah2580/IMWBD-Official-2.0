@@ -10,7 +10,7 @@ const resolvedDir =
     ? __dirname
     : path.dirname(fileURLToPath(import.meta.url));
 
-const SITE_BASE = 'https://imwbd.zhlaundry.com';
+const SITE_BASE = 'https://imwbd.xyz';
 const DATA_DIR = process.env.IMWBD_DATA_DIR
   ? path.resolve(process.env.IMWBD_DATA_DIR)
   : path.resolve(resolvedDir, '..', '.data');

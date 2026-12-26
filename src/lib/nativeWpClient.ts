@@ -23,7 +23,7 @@ import type { AppAdsConfig } from '../types/appAds.ts';
 import type { CcConfig } from '../types/controlCenter.ts';
 import { normalizePrimaryDetail, sortLinksLikeTheme } from './detailNormalize.ts';
 
-const SITE_BASE = 'https://imwbd.zhlaundry.com';
+const SITE_BASE = 'https://imwbd.xyz';
 const API_V1 = `${SITE_BASE}/wp-json/imwbd/v1`;
 const WP_V2 = `${SITE_BASE}/wp-json/wp/v2`;
 const LOCAL_USERS_KEY = 'imwbd_native_users_v1';

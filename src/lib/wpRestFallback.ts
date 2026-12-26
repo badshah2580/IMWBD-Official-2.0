@@ -14,7 +14,7 @@ import type {
 } from '../types/imwbd.ts';
 import { normalizePrimaryDetail } from './detailNormalize.ts';
 
-const SITE_BASE = 'https://imwbd.zhlaundry.com';
+const SITE_BASE = 'https://imwbd.xyz';
 const API_V1 = `${SITE_BASE}/wp-json/imwbd/v1`;
 const WP_V2 = `${SITE_BASE}/wp-json/wp/v2`;
 

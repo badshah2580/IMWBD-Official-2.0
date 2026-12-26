@@ -39,7 +39,7 @@ const resolvedDir =
     ? __dirname
     : path.dirname(fileURLToPath(import.meta.url));
 
-const SITE_BASE = 'https://imwbd.zhlaundry.com';
+const SITE_BASE = 'https://imwbd.xyz';
 const API_V1 = `${SITE_BASE}/wp-json/imwbd/v1`;
 const WP_V2 = `${SITE_BASE}/wp-json/wp/v2`;
 const CACHE_TTL_MS = 60_000;

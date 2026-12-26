@@ -72,7 +72,7 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* ---------- IMWBD motion & polish layer (from imwbd.zhlaundry.com) ---------- */
+/* ---------- IMWBD motion & polish layer (from imwbd.xyz) ---------- */
 @keyframes imwbdUpIn {
   from {
     opacity: 0;

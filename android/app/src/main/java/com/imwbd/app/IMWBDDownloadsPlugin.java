@@ -154,7 +154,7 @@ public class IMWBDDownloadsPlugin extends Plugin {
     );
 
     private static final String[] DOWNLOAD_WHITELIST_HOSTS = new String[] {
-        "zhlaundry.com", "challenges.cloudflare.com", "hcaptcha.com",
+        "imwbd.xyz", "challenges.cloudflare.com", "hcaptcha.com",
         "recaptcha.net", "gstatic.com", "accounts.google.com",
         "drive.google.com", "drive.usercontent.google.com", "googleusercontent.com",
         "hubdrive.", "hubcloud.", "hubcdn.", "gdflix.", "vcloud.",
@@ -195,7 +195,7 @@ public class IMWBDDownloadsPlugin extends Plugin {
     }
 
     private static final String[] SHORTENER_EXACT_DOMAINS = new String[] {
-        "zhlaundry.com", "cuty.io", "cuty.link", "cuty.me", "cuty.to", "cutyion.com"
+        "imwbd.xyz", "cuty.io", "cuty.link", "cuty.me", "cuty.to", "cutyion.com"
     };
 
     private static final String[] SHORTENER_PREFIX_TOKENS = new String[] {

@@ -7,7 +7,7 @@ import type {
   ServerSource,
 } from '../types/imwbd.ts';
 
-const SITE_BASE = 'https://imwbd.zhlaundry.com';
+const SITE_BASE = 'https://imwbd.xyz';
 
 export const DEFAULT_IFRAME_SANDBOX =
   'allow-scripts allow-same-origin allow-forms allow-presentation';

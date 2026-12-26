@@ -6,7 +6,7 @@ import { DEFAULT_APP_ADS, type AppAdsConfig } from '../src/types/appAds.ts';
 import { fetchWithTimeout, getWpSessionByAuthHeader } from './auth.ts';
 import { executeCcAction } from './controlCenter.ts';
 
-const SITE_BASE = 'https://imwbd.zhlaundry.com';
+const SITE_BASE = 'https://imwbd.xyz';
 const WP_APP_ADS_URL = `${SITE_BASE}/wp-json/imwbd/v1/app-ads`;
 
 const resolvedDir =

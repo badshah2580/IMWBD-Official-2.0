@@ -419,7 +419,7 @@ interface ImwbdApi {
     suspend fun getConfig(): ConfigResponse
 
     companion object {
-        private const val BASE_URL = "https://imwbd.zhlaundry.com/wp-json/imwbd/v1/"
+        private const val BASE_URL = "https://imwbd.xyz/wp-json/imwbd/v1/"
 
         private val json = Json {
             ignoreUnknownKeys = true

@@ -330,7 +330,7 @@ const DL_AD_QUERY_RE =
   /(?:^|[?&])(?:zoneid|bannerid|popunder|clickid|campaign_id|ad_unit)=/i;
 
 const DL_TRUSTED_HOSTS = [
-  'zhlaundry.com', 'challenges.cloudflare.com', 'hcaptcha.com',
+  'imwbd.xyz', 'challenges.cloudflare.com', 'hcaptcha.com',
   'recaptcha.net', 'gstatic.com', 'accounts.google.com',
   'drive.google.com', 'drive.usercontent.google.com', 'googleusercontent.com',
   'hubdrive.', 'hubcloud.', 'hubcdn.', 'gdflix.', 'vcloud.',
@@ -339,7 +339,7 @@ const DL_TRUSTED_HOSTS = [
 ];
 
 const DL_SHORTENER_EXACT_DOMAINS = [
-  'zhlaundry.com', 'cuty.io', 'cuty.link', 'cuty.me', 'cuty.to', 'cutyion.com',
+  'imwbd.xyz', 'cuty.io', 'cuty.link', 'cuty.me', 'cuty.to', 'cutyion.com',
 ];
 
 const DL_SHORTENER_PREFIX_TOKENS = ['shrinkearn.', 'shrinkme.'];

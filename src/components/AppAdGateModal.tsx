@@ -16,7 +16,7 @@ interface AppAdGateModalProps {
 
 type AdFrameSlot = 'interstitial' | 'step1' | 'step2' | 'step3';
 
-const REMOTE_AD_FRAME_BASE = 'https://imwbd.zhlaundry.com/';
+const REMOTE_AD_FRAME_BASE = 'https://imwbd.xyz/';
 
 interface AdStep {
   key: string;
@@ -44,7 +44,7 @@ function buildAdDocument(rawCode: string, theme: 'dark' | 'light'): string {
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="color-scheme" content="${theme}" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<base href="https://imwbd.zhlaundry.com/" target="_blank" />
+<base href="https://imwbd.xyz/" target="_blank" />
 <style>
   * { box-sizing: border-box; }
   html, body {
