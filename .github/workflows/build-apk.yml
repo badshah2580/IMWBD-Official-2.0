@@ -7,9 +7,39 @@ on:
       - master
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
+  create-release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - name: Set release tag
+        id: meta
+        run: echo "tag=v2.0.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - name: Create release if missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          if ! gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --repo "${{ github.repository }}" \
+              --target "${{ github.sha }}" \
+              --title "IMWBD ${TAG}" \
+              --notes "Automated Android APK & Windows EXE build (run #${{ github.run_number }})." \
+              --latest
+          else
+            echo "Release ${TAG} already exists; reusing it for updated assets."
+          fi
+
   build-apk:
     name: Build IMWBD Android APK
+    needs: create-release
     runs-on: ubuntu-latest
 
     steps:
@@ -96,15 +126,22 @@ jobs:
             cp "$APK_PATH" "../dist-apk/IMWBD-v${ANDROID_VERSION_NAME}-debug.apk"
           fi
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: IMWBD-APK
-          path: dist-apk/*.apk
-          if-no-files-found: error
+      - name: Upload APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.create-release.outputs.tag }}
+        run: |
+          shopt -s nullglob
+          FILES=(dist-apk/*.apk)
+          if [ ${#FILES[@]} -eq 0 ]; then
+            echo "No APK files found in dist-apk/"
+            exit 1
+          fi
+          gh release upload "$TAG" "${FILES[@]}" --repo "${{ github.repository }}" --clobber
 
   build-exe:
     name: Build IMWBD Windows EXE
+    needs: create-release
     runs-on: windows-latest
 
     steps:
@@ -139,9 +176,16 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx electron-builder --win --x64 --config electron-builder.json --publish never
 
-      - name: Upload Windows EXE artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: IMWBD-Windows-EXE
-          path: dist-exe/*.exe
-          if-no-files-found: error
+      - name: Upload Windows EXE to GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.create-release.outputs.tag }}
+        run: |
+          shopt -s nullglob
+          FILES=(dist-exe/*.exe)
+          if [ ${#FILES[@]} -eq 0 ]; then
+            echo "No EXE files found in dist-exe/"
+            exit 1
+          fi
+          gh release upload "$TAG" "${FILES[@]}" --repo "${{ github.repository }}" --clobber
