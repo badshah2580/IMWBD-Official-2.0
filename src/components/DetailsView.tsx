@@ -11,7 +11,6 @@ import {
   Copy,
   Download,
   Film,
-  Maximize,
   MessageSquare,
   Minimize,
   Package,
@@ -34,6 +33,7 @@ import type {
   AuthUser,
   CardItem,
   CommentItem,
+  ConfigResponse,
   DownloadLink,
   EpisodeItem,
   ItemDetail,
@@ -45,6 +45,40 @@ import type { AppAdsConfig } from '../types/appAds.ts';
 import { AppAdGateModal } from './AppAdGateModal.tsx';
 import { HorizontalRow } from './HorizontalRow.tsx';
 import { PlayerOverlay } from './PlayerOverlay.tsx';
+import {
+  buildVideoFilterCss,
+  computeIframeScaleStyle,
+  loadVideoFilters,
+  nextVideoScaleMode,
+  normalizeVideoFilters,
+  VideoFilterButton,
+  VideoScaleButton,
+  type VideoFilterState,
+  type VideoScaleMode,
+} from './VideoFilterControl.tsx';
+
+const INITIAL_VISIBLE_EPISODES = 8;
+const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+function parseReferenceDateMs(airDate?: string, fallbackDate?: string): number | null {
+  const candidates = [airDate, fallbackDate];
+  for (const raw of candidates) {
+    const trimmed = (raw || '').trim();
+    if (!trimmed) continue;
+    const normalized = /^\d{4}-\d{2}-\d{2}$/.test(trimmed)
+      ? `${trimmed}T00:00:00Z`
+      : trimmed;
+    const ms = Date.parse(normalized);
+    if (Number.isFinite(ms)) return ms;
+  }
+  return null;
+}
+
+function getLatestEpisodeBadge(airDate?: string, fallbackDate?: string): 'NEW' | 'END' {
+  const ts = parseReferenceDateMs(airDate, fallbackDate);
+  if (ts === null) return 'NEW';
+  return Date.now() - ts > ONE_WEEK_MS ? 'END' : 'NEW';
+}
 
 interface DetailsViewProps {
   card: CardItem;
@@ -53,6 +87,7 @@ interface DetailsViewProps {
   authUser: AuthUser | null;
   authToken: string | null;
   appAds?: AppAdsConfig | null;
+  playerPicture?: ConfigResponse['player_picture'];
   onBack: () => void;
   onSelectCard: (item: CardItem) => void;
   onBrowseGenre: (slug: string) => void;
@@ -127,6 +162,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
   authUser,
   authToken,
   appAds,
+  playerPicture,
   onBack,
   onSelectCard,
   onBrowseGenre,
@@ -159,11 +195,23 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
   const [selectedEpisodeNum, setSelectedEpisodeNum] = useState<number | null>(
     initialPlayback?.episodeNum ?? null,
   );
-  const [episodeSortOrder, setEpisodeSortOrder] = useState<'oldest' | 'newest'>('oldest');
+  const [episodeSortOrder, setEpisodeSortOrder] = useState<'oldest' | 'newest'>('newest');
+  const [episodesExpanded, setEpisodesExpanded] = useState(false);
   const [expandedOverview, setExpandedOverview] = useState<Record<string, boolean>>({});
   const [isInlineFullscreen, setIsInlineFullscreen] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
+  const pictureEnabled = playerPicture?.enabled !== false;
+  const pictureDefaults = useMemo(
+    () => normalizeVideoFilters(playerPicture),
+    [playerPicture],
+  );
+  const [videoFilters, setVideoFilters] = useState<VideoFilterState>(() =>
+    loadVideoFilters(playerPicture),
+  );
+  const [videoScaleMode, setVideoScaleMode] = useState<VideoScaleMode>('fit');
+  const [playerBoxSize, setPlayerBoxSize] = useState({ width: 0, height: 0 });
   const inlinePlayerRef = useRef<HTMLDivElement>(null);
+  const playerStageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   // Comments state
@@ -257,6 +305,17 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
   }, []);
 
   useEffect(() => {
+    const el = playerStageRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (rect) setPlayerBoxSize({ width: rect.width, height: rect.height });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [loading, activeServer?.url, isInlineFullscreen]);
+
+  useEffect(() => {
     let cancelled = false;
 
     const applyResolvedDetail = (res: ItemDetail) => {
@@ -264,7 +323,8 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
       setSaved(isInWatchlist(res.id));
       const { seasonNum, initialSrv, episodeNum } = resolveInitialPlayback(res, preferredServer);
       setActiveSeason(seasonNum);
-      setEpisodeSortOrder('oldest');
+      setEpisodeSortOrder('newest');
+      setEpisodesExpanded(false);
       setExpandedOverview({});
       setActiveServer(initialSrv);
       setSelectedEpisodeNum(episodeNum);
@@ -325,10 +385,26 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
   const savedHistory = item ? getHistory().find((h) => h.id === item.id) : undefined;
   const playerSandbox = sanitizeIframeSandbox(item?.player?.sandbox);
   const playerReferrer = sanitizeIframeReferrer(item?.player?.referrer);
+  const isImwbdPlayWrapper = Boolean(
+    activeServer?.url && /[?&]imwbd_play=/i.test(activeServer.url),
+  );
   const isDirectVideo = Boolean(
     activeServer?.url &&
-      !/[?&]imwbd_play=/i.test(activeServer.url) &&
+      !isImwbdPlayWrapper &&
       /\.(mp4|m3u8|webm)(\?.*)?$/i.test(activeServer.url),
+  );
+  const showAppPlayerControls = !(isImwbdPlayWrapper && playerPicture?.in_player_controls);
+  const videoFilterCss = buildVideoFilterCss(videoFilters);
+  const videoObjectFitClass =
+    videoScaleMode === 'fill'
+      ? 'object-cover'
+      : videoScaleMode === 'stretch'
+        ? 'object-fill'
+        : 'object-contain';
+  const iframeScaleStyle = computeIframeScaleStyle(
+    videoScaleMode,
+    playerBoxSize.width,
+    playerBoxSize.height,
   );
 
   useEffect(() => {
@@ -488,6 +564,34 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
     }
     return sortedEpisodes[0];
   }, [sortedEpisodes, selectedEpisodeNum]);
+
+  const latestSeasonNumber = useMemo(() => {
+    const seasons = item?.seasons || [];
+    if (seasons.length === 0) return -1;
+    return Math.max(...seasons.map((s) => s.season));
+  }, [item]);
+
+  const latestEpisodeMeta = useMemo(() => {
+    if (!currentSeason || currentSeason.episodes.length === 0) {
+      return { epNum: -1, badge: 'NEW' as 'NEW' | 'END' };
+    }
+    const highest = currentSeason.episodes.reduce((best, cur) =>
+      cur.episode > best.episode ? cur : best,
+    );
+    return {
+      epNum: highest.episode,
+      badge: getLatestEpisodeBadge(highest.air_date, item?.date),
+    };
+  }, [currentSeason, item?.date]);
+
+  const visibleEpisodes = useMemo(() => {
+    if (episodesExpanded || sortedEpisodes.length <= INITIAL_VISIBLE_EPISODES) {
+      return sortedEpisodes;
+    }
+    return sortedEpisodes.slice(0, INITIAL_VISIBLE_EPISODES);
+  }, [sortedEpisodes, episodesExpanded]);
+
+  const hiddenEpisodesCount = Math.max(0, sortedEpisodes.length - visibleEpisodes.length);
 
   const groupedLinks = useMemo(() => {
     if (!item || remainingLinks.length === 0) return [];
@@ -698,78 +802,118 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
       ) : item && allServers.length > 0 && activeServer ? (
         <section
           ref={inlinePlayerRef}
-          className={`rounded-2xl overflow-hidden flex flex-col scroll-mt-20 ${
+          className={`flex flex-col scroll-mt-20 ${
             isInlineFullscreen
-              ? 'bg-black rounded-none border-0 w-screen h-screen'
-              : 'bg-[var(--bg-surface-1)] border border-[var(--border-strong)]'
+              ? 'fixed inset-0 z-50 bg-black rounded-none border-0 w-screen h-screen m-0 p-0 overflow-hidden'
+              : 'rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)]'
           }`}
         >
           <div
-            className={`relative bg-black w-full ${
-              isInlineFullscreen ? 'flex-1 min-h-0' : 'aspect-video'
+            ref={playerStageRef}
+            className={`relative bg-black w-full overflow-hidden ${
+              isInlineFullscreen ? 'flex-1 min-h-0' : 'aspect-video rounded-t-2xl'
             }`}
           >
-            {isDirectVideo ? (
-              <video
-                ref={videoRef}
-                key={activeServer.url}
-                src={activeServer.url}
-                controls
-                autoPlay
-                playsInline
-                onLoadedMetadata={(e) => {
-                  const v = e.currentTarget;
-                  if (savedHistory?.positionSec && savedHistory.positionSec > 5) {
-                    v.currentTime = savedHistory.positionSec;
-                  }
-                }}
-                onTimeUpdate={(e) => {
-                  const sec = Math.floor(e.currentTarget.currentTime);
-                  if (sec > 0 && sec % 10 === 0) {
-                    recordHistory(item, { positionSec: sec, lastServer: activeServer.name });
-                  }
-                }}
-                className="w-full h-full object-contain"
-              />
-            ) : (
-              <iframe
-                key={activeServer.url}
-                src={getAutoplayEmbedUrl(activeServer.url)}
-                title={`${item.title} — ${activeServer.name}`}
-                allow="autoplay *; encrypted-media *; picture-in-picture; fullscreen *"
-                allowFullScreen
-                sandbox={playerSandbox}
-                referrerPolicy={playerReferrer}
-                className="w-full h-full border-0"
-              />
+            <div
+              className="absolute inset-0 w-full h-full overflow-hidden"
+              style={videoFilterCss ? { filter: videoFilterCss } : undefined}
+            >
+              {isDirectVideo ? (
+                <video
+                  ref={videoRef}
+                  key={activeServer.url}
+                  src={activeServer.url}
+                  controls
+                  autoPlay
+                  playsInline
+                  onLoadedMetadata={(e) => {
+                    const v = e.currentTarget;
+                    if (savedHistory?.positionSec && savedHistory.positionSec > 5) {
+                      v.currentTime = savedHistory.positionSec;
+                    }
+                  }}
+                  onTimeUpdate={(e) => {
+                    const sec = Math.floor(e.currentTarget.currentTime);
+                    if (sec > 0 && sec % 10 === 0) {
+                      recordHistory(item, { positionSec: sec, lastServer: activeServer.name });
+                    }
+                  }}
+                  className={`w-full h-full ${videoObjectFitClass}`}
+                />
+              ) : (
+                <iframe
+                  key={activeServer.url}
+                  src={getAutoplayEmbedUrl(activeServer.url)}
+                  title={`${item.title} — ${activeServer.name}`}
+                  allow="autoplay *; encrypted-media *; picture-in-picture; fullscreen *"
+                  allowFullScreen
+                  sandbox={playerSandbox}
+                  referrerPolicy={playerReferrer}
+                  style={iframeScaleStyle}
+                  className="w-full h-full border-0 transition-transform duration-200"
+                />
+              )}
+            </div>
+
+            {(showAppPlayerControls || isInlineFullscreen) && (
+              <div className="absolute top-2.5 left-2.5 z-30 flex items-center gap-1.5">
+                {showAppPlayerControls && pictureEnabled && (
+                  <VideoFilterButton
+                    filters={videoFilters}
+                    defaults={pictureDefaults}
+                    onChange={setVideoFilters}
+                    openUpward={false}
+                    align="left"
+                    compact
+                  />
+                )}
+                {showAppPlayerControls && (
+                  <VideoScaleButton
+                    mode={videoScaleMode}
+                    onCycle={() => setVideoScaleMode((m) => nextVideoScaleMode(m))}
+                    compact
+                  />
+                )}
+                {isInlineFullscreen && (
+                  <button
+                    type="button"
+                    onClick={toggleInlineFullscreen}
+                    aria-label="Exit fullscreen"
+                    className="inline-flex items-center gap-1 min-h-[30px] px-2 rounded-lg bg-black/50 hover:bg-black/75 backdrop-blur-md border border-white/20 text-[11px] font-medium text-white hover:border-[#00b7ba] transition-colors cursor-pointer"
+                  >
+                    <Minimize className="w-3.5 h-3.5" />
+                    <span>Exit</span>
+                  </button>
+                )}
+              </div>
             )}
           </div>
 
-          <div className="px-3.5 sm:px-4 py-2.5 bg-[var(--bg-surface-1)] border-t border-[var(--border-subtle)] flex items-center justify-between gap-2.5">
-            <div className="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0">
-              <span className="text-xs font-medium text-[var(--text-muted)] shrink-0">Servers:</span>
-              {allServers.map((srv) => {
-                const selected = activeServer.url === srv.url;
-                return (
-                  <button
-                    key={`${srv.name}-${srv.url}`}
-                    type="button"
-                    onClick={() => setActiveServer(srv)}
-                    className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                      selected
-                        ? 'bg-[#00b7ba] text-[#04171a]'
-                        : 'bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-[#00b7ba]/50'
-                    }`}
-                  >
-                    {srv.name}
-                  </button>
-                );
-              })}
-            </div>
+          {!isInlineFullscreen && (
+            <div className="px-3.5 sm:px-4 py-2.5 rounded-b-2xl bg-[var(--bg-surface-1)] border-t border-[var(--border-subtle)] flex items-center justify-between gap-2.5">
+              <div className="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0">
+                <span className="text-xs font-medium text-[var(--text-muted)] shrink-0">Servers:</span>
+                {allServers.map((srv) => {
+                  const selected = activeServer.url === srv.url;
+                  return (
+                    <button
+                      key={`${srv.name}-${srv.url}`}
+                      type="button"
+                      onClick={() => setActiveServer(srv)}
+                      className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                        selected
+                          ? 'bg-[#00b7ba] text-[#04171a]'
+                          : 'bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:border-[#00b7ba]/50'
+                      }`}
+                    >
+                      {srv.name}
+                    </button>
+                  );
+                })}
+              </div>
 
-            <div className="flex items-center gap-2 shrink-0">
               {isDirectVideo && (
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 shrink-0">
                   {[1, 1.25, 1.5, 2].map((rate) => (
                     <button
                       key={rate}
@@ -786,19 +930,8 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                   ))}
                 </div>
               )}
-              <button
-                type="button"
-                onClick={toggleInlineFullscreen}
-                aria-label={isInlineFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer"
-              >
-                {isInlineFullscreen ? <Minimize className="w-3.5 h-3.5" /> : <Maximize className="w-3.5 h-3.5" />}
-                <span className="hidden sm:inline">
-                  {isInlineFullscreen ? 'Exit' : 'Fullscreen'}
-                </span>
-              </button>
             </div>
-          </div>
+          )}
         </section>
       ) : null}
 
@@ -815,6 +948,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                     type="button"
                     onClick={() => {
                       setActiveSeason(s.season);
+                      setEpisodesExpanded(false);
                       const firstEp = s.episodes[0];
                       if (firstEp) {
                         selectAndPlayEpisode(firstEp);
@@ -861,32 +995,72 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
               )}
             </div>
 
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3">
-              {sortedEpisodes.map((ep: EpisodeItem, idx: number) => {
+            <div className="grid grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3 pt-2">
+              {visibleEpisodes.map((ep: EpisodeItem, idx: number) => {
                 const isSelected = activeEpisode?.episode === ep.episode;
                 const isPlayingEp = Boolean(
                   activeServer && ep.servers.some((srv) => srv.url === activeServer.url),
                 );
+                const showLatestBadge =
+                  currentSeason.season === latestSeasonNumber &&
+                  ep.episode === latestEpisodeMeta.epNum;
+                const badgeLabel = latestEpisodeMeta.badge;
                 return (
-                  <button
+                  <div
                     key={`ep-grid-${currentSeason.season}-${ep.episode}-${idx}`}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => selectAndPlayEpisode(ep)}
-                    className={`group relative overflow-hidden min-h-[48px] sm:min-h-[52px] px-2 rounded-xl text-sm font-bold tracking-wide tabular-nums inline-flex items-center justify-center gap-1.5 active:scale-[0.95] transition-all duration-200 cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#00b7ba] text-[#04171a] shadow-[0_0_20px_rgba(0,183,186,0.45)] imwbd-shine'
-                        : 'bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/60 hover:-translate-y-0.5 hover:text-[#00b7ba]'
-                    }`}
+                    className="relative"
                   >
-                    {isPlayingEp && (
-                      <Play className="w-3.5 h-3.5 fill-current shrink-0" />
+                    {showLatestBadge && (
+                      <span
+                        className={`pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 z-10 px-1.5 py-[1px] rounded-md text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider leading-tight shadow-sm ${
+                          badgeLabel === 'END'
+                            ? 'bg-[#2b1418] text-[#ff8d96] border border-[#ef4444]/55'
+                            : 'bg-[#0f172a] text-[#5ef2f5] border border-[#00b7ba]/65'
+                        }`}
+                      >
+                        {badgeLabel}
+                      </span>
                     )}
-                    <span>EP {ep.episode}</span>
-                  </button>
+                    <button
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => selectAndPlayEpisode(ep)}
+                      className={`group relative overflow-hidden w-full min-h-[46px] sm:min-h-[52px] px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm font-bold tracking-wide tabular-nums inline-flex items-center justify-center gap-1 active:scale-[0.95] transition-all duration-200 cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#00b7ba] text-[#04171a] shadow-[0_0_20px_rgba(0,183,186,0.45)] imwbd-shine'
+                          : 'bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[#00b7ba]/60 hover:-translate-y-0.5 hover:text-[#00b7ba]'
+                      }`}
+                    >
+                      {isPlayingEp && (
+                        <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current shrink-0" />
+                      )}
+                      <span>EP {ep.episode}</span>
+                    </button>
+                  </div>
                 );
               })}
             </div>
+
+            {sortedEpisodes.length > INITIAL_VISIBLE_EPISODES && (
+              <button
+                type="button"
+                aria-expanded={episodesExpanded}
+                onClick={() => setEpisodesExpanded((prev) => !prev)}
+                className="w-full min-h-[44px] px-4 rounded-xl bg-[#00b7ba]/12 border border-[#00b7ba]/45 text-sm font-semibold text-[#00b7ba] hover:bg-[#00b7ba]/20 transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer tabular-nums"
+              >
+                {episodesExpanded ? (
+                  <>
+                    <span>Show less</span>
+                    <ChevronUp className="w-4 h-4" />
+                  </>
+                ) : (
+                  <>
+                    <span>Show more ({hiddenEpisodesCount})</span>
+                    <ChevronDown className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            )}
           </div>
 
           {/* Selected Episode Card */}
@@ -1046,12 +1220,18 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                           <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
                             <span>No download link yet</span>
                             {fallbackAnchor && (
-                              <a
-                                href={fallbackAnchor}
-                                className="text-[#00b7ba] font-medium hover:underline"
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const targetId = fallbackAnchor.replace(/^#/, '');
+                                  document
+                                    .getElementById(targetId)
+                                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                }}
+                                className="text-[#00b7ba] font-medium hover:underline cursor-pointer"
                               >
                                 (View ZIP / links)
-                              </a>
+                              </button>
                             )}
                           </span>
                         )}
@@ -1256,15 +1436,19 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                 )}
 
                 {totalDownloadCount > 0 && (
-                  <a
-                    href={
-                      currentSeason
-                        ? '#episodes-section'
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const targetId = currentSeason
+                        ? 'episodes-section'
                         : packLinks.length > 0
-                          ? '#packs-section'
-                          : '#downloads-section'
-                    }
-                    className={`inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold active:scale-[0.97] transition-all whitespace-nowrap imwbd-dl-hover ${
+                          ? 'packs-section'
+                          : 'downloads-section';
+                      document
+                        .getElementById(targetId)
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                    className={`inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold active:scale-[0.97] transition-all whitespace-nowrap cursor-pointer imwbd-dl-hover ${
                       allServers.length === 0
                         ? 'bg-[#00b7ba] text-[#04171a] hover:bg-[#19c8cb] imwbd-shine'
                         : 'bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]'
@@ -1272,7 +1456,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
                   >
                     <Download className="w-4 h-4 imwbd-dl-icon" />
                     Download ({totalDownloadCount})
-                  </a>
+                  </button>
                 )}
 
                 {allServers.length === 0 && totalDownloadCount === 0 && (
@@ -1596,6 +1780,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({
           servers={allServers}
           initialServer={activeServer?.name || preferredServer}
           initialServerUrl={activeServer?.url}
+          playerPicture={playerPicture}
           autoLandscapeOnMobile={isMobileDevice()}
           onClose={() => closeActiveOverlay('player')}
         />

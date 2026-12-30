@@ -37,6 +37,14 @@ export interface ConfigResponse {
   footer_email?: string;
   footer_notice?: string;
   menu_sections?: MenuSection[];
+  player_picture?: {
+    enabled: boolean;
+    brightness: number;
+    contrast: number;
+    hue: number;
+    saturation: number;
+    in_player_controls?: boolean;
+  };
   notice?: {
     text: string;
     link?: string;

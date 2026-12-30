@@ -203,7 +203,7 @@ export async function wpFallbackConfig(): Promise<ConfigResponse> {
       ...primary,
       name: 'IMWBD Official',
       accent: '#00b7ba',
-      footer_email: primary.footer_email || 'contact@imwbd.com',
+      footer_email: primary.footer_email || 'contact.us@imwbd.xyz',
       footer_notice:
         primary.footer_notice ||
         'IMWBD.com does not rip or host any files on its servers. All contents are hosted on third-party websites.',
@@ -224,7 +224,7 @@ export async function wpFallbackConfig(): Promise<ConfigResponse> {
     },
     telegram: '',
     facebook: '',
-    footer_email: 'contact@imwbd.com',
+    footer_email: 'contact.us@imwbd.xyz',
     footer_notice:
       'IMWBD.com does not rip or host any files on its servers. All contents are hosted on third-party websites.',
     menu_sections: DEFAULT_MENU_SECTIONS,

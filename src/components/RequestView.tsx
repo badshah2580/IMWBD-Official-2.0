@@ -348,7 +348,7 @@ interface RequestViewProps {
 }
 
 export const RequestView: React.FC<RequestViewProps> = ({ config, onSelect }) => {
-  const contactHref = config?.footer_email ? `mailto:${config.footer_email}` : '';
+  const contactHref = `mailto:${(config?.footer_email || 'contact.us@imwbd.xyz').trim()}`;
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto">

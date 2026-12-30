@@ -2,10 +2,12 @@ package com.imwbd.app;
 
 import android.content.pm.ActivityInfo;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
@@ -21,6 +23,7 @@ public class MainActivity extends BridgeActivity {
     private View customFullscreenView;
     private WebChromeClient.CustomViewCallback customFullscreenCallback;
     private boolean exitingCustomFullscreen = false;
+    private int savedCutoutMode = -1;
 
     public void setLandscapeFullscreenMode(boolean enabled) {
         runOnUiThread(() -> {
@@ -28,6 +31,16 @@ public class MainActivity extends BridgeActivity {
             if (enabled) {
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
                 if (window != null) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        WindowManager.LayoutParams lp = window.getAttributes();
+                        if (savedCutoutMode == -1) {
+                            savedCutoutMode = lp.layoutInDisplayCutoutMode;
+                        }
+                        lp.layoutInDisplayCutoutMode =
+                            WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                        window.setAttributes(lp);
+                    }
+                    WindowCompat.setDecorFitsSystemWindows(window, false);
                     WindowInsetsControllerCompat controller =
                         WindowCompat.getInsetsController(window, window.getDecorView());
                     if (controller != null) {
@@ -40,6 +53,13 @@ public class MainActivity extends BridgeActivity {
             } else {
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
                 if (window != null) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && savedCutoutMode != -1) {
+                        WindowManager.LayoutParams lp = window.getAttributes();
+                        lp.layoutInDisplayCutoutMode = savedCutoutMode;
+                        window.setAttributes(lp);
+                        savedCutoutMode = -1;
+                    }
+                    WindowCompat.setDecorFitsSystemWindows(window, true);
                     WindowInsetsControllerCompat controller =
                         WindowCompat.getInsetsController(window, window.getDecorView());
                     if (controller != null) {
@@ -69,6 +89,8 @@ public class MainActivity extends BridgeActivity {
             ViewGroup decorView = (ViewGroup) window.getDecorView();
             FrameLayout container = new FrameLayout(this);
             container.setBackgroundColor(Color.BLACK);
+            container.setFitsSystemWindows(false);
+            container.setPadding(0, 0, 0, 0);
             container.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT

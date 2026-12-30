@@ -827,6 +827,7 @@ export default function App() {
             authUser={authSession?.user || null}
             authToken={authSession?.token || null}
             appAds={appAds}
+            playerPicture={config?.player_picture}
             onBack={handleBackFromCard}
             onSelectCard={handleSelectCard}
             onBrowseGenre={handleBrowseGenre}

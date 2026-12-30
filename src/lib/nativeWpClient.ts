@@ -324,7 +324,7 @@ export async function nativeGetConfig(): Promise<ConfigResponse> {
   if (primary) {
     return {
       ...primary,
-      footer_email: primary.footer_email || footerEmail || 'contact@imwbd.com',
+      footer_email: primary.footer_email || footerEmail || 'contact.us@imwbd.xyz',
       footer_notice: primary.footer_notice || footerNotice,
       menu_sections: primary.menu_sections || DEFAULT_MENU_SECTIONS,
     };
@@ -345,7 +345,7 @@ export async function nativeGetConfig(): Promise<ConfigResponse> {
     },
     telegram,
     facebook,
-    footer_email: footerEmail || 'contact@imwbd.com',
+    footer_email: footerEmail || 'contact.us@imwbd.xyz',
     footer_notice:
       footerNotice ||
       'IMWBD.com does not rip or host any files on its servers. All contents are hosted on third-party websites.',

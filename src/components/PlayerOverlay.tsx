@@ -5,16 +5,28 @@ import {
   Minimize,
   Play,
 } from 'lucide-react';
-import type { ItemDetail, ServerSource } from '../types/imwbd.ts';
+import type { ConfigResponse, ItemDetail, ServerSource } from '../types/imwbd.ts';
 import { sanitizeIframeReferrer, sanitizeIframeSandbox } from '../lib/detailNormalize.ts';
 import { isMobileDevice, setMobileFullscreenOrientation } from '../lib/downloads.ts';
 import { getHistory, recordHistory } from '../lib/storage.ts';
+import {
+  buildVideoFilterCss,
+  computeIframeScaleStyle,
+  loadVideoFilters,
+  nextVideoScaleMode,
+  normalizeVideoFilters,
+  VideoFilterButton,
+  VideoScaleButton,
+  type VideoFilterState,
+  type VideoScaleMode,
+} from './VideoFilterControl.tsx';
 
 interface PlayerOverlayProps {
   item: ItemDetail;
   servers?: ServerSource[];
   initialServer?: string;
   initialServerUrl?: string;
+  playerPicture?: ConfigResponse['player_picture'];
   autoLandscapeOnMobile?: boolean;
   onClose: () => void;
 }
@@ -24,6 +36,7 @@ export const PlayerOverlay: React.FC<PlayerOverlayProps> = ({
   servers: serversProp,
   initialServer,
   initialServerUrl,
+  playerPicture,
   autoLandscapeOnMobile = false,
   onClose,
 }) => {
@@ -41,18 +54,30 @@ export const PlayerOverlay: React.FC<PlayerOverlayProps> = ({
   const [activeServer, setActiveServer] = useState<ServerSource | undefined>(defaultServer);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
+  const pictureEnabled = playerPicture?.enabled !== false;
+  const pictureDefaults = normalizeVideoFilters(playerPicture);
+  const [videoFilters, setVideoFilters] = useState<VideoFilterState>(() =>
+    loadVideoFilters(playerPicture),
+  );
+  const [videoScaleMode, setVideoScaleMode] = useState<VideoScaleMode>('fit');
+  const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const playerSandbox = sanitizeIframeSandbox(item.player?.sandbox);
   const playerReferrer = sanitizeIframeReferrer(item.player?.referrer);
 
+  const isImwbdPlayWrapper = Boolean(
+    activeServer?.url && /[?&]imwbd_play=/i.test(activeServer.url),
+  );
   const isDirectVideo = Boolean(
     activeServer?.url &&
-      !/[?&]imwbd_play=/i.test(activeServer.url) &&
+      !isImwbdPlayWrapper &&
       /\.(mp4|m3u8|webm)(\?.*)?$/i.test(activeServer.url),
   );
+  const showAppPlayerControls = !(isImwbdPlayWrapper && playerPicture?.in_player_controls);
 
   useEffect(() => {
     if (activeServer) {
@@ -93,6 +118,30 @@ export const PlayerOverlay: React.FC<PlayerOverlayProps> = ({
       videoRef.current.playbackRate = playbackRate;
     }
   }, [playbackRate]);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (rect) setStageSize({ width: rect.width, height: rect.height });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const videoFilterCss = buildVideoFilterCss(videoFilters);
+  const videoObjectFitClass =
+    videoScaleMode === 'fill'
+      ? 'object-cover'
+      : videoScaleMode === 'stretch'
+        ? 'object-fill'
+        : 'object-contain';
+  const iframeScaleStyle = computeIframeScaleStyle(
+    videoScaleMode,
+    stageSize.width,
+    stageSize.height,
+  );
 
   const toggleFullscreen = async () => {
     const el = containerRef.current;
@@ -142,52 +191,85 @@ export const PlayerOverlay: React.FC<PlayerOverlayProps> = ({
             type="button"
             onClick={toggleFullscreen}
             aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer"
+            className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer"
           >
             {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
           </button>
         </div>
       </header>
 
-      <div className="flex-1 bg-black flex items-center justify-center relative min-h-0">
+      <div
+        ref={stageRef}
+        className="flex-1 bg-black flex items-center justify-center relative min-h-0 overflow-hidden"
+      >
         {!activeServer ? (
           <div className="text-center p-6 space-y-3">
             <Play className="w-10 h-10 text-[#00b7ba] mx-auto" />
             <p className="text-sm text-[#e9edf0]">No streaming server available for this title.</p>
           </div>
-        ) : isDirectVideo ? (
-          <video
-            ref={videoRef}
-            key={activeServer.url}
-            src={activeServer.url}
-            controls
-            autoPlay
-            playsInline
-            onLoadedMetadata={(e) => {
-              const v = e.currentTarget;
-              if (savedHistory?.positionSec && savedHistory.positionSec > 5) {
-                v.currentTime = savedHistory.positionSec;
-              }
-            }}
-            onTimeUpdate={(e) => {
-              const sec = Math.floor(e.currentTarget.currentTime);
-              if (sec > 0 && sec % 10 === 0) {
-                recordHistory(item, { positionSec: sec, lastServer: activeServer.name });
-              }
-            }}
-            className="w-full h-full max-h-full object-contain"
-          />
         ) : (
-          <iframe
-            key={activeServer.url}
-            src={activeServer.url}
-            title={`${item.title} — ${activeServer.name}`}
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            sandbox={playerSandbox}
-            referrerPolicy={playerReferrer}
-            className="w-full h-full border-0"
-          />
+          <>
+            <div
+              className="absolute inset-0 w-full h-full overflow-hidden"
+              style={videoFilterCss ? { filter: videoFilterCss } : undefined}
+            >
+              {isDirectVideo ? (
+                <video
+                  ref={videoRef}
+                  key={activeServer.url}
+                  src={activeServer.url}
+                  controls
+                  autoPlay
+                  playsInline
+                  onLoadedMetadata={(e) => {
+                    const v = e.currentTarget;
+                    if (savedHistory?.positionSec && savedHistory.positionSec > 5) {
+                      v.currentTime = savedHistory.positionSec;
+                    }
+                  }}
+                  onTimeUpdate={(e) => {
+                    const sec = Math.floor(e.currentTarget.currentTime);
+                    if (sec > 0 && sec % 10 === 0) {
+                      recordHistory(item, { positionSec: sec, lastServer: activeServer.name });
+                    }
+                  }}
+                  className={`w-full h-full max-h-full ${videoObjectFitClass}`}
+                />
+              ) : (
+                <iframe
+                  key={activeServer.url}
+                  src={activeServer.url}
+                  title={`${item.title} — ${activeServer.name}`}
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  sandbox={playerSandbox}
+                  referrerPolicy={playerReferrer}
+                  style={iframeScaleStyle}
+                  className="w-full h-full border-0 transition-transform duration-200"
+                />
+              )}
+            </div>
+
+            {showAppPlayerControls && (
+              <div className="absolute top-3 left-3 z-30 flex items-center gap-1.5">
+                {pictureEnabled && (
+                  <VideoFilterButton
+                    filters={videoFilters}
+                    defaults={pictureDefaults}
+                    onChange={setVideoFilters}
+                    openUpward={false}
+                    align="left"
+                    compact
+                  />
+                )}
+                <VideoScaleButton
+                  mode={videoScaleMode}
+                  onCycle={() => setVideoScaleMode((m) => nextVideoScaleMode(m))}
+                  compact
+                />
+              </div>
+            )}
+          </>
         )}
       </div>
 
