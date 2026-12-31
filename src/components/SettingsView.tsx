@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { clearApiCache, getAppPageInfo, postAppReview } from '../lib/api.ts';
 import { clearHistory, clearWatchlist, getSettings, saveSettings } from '../lib/storage.ts';
+import { isTvModeEnabled, setTvModeEnabled } from '../lib/tvNav.ts';
 import type { CcSection } from '../types/controlCenter.ts';
 import type { AppPageInfo, AppSettings, AuthUser, ConfigResponse } from '../types/imwbd.ts';
 
@@ -61,6 +62,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onOpenControlCenter,
 }) => {
   const [settings, setSettings] = useState<AppSettings>(() => getSettings());
+  const [tvMode, setTvMode] = useState<boolean>(() => isTvModeEnabled());
   const [feedback, setFeedback] = useState('');
 
   // Community ratings & reviews
@@ -260,6 +262,54 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 >
                   <Sun className="w-3.5 h-3.5" />
                   Light
+                </button>
+              </div>
+            </div>
+
+            <div className="p-5 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">TV Layout Mode</h2>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                  Large-screen Android TV spacing with glowing remote focus rings
+                </p>
+              </div>
+              <div
+                role="group"
+                aria-label="Switch TV layout mode"
+                className="inline-flex items-center p-1 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)]"
+              >
+                <button
+                  type="button"
+                  aria-pressed={!tvMode}
+                  onClick={() => {
+                    setTvMode(false);
+                    setTvModeEnabled(false);
+                    showToast('Standard layout enabled');
+                  }}
+                  className={`inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    !tvMode
+                      ? 'bg-[#00b7ba] text-[#04171a]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  Standard
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={tvMode}
+                  onClick={() => {
+                    setTvMode(true);
+                    setTvModeEnabled(true);
+                    showToast('TV Layout Mode enabled (use arrow keys)');
+                  }}
+                  className={`inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    tvMode
+                      ? 'bg-[#00b7ba] text-[#04171a]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Tv className="w-3.5 h-3.5" />
+                  TV Mode
                 </button>
               </div>
             </div>

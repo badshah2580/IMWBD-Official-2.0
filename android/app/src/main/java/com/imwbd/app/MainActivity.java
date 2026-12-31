@@ -1,6 +1,9 @@
 package com.imwbd.app;
 
+import android.app.UiModeManager;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -8,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
@@ -24,6 +28,22 @@ public class MainActivity extends BridgeActivity {
     private WebChromeClient.CustomViewCallback customFullscreenCallback;
     private boolean exitingCustomFullscreen = false;
     private int savedCutoutMode = -1;
+
+    private boolean isAndroidTvDevice() {
+        try {
+            UiModeManager uiModeManager = (UiModeManager) getSystemService(UI_MODE_SERVICE);
+            if (uiModeManager != null
+                && uiModeManager.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION) {
+                return true;
+            }
+            PackageManager pm = getPackageManager();
+            if (pm != null && pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) {
+                return true;
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
 
     public void setLandscapeFullscreenMode(boolean enabled) {
         runOnUiThread(() -> {
@@ -145,6 +165,18 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
 
         if (bridge != null && bridge.getWebView() != null) {
+            final boolean isTv = isAndroidTvDevice();
+            bridge.getWebView().addJavascriptInterface(new Object() {
+                @JavascriptInterface
+                public boolean isTv() {
+                    return isTv;
+                }
+            }, "IMWBDNativeTv");
+
+            if (isTv) {
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+            }
+
             bridge.getWebView().setWebChromeClient(new BridgeWebChromeClient(bridge) {
                 @Override
                 public void onShowCustomView(View view, CustomViewCallback callback) {

@@ -461,3 +461,45 @@
   }
 }
 
+/* ---------- Android TV / D-pad Remote Focus & Big-Screen Responsive ---------- */
+html.tv-nav-active :is(button, a, input, select, textarea, [tabindex]):focus,
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2.5px solid #00e5e9;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 4px rgba(0, 183, 186, 0.28),
+    0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+html.tv-nav-active button:focus,
+html.tv-nav-active a:focus {
+  transform: scale(1.025);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  z-index: 5;
+}
+
+/* Overscan-safe TV layout spacing & comfortable 10-foot viewing typography */
+html.tv-mode {
+  font-size: 16.5px;
+}
+
+html.tv-mode body {
+  overflow-x: hidden;
+}
+
+@media (min-width: 1536px) {
+  .imwbd-tv-container {
+    max-width: 1680px;
+  }
+}
+
+@media (min-width: 1920px) {
+  html {
+    font-size: 17px;
+  }
+  .imwbd-tv-container {
+    max-width: 1840px;
+  }
+}
+
+

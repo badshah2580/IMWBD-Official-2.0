@@ -241,3 +241,11 @@ export interface AppSettings {
   newTitleAlerts: boolean;
   theme: ThemeMode;
 }
+
+export interface LiveTvChannel {
+  name: string;
+  group: string;
+  url: string;
+  logo: string;
+}
+

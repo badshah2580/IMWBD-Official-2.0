@@ -11,6 +11,7 @@ import type {
   HomeResponse,
   ItemDetail,
   ListResponse,
+  LiveTvChannel,
   MediaType,
   MenuSection,
   NamedSlug,
@@ -1675,3 +1676,44 @@ export async function nativeCheckMovieRequestStatus(payload: {
   }
   return parsed.data;
 }
+
+export async function nativeGetLiveTv(): Promise<LiveTvChannel[]> {
+  const res = await CapacitorHttp.request({
+    url: `${SITE_BASE}/wp-admin/admin-ajax.php?action=imwbd_livetv`,
+    method: 'GET',
+    connectTimeout: 15000,
+    readTimeout: 20000,
+    headers: {
+      'User-Agent':
+        'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+      Accept: 'application/json',
+      Referer: `${SITE_BASE}/live-tv/`,
+      Cookie: 'hc_js_gate=1',
+    },
+  });
+  if (res.status < 200 || res.status >= 300) {
+    throw new Error(`Unable to load live TV channels (HTTP ${res.status}).`);
+  }
+  const parsed = parseJsonData<{
+    success?: boolean;
+    data?: Array<{ n?: unknown; l?: unknown; g?: unknown; u?: unknown }>;
+  } | null>(res, null);
+  if (!parsed?.success || !Array.isArray(parsed.data)) {
+    throw new Error('Could not load live TV channels right now.');
+  }
+
+  const channels: LiveTvChannel[] = [];
+  const seen = new Set<string>();
+  for (const row of parsed.data) {
+    if (!row || typeof row !== 'object') continue;
+    const name = typeof row.n === 'string' ? decodeEntities(row.n).trim().slice(0, 120) : '';
+    const group = typeof row.g === 'string' ? decodeEntities(row.g).trim().slice(0, 80) : '';
+    const url = typeof row.u === 'string' ? sanitizeUrl(row.u.trim()) : '';
+    const logo = typeof row.l === 'string' ? sanitizeUrl(row.l.trim()) : '';
+    if (!name || !url || seen.has(url)) continue;
+    seen.add(url);
+    channels.push({ name, group: group || 'General', url, logo });
+  }
+  return channels;
+}
+

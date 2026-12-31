@@ -8,6 +8,7 @@ import type {
   ListResponse,
   TaxonomiesResponse,
 } from '../types/imwbd.ts';
+import { getApiBase } from './apiBase.ts';
 import {
   nativeGetAppPageInfo,
   nativeGetComments,
@@ -35,7 +36,7 @@ interface ClientCacheEntry<T> {
 
 const CACHE_MS = 60_000;
 const clientCache = new Map<string, ClientCacheEntry<unknown>>();
-const API_BASE = (import.meta.env.VITE_API_BASE || '').trim().replace(/\/$/, '');
+const API_BASE = getApiBase();
 
 class NonJsonResponseError extends Error {
   constructor(message: string) {

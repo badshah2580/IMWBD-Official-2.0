@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   Mail,
   MessageSquarePlus,
+  Radio,
   RefreshCw,
   Search,
   Settings,
@@ -31,7 +32,9 @@ import { CardLoadingContext, getCardKey, PosterCardSkeleton } from './components
 import { RequestView } from './components/RequestView.tsx';
 import { SearchView } from './components/SearchView.tsx';
 import { SettingsView } from './components/SettingsView.tsx';
+import { TvSidebar } from './components/TvSidebar.tsx';
 import { getConfig, getHome, getItemDetail, getTaxonomies } from './lib/api.ts';
+import { initTvNavigation, isTvModeEnabled, subscribeTvMode } from './lib/tvNav.ts';
 import { logoutAccount, type AuthSession } from './lib/auth.ts';
 import {
   closeInAppViewer,
@@ -55,6 +58,10 @@ import type {
   TaxonomiesResponse,
 } from './types/imwbd.ts';
 
+const LiveTvView = React.lazy(() =>
+  import('./components/LiveTvView.tsx').then((m) => ({ default: m.LiveTvView })),
+);
+
 declare global {
   interface Window {
     __imwbdHandleBack?: () => boolean;
@@ -71,6 +78,7 @@ type NavTab =
   | 'all'
   | 'movies'
   | 'tvshows'
+  | 'livetv'
   | 'anime'
   | 'search'
   | 'request'
@@ -111,6 +119,7 @@ export default function App() {
 
   const [history, setHistory] = useState<HistoryEntry[]>(() => getHistory());
   const [settings, setSettings] = useState<AppSettings>(() => getSettings());
+  const [tvMode, setTvMode] = useState<boolean>(() => isTvModeEnabled());
   const [downloadsSnap, setDownloadsSnap] = useState(() => getDownloadsSnapshot());
   const [scrolled, setScrolled] = useState(false);
   const [loadingCardKey, setLoadingCardKey] = useState<string | null>(null);
@@ -148,6 +157,16 @@ export default function App() {
   useEffect(() => {
     applyTheme(settings.theme);
   }, [settings.theme]);
+
+  useEffect(() => {
+    const cleanup = initTvNavigation();
+    const unsub = subscribeTvMode(setTvMode);
+    setTvMode(isTvModeEnabled());
+    return () => {
+      cleanup();
+      unsub();
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -553,22 +572,35 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col transition-colors duration-200">
       <div className="imwbd-scroll-bar" aria-hidden="true" />
-      {/* Desktop Top Navigation (Centered Logo) */}
+      {/* Dedicated Simple Left-Sidebar Rail for Android TV / TV Mode */}
+      {tvMode && (
+        <TvSidebar
+          activeTab={activeTab}
+          hasCardOpen={Boolean(selectedCard)}
+          hasAnime={hasAnime}
+          animeTitle={config?.anime.title}
+          onSelect={(tab) => handleTabChange(tab)}
+        />
+      )}
+
+      {/* Desktop Top Navigation (Centered Logo) — hidden in TV Mode */}
+      {!tvMode && (
       <header
         className={`imwbd-header ${scrolled ? 'is-scrolled' : ''} hidden md:block sticky top-0 z-40 bg-[var(--bg-header)] backdrop-blur-md border-b border-[var(--border-subtle)]`}
       >
         <div
           className={`${
-            isElectronDesktop ? 'w-full px-5 lg:px-8' : 'max-w-7xl mx-auto px-5 lg:px-6'
-          } h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4`}
+            isElectronDesktop ? 'w-full px-5 lg:px-8' : 'imwbd-tv-container max-w-7xl mx-auto px-4 lg:px-6'
+          } h-16 flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-3 lg:gap-4`}
         >
           {/* Left: Primary navigation links */}
-          <nav className="flex items-center gap-3.5 lg:gap-5 text-sm font-medium min-w-0 justify-self-start">
+          <nav className="flex items-center gap-2.5 lg:gap-4 xl:gap-5 text-xs lg:text-sm font-medium min-w-0 justify-self-start overflow-x-auto no-scrollbar">
             {(
               [
                 ['home', 'Home'],
                 ['movies', 'Movies'],
                 ['tvshows', 'Series'],
+                ['livetv', 'Live TV'],
                 ...(hasAnime ? [['anime', config?.anime.title || 'Anime']] : []),
                 ['all', 'A–Z'],
                 ['request', 'Request'],
@@ -589,8 +621,13 @@ export default function App() {
                   {tabId === 'all' ? (
                     <>
                       <span className="xl:hidden">{label}</span>
-                      <span className="hidden xl:inline">A–Z &amp; Genres</span>
+                      <span className="hidden xl:inline">A–Z</span>
                     </>
+                  ) : tabId === 'livetv' ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                      {label}
+                    </span>
                   ) : (
                     label
                   )}
@@ -701,8 +738,10 @@ export default function App() {
           </div>
         </div>
       </header>
+      )}
 
-      {/* Mobile Compact Header (Centered Logo) */}
+      {/* Mobile Compact Header (Centered Logo) — hidden in TV Mode */}
+      {!tvMode && (
       <header
         className={`imwbd-header ${scrolled ? 'is-scrolled' : ''} md:hidden sticky top-0 z-40 h-14 bg-[var(--bg-mobile-header)] backdrop-blur-md border-b border-[var(--border-subtle)] px-2 grid grid-cols-[1fr_auto_1fr] items-center`}
       >
@@ -774,6 +813,18 @@ export default function App() {
           )}
           <button
             type="button"
+            aria-label="Live TV"
+            title="Live TV"
+            onClick={() => handleTabChange('livetv')}
+            className={`relative min-h-[44px] min-w-[36px] flex items-center justify-center rounded-xl cursor-pointer ${
+              activeTab === 'livetv' && !selectedCard ? 'text-[#00b7ba]' : 'text-[var(--text-primary)]'
+            }`}
+          >
+            <Radio className="w-5 h-5" />
+            <span className="absolute top-2.5 right-1.5 w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+          </button>
+          <button
+            type="button"
             aria-label="Request"
             title="Request"
             onClick={() => handleTabChange('request')}
@@ -795,14 +846,17 @@ export default function App() {
           </button>
         </div>
       </header>
+      )}
 
       {/* Main Content */}
       <main
         className={`flex-1 w-full ${
-          isElectronDesktop
-            ? 'px-4 sm:px-6 lg:px-8 pb-8'
-            : 'max-w-7xl mx-auto px-4 sm:px-6 pb-24 md:pb-10'
-        } py-5 sm:py-7`}
+          tvMode
+            ? 'pl-[216px] lg:pl-[256px] pr-6 lg:pr-10 py-6 pb-10'
+            : isElectronDesktop
+              ? 'px-4 sm:px-6 lg:px-8 pb-8 py-5 sm:py-7'
+              : 'imwbd-tv-container max-w-7xl mx-auto px-4 sm:px-6 pb-24 md:pb-10 py-5 sm:py-7'
+        }`}
       >
         {config?.notice?.text && !noticeDismissed && (
           <div className="mb-5 p-3.5 rounded-xl bg-[var(--bg-surface-1)] border border-[#00b7ba]/30 flex items-center justify-between gap-3">
@@ -883,8 +937,38 @@ export default function App() {
               <>
                 <HeroSlider items={homeData.slider} onSelect={handleSelectCard} />
 
-                {/* Quick Categories & Special Collections Strip */}
-                {featuredCollections.length > 0 && (
+                {/* Quick Live TV / IPTV Access Strip */}
+                <button
+                  type="button"
+                  onClick={() => handleTabChange('livetv')}
+                  className="w-full p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-[#0e2a33] via-[#102029] to-[#151a1e] border border-[#00b7ba]/35 hover:border-[#00b7ba] flex items-center justify-between gap-3 text-left transition-all cursor-pointer group"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#00b7ba]/20 border border-[#00b7ba]/40 flex items-center justify-center text-[#00b7ba] shrink-0">
+                      <Radio className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm sm:text-base font-bold text-white">
+                          Live TV &amp; IPTV
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/20 border border-red-500/35 text-[9px] font-bold uppercase text-red-400">
+                          <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                          Live
+                        </span>
+                      </div>
+                      <p className="text-xs text-white/65 truncate">
+                        Sports, Bangla, Indian, Kids &amp; International channels — watch free on Phone, PC &amp; TV
+                      </p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 min-h-[36px] px-3.5 rounded-xl bg-[#00b7ba] text-[#04171a] text-xs font-bold inline-flex items-center group-hover:brightness-110">
+                    Watch Now
+                  </span>
+                </button>
+
+                {/* Quick Categories & Special Collections Strip (hidden in TV Mode to keep remote UI simple) */}
+                {!tvMode && featuredCollections.length > 0 && (
                   <section className="space-y-2.5">
                     <div className="flex items-center justify-between">
                       <h2 className="text-sm font-semibold text-[var(--text-muted)]">
@@ -951,8 +1035,8 @@ export default function App() {
                   />
                 )}
 
-                {/* Latest Updates compact grid (Sidebar parity) */}
-                {homeData.updates && homeData.updates.length > 0 && (
+                {/* Latest Updates compact grid (Sidebar parity; hidden in TV Mode for cleaner rows) */}
+                {!tvMode && homeData.updates && homeData.updates.length > 0 && (
                   <section className="space-y-4">
                     <div className="flex items-center justify-between gap-2">
                       <h2 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
@@ -1012,7 +1096,8 @@ export default function App() {
                   </section>
                 )}
 
-                {/* Compact App Footer */}
+                {/* Compact App Footer (hidden in TV Mode for clean TV home screen) */}
+                {!tvMode && (
                 <footer className="pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
                   <div className="space-y-2 max-w-xl">
                     <img
@@ -1047,6 +1132,7 @@ export default function App() {
                     </button>
                   </div>
                 </footer>
+                )}
               </>
             ) : null}
           </div>
@@ -1062,6 +1148,21 @@ export default function App() {
             menuSections={config?.menu_sections}
             onSelect={handleSelectCard}
           />
+        ) : activeTab === 'livetv' ? (
+          <React.Suspense
+            fallback={
+              <div className="p-10 rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] text-center text-sm text-[var(--text-muted)]">
+                Loading Live TV...
+              </div>
+            }
+          >
+            <LiveTvView
+              playerPicture={config?.player_picture}
+              onRegisterOverlayBack={(handler) => {
+                overlayBackHandlerRef.current = handler;
+              }}
+            />
+          </React.Suspense>
         ) : activeTab === 'search' ? (
           <SearchView onSelect={handleSelectCard} />
         ) : activeTab === 'request' ? (
@@ -1097,7 +1198,8 @@ export default function App() {
         </CardLoadingContext.Provider>
       </main>
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Mobile Bottom Navigation Bar — hidden in TV Mode (left sidebar replaces it) */}
+      {!tvMode && (
       <nav
         aria-label="Primary navigation"
         className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--bg-nav-bottom)] backdrop-blur-md border-t border-[var(--border-subtle)] pb-safe"
@@ -1127,6 +1229,7 @@ export default function App() {
           })}
         </div>
       </nav>
+      )}
 
       {showAuthModal && (
         <AuthModal

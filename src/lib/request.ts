@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import type { CardItem } from '../types/imwbd.ts';
 import { getList } from './api.ts';
+import { getApiBase } from './apiBase.ts';
 import {
   nativeCheckMovieRequestStatus,
   nativeSubmitMovieRequest,
@@ -8,7 +9,7 @@ import {
   type WpRequestSubmitResponse,
 } from './nativeWpClient.ts';
 
-const API_BASE = (import.meta.env.VITE_API_BASE || '').trim().replace(/\/$/, '');
+const API_BASE = getApiBase();
 
 function useNativeDirect(): boolean {
   return Capacitor.isNativePlatform() && !API_BASE;

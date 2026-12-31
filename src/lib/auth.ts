@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import type { AuthUser } from '../types/imwbd.ts';
+import { getApiBase } from './apiBase.ts';
 import { nativeLoginAccount, nativeRegisterAccount } from './nativeWpClient.ts';
 
 export interface AuthSession {
@@ -7,7 +8,7 @@ export interface AuthSession {
   token: string;
 }
 
-const API_BASE = (import.meta.env.VITE_API_BASE || '').trim().replace(/\/$/, '');
+const API_BASE = getApiBase();
 
 function useNativeDirect(): boolean {
   return Capacitor.isNativePlatform() && !API_BASE;

@@ -24,6 +24,7 @@ import type {
   HomeResponse,
   ItemDetail,
   ListResponse,
+  LiveTvChannel,
   MediaType,
   MenuSection,
   NamedSlug,
@@ -1243,6 +1244,55 @@ async function getAppPageInfo(): Promise<AppPageInfo> {
   return info;
 }
 
+async function getLiveTvData(): Promise<LiveTvChannel[]> {
+  const cacheKey = 'livetv';
+  const cached = getCached<LiveTvChannel[]>(cacheKey);
+  if (cached) return cached;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15_000);
+  try {
+    const res = await fetch(`${SITE_BASE}/wp-admin/admin-ajax.php?action=imwbd_livetv`, {
+      signal: controller.signal,
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
+        Accept: 'application/json',
+        Referer: `${SITE_BASE}/live-tv/`,
+        Cookie: 'hc_js_gate=1',
+      },
+    });
+    if (!res.ok) {
+      throw new Error(`Upstream Live TV returned HTTP ${res.status}`);
+    }
+    const raw = (await res.json()) as {
+      success?: boolean;
+      data?: Array<{ n?: unknown; l?: unknown; g?: unknown; u?: unknown }>;
+    };
+    if (!raw?.success || !Array.isArray(raw.data)) {
+      throw new Error('Unexpected Live TV response format.');
+    }
+
+    const channels: LiveTvChannel[] = [];
+    const seen = new Set<string>();
+    for (const row of raw.data) {
+      if (!row || typeof row !== 'object') continue;
+      const name = typeof row.n === 'string' ? decodeEntities(row.n).trim().slice(0, 120) : '';
+      const group = typeof row.g === 'string' ? decodeEntities(row.g).trim().slice(0, 80) : '';
+      const url = typeof row.u === 'string' ? sanitizeUrl(row.u.trim()) : '';
+      const logo = typeof row.l === 'string' ? sanitizeUrl(row.l.trim()) : '';
+      if (!name || !url || seen.has(url)) continue;
+      seen.add(url);
+      channels.push({ name, group: group || 'General', url, logo });
+    }
+
+    setCached(cacheKey, channels, 300_000);
+    return channels;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
@@ -1556,6 +1606,18 @@ async function startServer() {
       return res.json(json.data);
     } catch {
       return res.status(502).json({ error: 'Unable to check request status right now.' });
+    }
+  });
+
+  app.get('/api/imwbd/livetv', async (req, res) => {
+    try {
+      if (req.query.refresh === '1') {
+        memoryCache.delete('livetv');
+      }
+      const channels = await getLiveTvData();
+      res.json({ success: true, channels });
+    } catch {
+      res.status(502).json({ error: 'Unable to load live TV channels right now.' });
     }
   });
 

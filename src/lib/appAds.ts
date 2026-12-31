@@ -1,10 +1,11 @@
 import { Capacitor } from '@capacitor/core';
 import { DEFAULT_APP_ADS, type AppAdsConfig } from '../types/appAds.ts';
+import { getApiBase } from './apiBase.ts';
 import { nativeGetAppAds, nativeSaveAppAds } from './nativeWpClient.ts';
 
 const STORAGE_KEY = 'imwbd_app_ads_v1';
 const UPDATE_EVENT = 'imwbd:app-ads-updated';
-const API_BASE = (import.meta.env.VITE_API_BASE || '').trim().replace(/\/$/, '');
+const API_BASE = getApiBase();
 
 const MAX_CODE_LEN = 30_000;
 const MAX_LINK_LEN = 2_000;
