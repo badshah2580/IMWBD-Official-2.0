@@ -67,12 +67,12 @@ export const HorizontalRow: React.FC<HorizontalRowProps> = ({
 
       <div
         ref={scrollerRef}
-        className="flex gap-3 sm:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pt-2 -mt-2 pb-4 px-0.5"
+        className="flex gap-3 sm:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pt-3 -mt-3 pb-5 px-2 -mx-2"
       >
         {items.map((item, idx) => (
           <div
             key={`${item.id}-${item.title}-${idx}`}
-            className="w-[140px] sm:w-[165px] lg:w-[180px] shrink-0 snap-start"
+            className="w-[140px] sm:w-[165px] lg:w-[180px] xl:w-[196px] 2xl:w-[216px] shrink-0 snap-start"
           >
             <PosterCard item={item} onSelect={onSelect} compact />
           </div>

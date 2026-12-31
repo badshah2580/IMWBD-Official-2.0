@@ -852,7 +852,7 @@ export default function App() {
       <main
         className={`flex-1 w-full ${
           tvMode
-            ? 'pl-[216px] lg:pl-[256px] pr-6 lg:pr-10 py-6 pb-10'
+            ? 'pl-[88px] lg:pl-[96px] pr-6 lg:pr-10 py-6 pb-10'
             : isElectronDesktop
               ? 'px-4 sm:px-6 lg:px-8 pb-8 py-5 sm:py-7'
               : 'imwbd-tv-container max-w-7xl mx-auto px-4 sm:px-6 pb-24 md:pb-10 py-5 sm:py-7'
@@ -1157,6 +1157,7 @@ export default function App() {
             }
           >
             <LiveTvView
+              tvMode={tvMode}
               playerPicture={config?.player_picture}
               onRegisterOverlayBack={(handler) => {
                 overlayBackHandlerRef.current = handler;

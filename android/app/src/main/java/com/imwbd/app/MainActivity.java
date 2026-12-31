@@ -162,6 +162,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(IMWBDDownloadsPlugin.class);
+        registerPlugin(IMWBDLiveTvPlugin.class);
         super.onCreate(savedInstanceState);
 
         if (bridge != null && bridge.getWebView() != null) {

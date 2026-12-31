@@ -481,10 +481,19 @@ html.tv-nav-active a:focus {
 /* Overscan-safe TV layout spacing & comfortable 10-foot viewing typography */
 html.tv-mode {
   font-size: 16.5px;
+  scroll-padding: 56px 56px 56px 104px;
 }
 
 html.tv-mode body {
   overflow-x: hidden;
+}
+
+html.tv-mode .imwbd-tv-reveal {
+  opacity: 0.72;
+}
+
+html.tv-mode .imwbd-tv-reveal:focus {
+  opacity: 1;
 }
 
 @media (min-width: 1536px) {

@@ -126,7 +126,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ onSelect }) => {
                 type="button"
                 aria-label={`Remove ${entry.title} from history`}
                 onClick={() => setHistory(removeHistoryEntry(entry.id))}
-                className="absolute top-2 left-2 w-8 h-8 rounded-lg bg-[#0e1215]/80 text-[#e9edf0] opacity-0 group-hover:opacity-100 focus:opacity-100 flex items-center justify-center hover:text-[#f5b50a] transition-opacity cursor-pointer"
+                className="imwbd-tv-reveal absolute top-2 left-2 w-8 h-8 rounded-lg bg-[#0e1215]/80 text-[#e9edf0] opacity-0 group-hover:opacity-100 focus:opacity-100 flex items-center justify-center hover:text-[#f5b50a] transition-opacity cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

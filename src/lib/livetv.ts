@@ -1,7 +1,91 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { LiveTvChannel } from '../types/imwbd.ts';
 import { getApiBase } from './apiBase.ts';
 import { nativeGetLiveTv } from './nativeWpClient.ts';
+
+interface IMWBDLiveTvPlugin {
+  play(options: {
+    url: string;
+    title: string;
+    group?: string;
+    index?: number;
+    channels?: Array<{ name: string; group: string; url: string }>;
+  }): Promise<{ ok: boolean }>;
+  close(): Promise<{ ok: boolean }>;
+  addListener(
+    eventName: 'channelChanged',
+    listenerFunc: (data: { url: string; name: string; group: string; index: number }) => void,
+  ): Promise<{ remove: () => Promise<void> }>;
+  addListener(
+    eventName: 'playerError',
+    listenerFunc: (data: { url?: string; name?: string; code: string; message: string }) => void,
+  ): Promise<{ remove: () => Promise<void> }>;
+}
+
+const NativeLiveTv = registerPlugin<IMWBDLiveTvPlugin>('IMWBDLiveTv');
+const MAX_NATIVE_PLAYLIST = 400;
+
+export function isNativeLiveTvAvailable(): boolean {
+  return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+}
+
+export async function openNativeLiveTv(
+  channel: LiveTvChannel,
+  pool: LiveTvChannel[],
+): Promise<void> {
+  const sourcePool = pool.length > 0 ? pool : [channel];
+  const fullIndex = Math.max(
+    0,
+    sourcePool.findIndex((c) => c.url === channel.url),
+  );
+  let sliceStart = 0;
+  let sliceEnd = sourcePool.length;
+  if (sourcePool.length > MAX_NATIVE_PLAYLIST) {
+    const half = Math.floor(MAX_NATIVE_PLAYLIST / 2);
+    sliceStart = Math.max(0, fullIndex - half);
+    sliceEnd = Math.min(sourcePool.length, sliceStart + MAX_NATIVE_PLAYLIST);
+    if (sliceEnd - sliceStart < MAX_NATIVE_PLAYLIST) {
+      sliceStart = Math.max(0, sliceEnd - MAX_NATIVE_PLAYLIST);
+    }
+  }
+  const trimmed = sourcePool.slice(sliceStart, sliceEnd).map((c) => ({
+    name: c.name,
+    group: c.group,
+    url: c.url,
+  }));
+  const index = Math.max(0, fullIndex - sliceStart);
+  await NativeLiveTv.play({
+    url: channel.url,
+    title: channel.name,
+    group: channel.group,
+    index,
+    channels: trimmed,
+  });
+}
+
+export async function closeNativeLiveTv(): Promise<void> {
+  if (!isNativeLiveTvAvailable()) return;
+  await NativeLiveTv.close().catch(() => {});
+}
+
+export function subscribeNativeLiveTv(handlers: {
+  onChannelChanged?: (data: { url: string; name: string; group: string; index: number }) => void;
+  onPlayerError?: (data: { url?: string; name?: string; code: string; message: string }) => void;
+}): () => void {
+  if (!isNativeLiveTvAvailable()) return () => {};
+  const removers: Array<Promise<{ remove: () => Promise<void> }>> = [];
+  if (handlers.onChannelChanged) {
+    removers.push(NativeLiveTv.addListener('channelChanged', handlers.onChannelChanged));
+  }
+  if (handlers.onPlayerError) {
+    removers.push(NativeLiveTv.addListener('playerError', handlers.onPlayerError));
+  }
+  return () => {
+    for (const p of removers) {
+      p.then((h) => h.remove()).catch(() => {});
+    }
+  };
+}
 
 const API_BASE = getApiBase();
 const CACHE_TTL_MS = 5 * 60_000;

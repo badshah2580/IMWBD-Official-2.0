@@ -38,3 +38,21 @@
 
 -keep class org.apache.cordova.** { *; }
 -dontwarn org.apache.cordova.**
+
+# --- Media3 / ExoPlayer HLS keep rules ---
+-keep class androidx.media3.** { *; }
+-keep interface androidx.media3.** { *; }
+-dontwarn androidx.media3.**
+-keep class com.google.common.** { *; }
+-dontwarn com.google.common.**
+-keepclassmembers class * implements androidx.media3.exoplayer.source.MediaSource$Factory {
+    public <init>(...);
+}
+-keepclassmembers class * extends androidx.media3.exoplayer.video.VideoRendererEventListener { *; }
+-keepclassmembers class * extends androidx.media3.exoplayer.audio.AudioRendererEventListener { *; }
+-keep class androidx.media3.exoplayer.hls.** { *; }
+-keep class androidx.media3.exoplayer.source.** { *; }
+-keep class androidx.media3.datasource.** { *; }
+-keep class androidx.media3.extractor.** { *; }
+-keep class androidx.media3.ui.** { *; }
+

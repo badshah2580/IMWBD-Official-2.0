@@ -26,15 +26,20 @@ import {
   type VideoScaleMode,
 } from './VideoFilterControl.tsx';
 import {
+  closeNativeLiveTv,
   getLiveTvChannels,
   getLiveTvFavorites,
   getLiveTvRecent,
+  isNativeLiveTvAvailable,
+  openNativeLiveTv,
   recordLiveTvRecent,
+  subscribeNativeLiveTv,
   toggleLiveTvFavorite,
 } from '../lib/livetv.ts';
 import type { ConfigResponse, LiveTvChannel } from '../types/imwbd.ts';
 
 interface LiveTvViewProps {
+  tvMode?: boolean;
   playerPicture?: ConfigResponse['player_picture'];
   onRegisterOverlayBack?: (handler: (() => boolean) | null) => void;
 }
@@ -108,6 +113,7 @@ const ChannelLogo: React.FC<ChannelLogoProps> = ({ channel, size = 'md' }) => {
 };
 
 export const LiveTvView: React.FC<LiveTvViewProps> = ({
+  tvMode = false,
   playerPicture,
   onRegisterOverlayBack,
 }) => {
@@ -126,7 +132,9 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
   const [current, setCurrent] = useState<LiveTvChannel | null>(null);
   const [playerStatus, setPlayerStatus] = useState<'idle' | 'loading' | 'playing' | 'error'>('idle');
   const [playerMsg, setPlayerMsg] = useState('');
+  const [playerErrorCode, setPlayerErrorCode] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [tvPlayerOpen, setTvPlayerOpen] = useState(false);
 
   const defaultFilters = useMemo<VideoFilterState>(
     () => (playerPicture?.enabled ? normalizeVideoFilters(playerPicture) : DEFAULT_VIDEO_FILTERS),
@@ -141,6 +149,8 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
   const hlsRef = useRef<Hls | null>(null);
   const playerShellRef = useRef<HTMLDivElement>(null);
   const upgradedRef = useRef(false);
+  const filteredRef = useRef<LiveTvChannel[]>([]);
+  const channelsRef = useRef<LiveTvChannel[]>([]);
 
   const loadChannels = useCallback(async (force = false) => {
     if (force) setRefreshing(true);
@@ -173,18 +183,6 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
-  useEffect(() => {
-    if (!onRegisterOverlayBack) return;
-    onRegisterOverlayBack(() => {
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-        return true;
-      }
-      return false;
-    });
-    return () => onRegisterOverlayBack(null);
-  }, [onRegisterOverlayBack]);
-
   const stopPlayback = useCallback(() => {
     if (hlsRef.current) {
       hlsRef.current.destroy();
@@ -198,28 +196,74 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
     }
   }, []);
 
+  const closeTvPlayer = useCallback(() => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    stopPlayback();
+    setTvPlayerOpen(false);
+  }, [stopPlayback]);
+
+  useEffect(() => {
+    if (!onRegisterOverlayBack) return;
+    onRegisterOverlayBack(() => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+        return true;
+      }
+      if (tvPlayerOpen) {
+        closeTvPlayer();
+        return true;
+      }
+      return false;
+    });
+    return () => onRegisterOverlayBack(null);
+  }, [onRegisterOverlayBack, tvPlayerOpen, closeTvPlayer]);
+
+  useEffect(() => {
+    const unsub = subscribeNativeLiveTv({
+      onChannelChanged: (data) => {
+        if (!data?.url) return;
+        const matched =
+          channelsRef.current.find((c) => c.url === data.url) || {
+            name: data.name || 'Live TV',
+            group: data.group || '',
+            logo: '',
+            url: data.url,
+          };
+        setCurrent(matched);
+        setPlayerErrorCode('');
+        setPlayerMsg('');
+        setPlayerStatus('playing');
+        setRecents(recordLiveTvRecent(matched.url));
+      },
+      onPlayerError: (data) => {
+        setPlayerStatus('error');
+        setPlayerErrorCode(data.code || 'EXOPLAYER_ERROR');
+        setPlayerMsg(data.message || 'Unable to play this stream.');
+      },
+    });
+    return () => {
+      unsub();
+      closeNativeLiveTv().catch(() => {});
+    };
+  }, []);
+
   useEffect(() => {
     return () => {
       stopPlayback();
     };
   }, [stopPlayback]);
 
-  const playChannel = useCallback(
-    (channel: LiveTvChannel, shouldScroll = true) => {
+  const startWebPlayback = useCallback(
+    (channel: LiveTvChannel, rawHttpOverride = false) => {
       const video = videoRef.current;
-      stopPlayback();
-      setCurrent(channel);
-      setPlayerStatus('loading');
-      setPlayerMsg('Connecting to live stream...');
-      setRecents(recordLiveTvRecent(channel.url));
-
-      if (shouldScroll) {
-        playerShellRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-
       if (!video) return;
-      const { src, upgraded } = resolveStreamUrl(channel.url);
-      upgradedRef.current = upgraded;
+
+      const resolved = rawHttpOverride
+        ? { src: channel.url, upgraded: false }
+        : resolveStreamUrl(channel.url);
+      upgradedRef.current = resolved.upgraded;
 
       const tryPlay = () => {
         const p = video.play();
@@ -230,21 +274,22 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
         }
       };
 
-      const failStream = () => {
+      const failStream = (code: string, detail: string) => {
         setPlayerStatus('error');
-        setPlayerMsg(
-          upgradedRef.current
-            ? 'This channel only broadcasts over HTTP and cannot play inside a secure player.'
-            : 'This channel is temporarily unavailable. Try another channel.',
-        );
+        setPlayerErrorCode(code);
+        setPlayerMsg(detail);
       };
 
       if (isHlsStream(channel.url) && Hls.isSupported()) {
         let mediaRecoverTries = 0;
+        let triedUnupgradedHttp = rawHttpOverride;
         const hls = new Hls({
           enableWorker: true,
           lowLatencyMode: false,
           backBufferLength: 30,
+          xhrSetup: (xhr) => {
+            xhr.withCredentials = false;
+          },
         });
         hlsRef.current = hls;
 
@@ -257,21 +302,91 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
             hls.recoverMediaError();
             return;
           }
+          if (
+            data.type === Hls.ErrorTypes.NETWORK_ERROR &&
+            upgradedRef.current &&
+            !triedUnupgradedHttp
+          ) {
+            triedUnupgradedHttp = true;
+            if (hlsRef.current === hls) {
+              hls.destroy();
+              hlsRef.current = null;
+            }
+            startWebPlayback(channel, true);
+            return;
+          }
           if (hlsRef.current === hls) {
             hls.destroy();
             hlsRef.current = null;
           }
-          failStream();
+          const httpStatus = data.response?.code;
+          const statusSuffix =
+            typeof httpStatus === 'number' && httpStatus > 0 ? ` (HTTP ${httpStatus})` : '';
+          const code = `${data.type} / ${data.details}${statusSuffix}`;
+          let detail = data.reason || '';
+          if (!detail) {
+            if (httpStatus === 0 && data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+              detail = upgradedRef.current
+                ? 'Stream server unreachable, offline, or blocked by CORS/HTTPS restriction.'
+                : 'Stream server is offline (404/down) or blocked by browser CORS policy.';
+            } else if (typeof httpStatus === 'number' && httpStatus >= 400) {
+              detail = `Stream server responded with HTTP ${httpStatus}.`;
+            } else {
+              detail = 'This channel could not be played. Try retrying or switch channel.';
+            }
+          }
+          failStream(code, detail);
         });
 
-        hls.loadSource(src);
+        hls.loadSource(resolved.src);
         hls.attachMedia(video);
       } else {
-        video.src = src;
+        video.src = resolved.src;
         tryPlay();
       }
     },
-    [stopPlayback],
+    [],
+  );
+
+  const playChannel = useCallback(
+    (channel: LiveTvChannel, shouldScroll = true) => {
+      stopPlayback();
+      setCurrent(channel);
+      setPlayerStatus('loading');
+      setPlayerErrorCode('');
+      setPlayerMsg('Connecting to live stream...');
+      setRecents(recordLiveTvRecent(channel.url));
+
+      if (shouldScroll && !tvMode) {
+        playerShellRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      if (isNativeLiveTvAvailable()) {
+        const pool = filteredRef.current.length > 0 ? filteredRef.current : channelsRef.current;
+        openNativeLiveTv(channel, pool)
+          .then(() => {
+            setPlayerStatus('playing');
+            setPlayerMsg('');
+          })
+          .catch((err) => {
+            const msg = err instanceof Error ? err.message : 'Native player unavailable.';
+            setPlayerErrorCode('NATIVE_PLUGIN_FALLBACK');
+            setPlayerMsg(msg);
+            setTvPlayerOpen(true);
+            startWebPlayback(channel, false);
+          });
+        return;
+      }
+
+      setTvPlayerOpen(true);
+      startWebPlayback(channel, false);
+      if (shouldScroll && !tvMode) {
+        requestAnimationFrame(() => {
+          playerShellRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      }
+    },
+    [stopPlayback, startWebPlayback, tvMode],
   );
 
   const toggleFullscreen = useCallback(async () => {
@@ -332,6 +447,9 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
     setShownCount(PAGE_STEP);
   }, [activeGroup, searchQuery]);
 
+  filteredRef.current = filteredChannels;
+  channelsRef.current = channels;
+
   const currentIdxInFiltered = useMemo(() => {
     if (!current) return -1;
     return filteredChannels.findIndex((c) => c.url === current.url);
@@ -349,25 +467,32 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
     [filteredChannels, channels, current, playChannel],
   );
 
-  // TV remote / keyboard channel zapping & fullscreen shortcut
+  // TV remote / keyboard channel zapping, close & fullscreen shortcut
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (e.key === 'Escape' && tvMode && tvPlayerOpen) {
+        e.preventDefault();
+        closeTvPlayer();
+        return;
+      }
       if (e.key === 'PageUp' || e.key === '[') {
+        if (tvMode && !tvPlayerOpen && !current) return;
         e.preventDefault();
         switchRelativeChannel(-1);
       } else if (e.key === 'PageDown' || e.key === ']') {
+        if (tvMode && !tvPlayerOpen && !current) return;
         e.preventDefault();
         switchRelativeChannel(1);
-      } else if (e.key.toLowerCase() === 'f' && current) {
+      } else if (e.key.toLowerCase() === 'f' && current && (!tvMode || tvPlayerOpen)) {
         e.preventDefault();
         toggleFullscreen();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [current, switchRelativeChannel, toggleFullscreen]);
+  }, [current, switchRelativeChannel, toggleFullscreen, tvMode, tvPlayerOpen, closeTvPlayer]);
 
   const handleToggleFavorite = (url: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -423,14 +548,51 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
         </button>
       </div>
 
-      {/* Live Video Player Shell */}
+      {/* Compact last-error hint when player is closed */}
+      {!tvPlayerOpen && current && playerStatus === 'error' && (
+        <div className="p-3.5 rounded-xl bg-[#0e151b] border border-amber-500/40 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+            <span className="text-xs sm:text-sm font-semibold text-white truncate">
+              {current.name}: Stream Unavailable
+            </span>
+            {playerErrorCode && (
+              <span className="px-2 py-0.5 rounded bg-[#13282c] border border-[#00b7ba]/60 text-[11px] font-mono text-[#5ef2f5] shrink-0">
+                {playerErrorCode}
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => playChannel(current, false)}
+            className="min-h-[36px] px-3.5 rounded-lg bg-[#00b7ba] text-[#04171a] text-xs font-bold cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Live Video Player Shell (hidden by default until a channel is selected) */}
       <div
         ref={playerShellRef}
-        className={`rounded-2xl overflow-hidden bg-black border border-[var(--border-strong)] shadow-2xl ${
-          isFullscreen ? 'rounded-none border-0 flex flex-col justify-center h-screen w-screen' : ''
-        }`}
+        role={tvMode && tvPlayerOpen ? 'dialog' : undefined}
+        aria-modal={tvMode && tvPlayerOpen ? true : undefined}
+        aria-label={tvMode && tvPlayerOpen ? current?.name || 'Live TV Player' : undefined}
+        className={
+          !tvPlayerOpen
+            ? 'hidden'
+            : tvMode
+              ? 'fixed inset-0 z-50 bg-black flex flex-col justify-center w-screen h-screen rounded-none border-0'
+              : `rounded-2xl overflow-hidden bg-black border border-[var(--border-strong)] shadow-2xl ${
+                  isFullscreen ? 'rounded-none border-0 flex flex-col justify-center h-screen w-screen' : ''
+                }`
+        }
       >
-        <div className={`relative w-full bg-black ${isFullscreen ? 'flex-1 min-h-0' : 'aspect-video max-h-[68vh]'}`}>
+        <div
+          className={`relative w-full bg-black ${
+            isFullscreen || (tvMode && tvPlayerOpen) ? 'flex-1 min-h-0' : 'aspect-video max-h-[68vh]'
+          }`}
+        >
           <video
             ref={videoRef}
             controls
@@ -448,9 +610,24 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
               }
             }}
             onError={() => {
-              if (!hlsRef.current && videoRef.current?.getAttribute('src')) {
+              const video = videoRef.current;
+              if (!hlsRef.current && video?.getAttribute('src')) {
+                const mediaErr = video.error;
+                const codeMap: Record<number, string> = {
+                  1: 'MEDIA_ERR_ABORTED',
+                  2: 'MEDIA_ERR_NETWORK',
+                  3: 'MEDIA_ERR_DECODE',
+                  4: 'MEDIA_ERR_SRC_NOT_SUPPORTED',
+                };
+                const errCode = mediaErr
+                  ? `${codeMap[mediaErr.code] || 'MEDIA_ERR'} (${mediaErr.code})`
+                  : 'VIDEO_ERROR';
                 setPlayerStatus('error');
-                setPlayerMsg('This channel is temporarily unavailable. Try another channel.');
+                setPlayerErrorCode(errCode);
+                setPlayerMsg(
+                  mediaErr?.message ||
+                    'Browser video player could not decode or load this stream.',
+                );
               }
             }}
             className={`w-full h-full bg-black ${videoObjectFitClass}`}
@@ -511,6 +688,11 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
                     <AlertCircle className="w-5 h-5" />
                     <span className="text-sm font-semibold">Stream Unavailable</span>
                   </div>
+                  {playerErrorCode && (
+                    <p className="inline-block max-w-full break-all px-2.5 py-1 rounded-lg bg-[#13282c] border border-[#00b7ba]/60 text-[11px] font-mono font-semibold text-[#5ef2f5]">
+                      {playerErrorCode}
+                    </p>
+                  )}
                   <p className="text-xs text-white/75 leading-relaxed">{playerMsg}</p>
                   <div className="flex items-center justify-center gap-2">
                     <button
@@ -535,8 +717,8 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
         </div>
 
         {/* Now Playing Toolbar */}
-        <div className="px-3.5 sm:px-5 py-3 bg-[var(--bg-surface-1)] border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
+        <div className="px-3.5 sm:px-5 py-3 bg-[var(--bg-surface-1)] border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 sm:flex-1">
             {current ? (
               <>
                 <ChannelLogo channel={current} size="sm" />
@@ -567,7 +749,7 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center justify-end gap-2 shrink-0">
             {current && (
               <button
                 type="button"
@@ -614,6 +796,18 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
             >
               {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
+            {tvPlayerOpen && (
+              <button
+                type="button"
+                onClick={closeTvPlayer}
+                aria-label="Close live player"
+                title="Close player"
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-red-500/20 border border-red-500/50 text-xs font-bold text-red-300 hover:bg-red-500/30 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+                {tvMode ? 'Back' : 'Close'}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -649,7 +843,7 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
         </div>
 
         {/* Horizontal Category Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-2 px-1.5 -mx-1.5">
           <button
             type="button"
             onClick={() => setActiveGroup('')}
@@ -782,7 +976,7 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
                     className={`absolute top-2 right-2 p-1.5 rounded-lg transition-opacity cursor-pointer ${
                       isFav
                         ? 'text-[#f5b50a] opacity-100'
-                        : 'text-[var(--text-muted)] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-[#f5b50a]'
+                        : 'imwbd-tv-reveal text-[var(--text-muted)] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-[#f5b50a]'
                     }`}
                   >
                     <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-current' : ''}`} />
