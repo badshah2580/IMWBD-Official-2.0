@@ -1,4 +1,4 @@
-import { C as Capacitor, S as require_react, T as __toESM, _ as LoaderCircle, a as loadVideoFilters, b as ChevronLeft, c as require_jsx_runtime, d as X, f as Tv, g as Radio, h as RefreshCw, i as buildVideoFilterCss, l as nativeGetLiveTv, m as Search, n as VideoFilterButton, o as nextVideoScaleMode, p as Star, r as VideoScaleButton, s as normalizeVideoFilters, t as DEFAULT_VIDEO_FILTERS, u as getApiBase, v as CircleAlert, w as registerPlugin, x as createLucideIcon, y as ChevronRight } from "./index-BLsZ1vTL.js";
+import { C as Capacitor, S as require_react, T as __toESM, _ as LoaderCircle, a as loadVideoFilters, b as ChevronLeft, c as require_jsx_runtime, d as X, f as Tv, g as Radio, h as RefreshCw, i as buildVideoFilterCss, l as nativeGetLiveTv, m as Search, n as VideoFilterButton, o as nextVideoScaleMode, p as Star, r as VideoScaleButton, s as normalizeVideoFilters, t as DEFAULT_VIDEO_FILTERS, u as getApiBase, v as CircleAlert, w as registerPlugin, x as createLucideIcon, y as ChevronRight } from "./index-BT8GjjR6.js";
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -32281,6 +32281,135 @@ function recordLiveTvRecent(url) {
 	} catch {}
 	return next;
 }
+// src/lib/hlsCapacitorLoader.ts
+function makeStats() {
+	return {
+		aborted: false,
+		loaded: 0,
+		retry: 0,
+		total: 0,
+		chunkCount: 0,
+		bwEstimate: 0,
+		loading: {
+			start: performance.now(),
+			first: 0,
+			end: 0
+		},
+		parsing: {
+			start: 0,
+			end: 0
+		},
+		buffering: {
+			start: 0,
+			first: 0,
+			end: 0
+		}
+	};
+}
+/**
+* Uses Capacitor's unpatched native WebView fetch (window.CapacitorWebFetch) so
+* hls.js binary .ts segments and .m3u8 playlists bypass CapacitorHttp's global
+* XMLHttpRequest monkey-patch on Android while keeping CapacitorHttp enabled
+* for WordPress API requests.
+*/
+function createCapacitorWebFetchLoader() {
+	if (typeof window === "undefined" || typeof window.CapacitorWebFetch !== "function") return;
+	const nativeFetch = window.CapacitorWebFetch.bind(window);
+	return class CapacitorWebFetchLoader {
+		constructor(_config) {
+			this.context = null;
+			this.stats = makeStats();
+			this.controller = null;
+			this.response = null;
+			this.timeoutId = null;
+			this.aborted = false;
+		}
+		clearTimer() {
+			if (this.timeoutId !== null) {
+				window.clearTimeout(this.timeoutId);
+				this.timeoutId = null;
+			}
+		}
+		load(context, config, callbacks) {
+			this.context = context;
+			this.aborted = false;
+			this.response = null;
+			this.stats = makeStats();
+			this.controller = new AbortController();
+			const headers = new Headers();
+			if (typeof context.rangeStart === "number" && typeof context.rangeEnd === "number" && context.rangeEnd > context.rangeStart) headers.set("Range", `bytes=${context.rangeStart}-${context.rangeEnd - 1}`);
+			const timeoutMs = config?.loadPolicy?.maxLoadTimeMs || config?.timeout || 2e4;
+			if (timeoutMs > 0) this.timeoutId = window.setTimeout(() => {
+				if (this.aborted) return;
+				this.aborted = true;
+				this.stats.aborted = true;
+				this.controller?.abort();
+				callbacks.onTimeout(this.stats, context, this.response);
+			}, timeoutMs);
+			nativeFetch(context.url, {
+				method: "GET",
+				headers,
+				mode: "cors",
+				credentials: "omit",
+				signal: this.controller.signal
+			}).then(async (res) => {
+				this.clearTimer();
+				this.response = res;
+				if (this.aborted) return;
+				if (!res.ok) {
+					callbacks.onError({
+						code: res.status,
+						text: res.statusText || `HTTP ${res.status}`
+					}, context, res, this.stats);
+					return;
+				}
+				this.stats.loading.first = Math.max(this.stats.loading.start, performance.now());
+				const data = context.responseType === "arraybuffer" ? await res.arrayBuffer() : await res.text();
+				if (this.aborted) return;
+				const size = data instanceof ArrayBuffer ? data.byteLength : new TextEncoder().encode(data).byteLength;
+				this.stats.loaded = size;
+				this.stats.total = size;
+				this.stats.chunkCount = 1;
+				this.stats.loading.end = Math.max(this.stats.loading.first, performance.now());
+				callbacks.onSuccess({
+					url: res.url || context.url,
+					data,
+					code: res.status
+				}, this.stats, context, res);
+			}).catch((err) => {
+				this.clearTimer();
+				if (this.aborted) return;
+				callbacks.onError({
+					code: 0,
+					text: err instanceof Error ? err.message : "Network error"
+				}, context, this.response, this.stats);
+			});
+		}
+		abort() {
+			this.aborted = true;
+			this.stats.aborted = true;
+			this.clearTimer();
+			try {
+				this.controller?.abort();
+			} catch {}
+			this.controller = null;
+		}
+		destroy() {
+			this.abort();
+			this.context = null;
+			this.response = null;
+		}
+		getCacheAge() {
+			const age = this.response?.headers.get("age");
+			if (!age) return null;
+			const n = Number(age);
+			return Number.isFinite(n) ? n : null;
+		}
+		getResponseHeader(name) {
+			return this.response?.headers.get(name) ?? null;
+		}
+	};
+}
 // src/components/LiveTvView.tsx
 var import_jsx_runtime = require_jsx_runtime();
 var PAGE_STEP = 60;
@@ -32471,10 +32600,12 @@ var LiveTvView = ({ tvMode = false, playerPicture, onRegisterOverlayBack }) => {
 		if (isHlsStream(channel.url) && Hls.isSupported()) {
 			let mediaRecoverTries = 0;
 			let triedUnupgradedHttp = rawHttpOverride;
+			const capLoader = createCapacitorWebFetchLoader();
 			const hls = new Hls({
-				enableWorker: true,
+				enableWorker: !capLoader,
 				lowLatencyMode: false,
 				backBufferLength: 30,
+				...capLoader ? { loader: capLoader } : {},
 				xhrSetup: (xhr) => {
 					xhr.withCredentials = false;
 				}
@@ -32527,23 +32658,6 @@ var LiveTvView = ({ tvMode = false, playerPicture, onRegisterOverlayBack }) => {
 		setPlayerErrorCode("");
 		setPlayerMsg("Connecting to live stream...");
 		setRecents(recordLiveTvRecent(channel.url));
-		if (shouldScroll && !tvMode) playerShellRef.current?.scrollIntoView({
-			behavior: "smooth",
-			block: "nearest"
-		});
-		if (isNativeLiveTvAvailable()) {
-			openNativeLiveTv(channel, filteredRef.current.length > 0 ? filteredRef.current : channelsRef.current).then(() => {
-				setPlayerStatus("playing");
-				setPlayerMsg("");
-			}).catch((err) => {
-				const msg = err instanceof Error ? err.message : "Native player unavailable.";
-				setPlayerErrorCode("NATIVE_PLUGIN_FALLBACK");
-				setPlayerMsg(msg);
-				setTvPlayerOpen(true);
-				startWebPlayback(channel, false);
-			});
-			return;
-		}
 		const wasOpen = tvPlayerOpenRef.current;
 		setTvPlayerOpen(true);
 		startWebPlayback(channel, false);
@@ -32558,6 +32672,19 @@ var LiveTvView = ({ tvMode = false, playerPicture, onRegisterOverlayBack }) => {
 		startWebPlayback,
 		tvMode
 	]);
+	const openInNativeFallback = import_react.useCallback((channel) => {
+		if (!isNativeLiveTvAvailable()) return;
+		stopPlayback();
+		openNativeLiveTv(channel, filteredRef.current.length > 0 ? filteredRef.current : channelsRef.current).then(() => {
+			setPlayerStatus("playing");
+			setPlayerMsg("");
+		}).catch((err) => {
+			const msg = err instanceof Error ? err.message : "Native player unavailable.";
+			setPlayerStatus("error");
+			setPlayerErrorCode("NATIVE_PLAYER_ERROR");
+			setPlayerMsg(msg);
+		});
+	}, [stopPlayback]);
 	const toggleFullscreen = import_react.useCallback(async () => {
 		const shell = playerShellRef.current;
 		if (!shell) return;
@@ -32827,18 +32954,27 @@ var LiveTvView = ({ tvMode = false, playerPicture, onRegisterOverlayBack }) => {
 											children: playerMsg
 										}),
 										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex items-center justify-center gap-2",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-												type: "button",
-												onClick: () => playChannel(current, false),
-												className: "min-h-[38px] px-4 rounded-lg bg-[#00b7ba] text-[#04171a] text-xs font-bold cursor-pointer",
-												children: "Retry"
-											}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-												type: "button",
-												onClick: () => switchRelativeChannel(1),
-												className: "min-h-[38px] px-4 rounded-lg bg-white/10 text-white text-xs font-semibold hover:bg-white/20 cursor-pointer",
-												children: "Next Channel"
-											})]
+											className: "flex flex-wrap items-center justify-center gap-2",
+											children: [
+												/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													onClick: () => playChannel(current, false),
+													className: "min-h-[38px] px-4 rounded-lg bg-[#00b7ba] text-[#04171a] text-xs font-bold cursor-pointer",
+													children: "Retry"
+												}),
+												isNativeLiveTvAvailable() && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													onClick: () => openInNativeFallback(current),
+													className: "min-h-[38px] px-4 rounded-lg bg-white/15 border border-white/20 text-white text-xs font-semibold hover:bg-white/25 cursor-pointer",
+													children: "Native Player"
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													onClick: () => switchRelativeChannel(1),
+													className: "min-h-[38px] px-4 rounded-lg bg-white/10 text-white text-xs font-semibold hover:bg-white/20 cursor-pointer",
+													children: "Next Channel"
+												})
+											]
 										})
 									]
 								})

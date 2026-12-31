@@ -332,6 +332,15 @@ public class IMWBDLiveTvPlugin extends Plugin {
                 setActivityLandscape(activity, true);
             }
             if (playerDialog != null && !playerDialog.isShowing()) {
+                Window w = playerDialog.getWindow();
+                if (w != null) {
+                    w.setFlags(
+                        WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
+                            | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+                        WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
+                            | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                    );
+                }
                 playerDialog.show();
                 applyFullscreenBars(playerDialog);
             }

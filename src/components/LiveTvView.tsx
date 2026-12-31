@@ -36,6 +36,7 @@ import {
   subscribeNativeLiveTv,
   toggleLiveTvFavorite,
 } from '../lib/livetv.ts';
+import { createCapacitorWebFetchLoader } from '../lib/hlsCapacitorLoader.ts';
 import type { ConfigResponse, LiveTvChannel } from '../types/imwbd.ts';
 
 interface LiveTvViewProps {
@@ -285,10 +286,12 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
       if (isHlsStream(channel.url) && Hls.isSupported()) {
         let mediaRecoverTries = 0;
         let triedUnupgradedHttp = rawHttpOverride;
+        const capLoader = createCapacitorWebFetchLoader();
         const hls = new Hls({
-          enableWorker: true,
+          enableWorker: !capLoader,
           lowLatencyMode: false,
           backBufferLength: 30,
+          ...(capLoader ? { loader: capLoader } : {}),
           xhrSetup: (xhr) => {
             xhr.withCredentials = false;
           },
@@ -359,27 +362,6 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
       setPlayerMsg('Connecting to live stream...');
       setRecents(recordLiveTvRecent(channel.url));
 
-      if (shouldScroll && !tvMode) {
-        playerShellRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-
-      if (isNativeLiveTvAvailable()) {
-        const pool = filteredRef.current.length > 0 ? filteredRef.current : channelsRef.current;
-        openNativeLiveTv(channel, pool)
-          .then(() => {
-            setPlayerStatus('playing');
-            setPlayerMsg('');
-          })
-          .catch((err) => {
-            const msg = err instanceof Error ? err.message : 'Native player unavailable.';
-            setPlayerErrorCode('NATIVE_PLUGIN_FALLBACK');
-            setPlayerMsg(msg);
-            setTvPlayerOpen(true);
-            startWebPlayback(channel, false);
-          });
-        return;
-      }
-
       const wasOpen = tvPlayerOpenRef.current;
       setTvPlayerOpen(true);
       startWebPlayback(channel, false);
@@ -390,6 +372,26 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
       }
     },
     [stopPlayback, startWebPlayback, tvMode],
+  );
+
+  const openInNativeFallback = useCallback(
+    (channel: LiveTvChannel) => {
+      if (!isNativeLiveTvAvailable()) return;
+      stopPlayback();
+      const pool = filteredRef.current.length > 0 ? filteredRef.current : channelsRef.current;
+      openNativeLiveTv(channel, pool)
+        .then(() => {
+          setPlayerStatus('playing');
+          setPlayerMsg('');
+        })
+        .catch((err) => {
+          const msg = err instanceof Error ? err.message : 'Native player unavailable.';
+          setPlayerStatus('error');
+          setPlayerErrorCode('NATIVE_PLAYER_ERROR');
+          setPlayerMsg(msg);
+        });
+    },
+    [stopPlayback],
   );
 
   const toggleFullscreen = useCallback(async () => {
@@ -708,7 +710,7 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
                     </p>
                   )}
                   <p className="text-xs text-white/75 leading-relaxed">{playerMsg}</p>
-                  <div className="flex items-center justify-center gap-2">
+                  <div className="flex flex-wrap items-center justify-center gap-2">
                     <button
                       type="button"
                       onClick={() => playChannel(current, false)}
@@ -716,6 +718,15 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
                     >
                       Retry
                     </button>
+                    {isNativeLiveTvAvailable() && (
+                      <button
+                        type="button"
+                        onClick={() => openInNativeFallback(current)}
+                        className="min-h-[38px] px-4 rounded-lg bg-white/15 border border-white/20 text-white text-xs font-semibold hover:bg-white/25 cursor-pointer"
+                      >
+                        Native Player
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => switchRelativeChannel(1)}

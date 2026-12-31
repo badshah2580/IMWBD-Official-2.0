@@ -24356,7 +24356,7 @@ var TvSidebar = ({ activeTab, hasCardOpen, hasAnime, animeTitle, onSelect }) => 
 	})] });
 };
 // src/App.tsx
-var LiveTvView = import_react.lazy(() => __vitePreloadThunk(() => import("./LiveTvView-B45niH21.js").then((m) => () => ({ default: m.LiveTvView })), []));
+var LiveTvView = import_react.lazy(() => __vitePreloadThunk(() => import("./LiveTvView-JWnLc4B3.js").then((m) => () => ({ default: m.LiveTvView })), []));
 var isElectronDesktop = typeof window !== "undefined" && Boolean(window.imwbdDesktop?.isElectron || /\bElectron\//i.test(navigator.userAgent));
 function App() {
 	const [activeTab, setActiveTab] = import_react.useState("home");
