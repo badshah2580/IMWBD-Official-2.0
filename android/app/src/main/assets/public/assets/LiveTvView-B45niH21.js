@@ -1,4 +1,4 @@
-import { C as Capacitor, S as require_react, T as __toESM, _ as LoaderCircle, a as loadVideoFilters, b as ChevronLeft, c as require_jsx_runtime, d as X, f as Tv, g as Radio, h as RefreshCw, i as buildVideoFilterCss, l as nativeGetLiveTv, m as Search, n as VideoFilterButton, o as nextVideoScaleMode, p as Star, r as VideoScaleButton, s as normalizeVideoFilters, t as DEFAULT_VIDEO_FILTERS, u as getApiBase, v as CircleAlert, w as registerPlugin, x as createLucideIcon, y as ChevronRight } from "./index-CirAQdp7.js";
+import { C as Capacitor, S as require_react, T as __toESM, _ as LoaderCircle, a as loadVideoFilters, b as ChevronLeft, c as require_jsx_runtime, d as X, f as Tv, g as Radio, h as RefreshCw, i as buildVideoFilterCss, l as nativeGetLiveTv, m as Search, n as VideoFilterButton, o as nextVideoScaleMode, p as Star, r as VideoScaleButton, s as normalizeVideoFilters, t as DEFAULT_VIDEO_FILTERS, u as getApiBase, v as CircleAlert, w as registerPlugin, x as createLucideIcon, y as ChevronRight } from "./index-BLsZ1vTL.js";
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -32353,6 +32353,8 @@ var LiveTvView = ({ tvMode = false, playerPicture, onRegisterOverlayBack }) => {
 	const upgradedRef = import_react.useRef(false);
 	const filteredRef = import_react.useRef([]);
 	const channelsRef = import_react.useRef([]);
+	const tvPlayerOpenRef = import_react.useRef(false);
+	tvPlayerOpenRef.current = tvPlayerOpen;
 	const loadChannels = import_react.useCallback(async (force = false) => {
 		if (force) setRefreshing(true);
 		else setLoading(true);
@@ -32542,9 +32544,10 @@ var LiveTvView = ({ tvMode = false, playerPicture, onRegisterOverlayBack }) => {
 			});
 			return;
 		}
+		const wasOpen = tvPlayerOpenRef.current;
 		setTvPlayerOpen(true);
 		startWebPlayback(channel, false);
-		if (shouldScroll && !tvMode) requestAnimationFrame(() => {
+		if (shouldScroll && !tvMode && !wasOpen) requestAnimationFrame(() => {
 			playerShellRef.current?.scrollIntoView({
 				behavior: "smooth",
 				block: "nearest"
@@ -32714,211 +32717,214 @@ var LiveTvView = ({ tvMode = false, playerPicture, onRegisterOverlayBack }) => {
 					children: "Retry"
 				})]
 			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				ref: playerShellRef,
-				role: tvMode && tvPlayerOpen ? "dialog" : void 0,
-				"aria-modal": tvMode && tvPlayerOpen ? true : void 0,
-				"aria-label": tvMode && tvPlayerOpen ? current?.name || "Live TV Player" : void 0,
-				className: !tvPlayerOpen ? "hidden" : tvMode ? "fixed inset-0 z-50 bg-black flex flex-col justify-center w-screen h-screen rounded-none border-0" : `rounded-2xl overflow-hidden bg-black border border-[var(--border-strong)] shadow-2xl ${isFullscreen ? "rounded-none border-0 flex flex-col justify-center h-screen w-screen" : ""}`,
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: `relative w-full bg-black ${isFullscreen || tvMode && tvPlayerOpen ? "flex-1 min-h-0" : "aspect-video max-h-[68vh]"}`,
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("video", {
-							ref: videoRef,
-							controls: true,
-							playsInline: true,
-							autoPlay: true,
-							style: videoFilterCss ? { filter: videoFilterCss } : void 0,
-							onPlaying: () => {
-								setPlayerStatus("playing");
-								setPlayerMsg("");
-							},
-							onWaiting: () => {
-								if (current) {
-									setPlayerStatus("loading");
-									setPlayerMsg("Buffering...");
-								}
-							},
-							onError: () => {
-								const video = videoRef.current;
-								if (!hlsRef.current && video?.getAttribute("src")) {
-									const mediaErr = video.error;
-									const errCode = mediaErr ? `${{
-										1: "MEDIA_ERR_ABORTED",
-										2: "MEDIA_ERR_NETWORK",
-										3: "MEDIA_ERR_DECODE",
-										4: "MEDIA_ERR_SRC_NOT_SUPPORTED"
-									}[mediaErr.code] || "MEDIA_ERR"} (${mediaErr.code})` : "VIDEO_ERROR";
-									setPlayerStatus("error");
-									setPlayerErrorCode(errCode);
-									setPlayerMsg(mediaErr?.message || "Browser video player could not decode or load this stream.");
-								}
-							},
-							className: `w-full h-full bg-black ${videoObjectFitClass}`
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "absolute top-3 left-3 z-20 flex items-center gap-1.5",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(VideoFilterButton, {
-								filters: videoFilters,
-								onChange: setVideoFilters,
-								defaults: defaultFilters,
-								openUpward: false,
-								align: "left",
-								compact: true
-							}), /* @__PURE__ */ import_jsx_runtime.jsx(VideoScaleButton, {
-								mode: scaleMode,
-								onCycle: () => setScaleMode((m) => nextVideoScaleMode(m)),
-								compact: true
-							})]
-						}),
-						!current && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#0b151c] via-[#091016] to-[#060a0e]",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "w-16 h-16 rounded-2xl bg-[#00b7ba]/15 border border-[#00b7ba]/30 flex items-center justify-center text-[#00b7ba] mb-4",
-									children: /* @__PURE__ */ import_jsx_runtime.jsx(Tv, { className: "w-8 h-8" })
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-									className: "text-lg sm:text-xl font-bold text-white mb-1",
-									children: "Select a channel to start watching"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs sm:text-sm text-white/65 max-w-md mb-5",
-									children: "Pick any channel below or use Page Up / Page Down on your TV remote to switch live streams."
-								}),
-								channels.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: () => playChannel(filteredChannels[0] || channels[0], false),
-									className: "inline-flex items-center gap-2 min-h-[44px] px-5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-bold hover:brightness-110 transition cursor-pointer",
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsx(Radio, { className: "w-4 h-4" }),
-										"Play ",
-										(filteredChannels[0] || channels[0]).name
-									]
-								})
-							]
-						}),
-						current && (playerStatus === "loading" || playerStatus === "error") && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center p-4 bg-black/55 text-center",
-							children: playerStatus === "loading" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-9 h-9 text-[#00b7ba] animate-spin mb-2" }), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-xs sm:text-sm font-medium text-white/90",
-								children: playerMsg
-							})] }) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "pointer-events-auto max-w-sm rounded-xl bg-[#0e151b]/95 border border-white/15 p-4 space-y-3",
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: !tvPlayerOpen ? "hidden" : tvMode || isFullscreen ? "" : "sticky top-14 md:top-16 z-30 -mx-2 px-2 pt-1.5 pb-2 bg-[var(--bg-canvas)]",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					ref: playerShellRef,
+					role: tvMode && tvPlayerOpen ? "dialog" : void 0,
+					"aria-modal": tvMode && tvPlayerOpen ? true : void 0,
+					"aria-label": tvMode && tvPlayerOpen ? current?.name || "Live TV Player" : void 0,
+					className: !tvPlayerOpen ? "hidden" : tvMode ? "fixed inset-0 z-50 bg-black flex flex-col justify-center w-screen h-screen rounded-none border-0" : `rounded-2xl overflow-hidden bg-black border border-[var(--border-strong)] shadow-[0_14px_34px_rgba(0,0,0,0.55)] ${isFullscreen ? "rounded-none border-0 flex flex-col justify-center h-screen w-screen" : ""}`,
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: `relative w-full bg-black ${isFullscreen || tvMode && tvPlayerOpen ? "flex-1 min-h-0" : "aspect-video max-h-[38vh] sm:max-h-[50vh]"}`,
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("video", {
+								ref: videoRef,
+								controls: true,
+								playsInline: true,
+								autoPlay: true,
+								style: videoFilterCss ? { filter: videoFilterCss } : void 0,
+								onPlaying: () => {
+									setPlayerStatus("playing");
+									setPlayerMsg("");
+								},
+								onWaiting: () => {
+									if (current) {
+										setPlayerStatus("loading");
+										setPlayerMsg("Buffering...");
+									}
+								},
+								onError: () => {
+									const video = videoRef.current;
+									if (!hlsRef.current && video?.getAttribute("src")) {
+										const mediaErr = video.error;
+										const errCode = mediaErr ? `${{
+											1: "MEDIA_ERR_ABORTED",
+											2: "MEDIA_ERR_NETWORK",
+											3: "MEDIA_ERR_DECODE",
+											4: "MEDIA_ERR_SRC_NOT_SUPPORTED"
+										}[mediaErr.code] || "MEDIA_ERR"} (${mediaErr.code})` : "VIDEO_ERROR";
+										setPlayerStatus("error");
+										setPlayerErrorCode(errCode);
+										setPlayerMsg(mediaErr?.message || "Browser video player could not decode or load this stream.");
+									}
+								},
+								className: `w-full h-full bg-black ${videoObjectFitClass}`
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "absolute top-3 left-3 z-20 flex items-center gap-1.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(VideoFilterButton, {
+									filters: videoFilters,
+									onChange: setVideoFilters,
+									defaults: defaultFilters,
+									openUpward: false,
+									align: "left",
+									compact: true
+								}), /* @__PURE__ */ import_jsx_runtime.jsx(VideoScaleButton, {
+									mode: scaleMode,
+									onCycle: () => setScaleMode((m) => nextVideoScaleMode(m)),
+									compact: true
+								})]
+							}),
+							!current && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#0b151c] via-[#091016] to-[#060a0e]",
 								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center justify-center gap-2 text-amber-400",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "w-5 h-5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "text-sm font-semibold",
-											children: "Stream Unavailable"
-										})]
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "w-16 h-16 rounded-2xl bg-[#00b7ba]/15 border border-[#00b7ba]/30 flex items-center justify-center text-[#00b7ba] mb-4",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Tv, { className: "w-8 h-8" })
 									}),
-									playerErrorCode && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "inline-block max-w-full break-all px-2.5 py-1 rounded-lg bg-[#13282c] border border-[#00b7ba]/60 text-[11px] font-mono font-semibold text-[#5ef2f5]",
-										children: playerErrorCode
+									/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+										className: "text-lg sm:text-xl font-bold text-white mb-1",
+										children: "Select a channel to start watching"
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "text-xs text-white/75 leading-relaxed",
-										children: playerMsg
+										className: "text-xs sm:text-sm text-white/65 max-w-md mb-5",
+										children: "Pick any channel below or use Page Up / Page Down on your TV remote to switch live streams."
 									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center justify-center gap-2",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: () => playChannel(current, false),
-											className: "min-h-[38px] px-4 rounded-lg bg-[#00b7ba] text-[#04171a] text-xs font-bold cursor-pointer",
-											children: "Retry"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: () => switchRelativeChannel(1),
-											className: "min-h-[38px] px-4 rounded-lg bg-white/10 text-white text-xs font-semibold hover:bg-white/20 cursor-pointer",
-											children: "Next Channel"
-										})]
+									channels.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => playChannel(filteredChannels[0] || channels[0], false),
+										className: "inline-flex items-center gap-2 min-h-[44px] px-5 rounded-xl bg-[#00b7ba] text-[#04171a] text-sm font-bold hover:brightness-110 transition cursor-pointer",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx(Radio, { className: "w-4 h-4" }),
+											"Play ",
+											(filteredChannels[0] || channels[0]).name
+										]
 									})
 								]
-							})
-						})
-					]
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "px-3.5 sm:px-5 py-3 bg-[var(--bg-surface-1)] border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "flex items-center gap-3 min-w-0 sm:flex-1",
-						children: current ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(ChannelLogo, {
-							channel: current,
-							size: "sm"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "min-w-0",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center gap-2",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-sm sm:text-base font-bold text-[var(--text-primary)] truncate",
-									children: current.name
-								}), playerStatus === "playing" && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 text-[10px] font-bold uppercase shrink-0",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" }), "Live"]
-								})]
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-								className: "text-xs text-[var(--text-muted)] truncate",
-								children: [current.group, currentIdxInFiltered >= 0 ? ` · ${currentIdxInFiltered + 1} / ${filteredChannels.length}` : ""]
-							})]
-						})] }) : /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs sm:text-sm text-[var(--text-muted)]",
-							children: "Ready to stream live channels on phone, PC, and Android TV"
-						})
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center justify-end gap-2 shrink-0",
-						children: [
-							current && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: (e) => handleToggleFavorite(current.url, e),
-								"aria-label": isCurrentFav ? "Remove from favorites" : "Add to favorites",
-								title: isCurrentFav ? "Remove favorite" : "Favorite channel",
-								className: `inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-xl border transition-colors cursor-pointer ${isCurrentFav ? "bg-[#f5b50a]/15 border-[#f5b50a]/50 text-[#f5b50a]" : "bg-[var(--bg-surface-2)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]"}`,
-								children: /* @__PURE__ */ import_jsx_runtime.jsx(Star, { className: `w-4 h-4 ${isCurrentFav ? "fill-current" : ""}` })
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-								type: "button",
-								onClick: () => switchRelativeChannel(-1),
-								disabled: channels.length === 0,
-								"aria-label": "Previous channel",
-								title: "Previous channel",
-								className: "inline-flex items-center gap-1 min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#00b7ba] disabled:opacity-40 cursor-pointer",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(ChevronLeft, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "hidden sm:inline",
-									children: "Prev"
-								})]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-								type: "button",
-								onClick: () => switchRelativeChannel(1),
-								disabled: channels.length === 0,
-								"aria-label": "Next channel",
-								title: "Next channel",
-								className: "inline-flex items-center gap-1 min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#00b7ba] disabled:opacity-40 cursor-pointer",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "hidden sm:inline",
-									children: "Next"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx(ChevronRight, { className: "w-4 h-4" })]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: toggleFullscreen,
-								"aria-label": isFullscreen ? "Exit fullscreen" : "Fullscreen",
-								title: isFullscreen ? "Exit fullscreen" : "Fullscreen",
-								className: "inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
-								children: isFullscreen ? /* @__PURE__ */ import_jsx_runtime.jsx(Minimize2, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Maximize2, { className: "w-4 h-4" })
-							}),
-							tvPlayerOpen && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-								type: "button",
-								onClick: closeTvPlayer,
-								"aria-label": "Close live player",
-								title: "Close player",
-								className: "inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-red-500/20 border border-red-500/50 text-xs font-bold text-red-300 hover:bg-red-500/30 cursor-pointer",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" }), tvMode ? "Back" : "Close"]
+							current && (playerStatus === "loading" || playerStatus === "error") && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center p-4 bg-black/55 text-center",
+								children: playerStatus === "loading" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-9 h-9 text-[#00b7ba] animate-spin mb-2" }), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs sm:text-sm font-medium text-white/90",
+									children: playerMsg
+								})] }) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "pointer-events-auto max-w-sm rounded-xl bg-[#0e151b]/95 border border-white/15 p-4 space-y-3",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center justify-center gap-2 text-amber-400",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "w-5 h-5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "text-sm font-semibold",
+												children: "Stream Unavailable"
+											})]
+										}),
+										playerErrorCode && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "inline-block max-w-full break-all px-2.5 py-1 rounded-lg bg-[#13282c] border border-[#00b7ba]/60 text-[11px] font-mono font-semibold text-[#5ef2f5]",
+											children: playerErrorCode
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-xs text-white/75 leading-relaxed",
+											children: playerMsg
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center justify-center gap-2",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => playChannel(current, false),
+												className: "min-h-[38px] px-4 rounded-lg bg-[#00b7ba] text-[#04171a] text-xs font-bold cursor-pointer",
+												children: "Retry"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => switchRelativeChannel(1),
+												className: "min-h-[38px] px-4 rounded-lg bg-white/10 text-white text-xs font-semibold hover:bg-white/20 cursor-pointer",
+												children: "Next Channel"
+											})]
+										})
+									]
+								})
 							})
 						]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "px-3.5 sm:px-5 py-3 bg-[var(--bg-surface-1)] border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "flex items-center gap-3 min-w-0 sm:flex-1",
+							children: current ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(ChannelLogo, {
+								channel: current,
+								size: "sm"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-sm sm:text-base font-bold text-[var(--text-primary)] truncate",
+										children: current.name
+									}), playerStatus === "playing" && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 text-[10px] font-bold uppercase shrink-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" }), "Live"]
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "text-xs text-[var(--text-muted)] truncate",
+									children: [current.group, currentIdxInFiltered >= 0 ? ` · ${currentIdxInFiltered + 1} / ${filteredChannels.length}` : ""]
+								})]
+							})] }) : /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs sm:text-sm text-[var(--text-muted)]",
+								children: "Ready to stream live channels on phone, PC, and Android TV"
+							})
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-end gap-2 shrink-0",
+							children: [
+								current && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: (e) => handleToggleFavorite(current.url, e),
+									"aria-label": isCurrentFav ? "Remove from favorites" : "Add to favorites",
+									title: isCurrentFav ? "Remove favorite" : "Favorite channel",
+									className: `inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-xl border transition-colors cursor-pointer ${isCurrentFav ? "bg-[#f5b50a]/15 border-[#f5b50a]/50 text-[#f5b50a]" : "bg-[var(--bg-surface-2)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba]"}`,
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(Star, { className: `w-4 h-4 ${isCurrentFav ? "fill-current" : ""}` })
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => switchRelativeChannel(-1),
+									disabled: channels.length === 0,
+									"aria-label": "Previous channel",
+									title: "Previous channel",
+									className: "inline-flex items-center gap-1 min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#00b7ba] disabled:opacity-40 cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(ChevronLeft, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "hidden sm:inline",
+										children: "Prev"
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => switchRelativeChannel(1),
+									disabled: channels.length === 0,
+									"aria-label": "Next channel",
+									title: "Next channel",
+									className: "inline-flex items-center gap-1 min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#00b7ba] disabled:opacity-40 cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "hidden sm:inline",
+										children: "Next"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx(ChevronRight, { className: "w-4 h-4" })]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: toggleFullscreen,
+									"aria-label": isFullscreen ? "Exit fullscreen" : "Fullscreen",
+									title: isFullscreen ? "Exit fullscreen" : "Fullscreen",
+									className: "inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#00b7ba] cursor-pointer",
+									children: isFullscreen ? /* @__PURE__ */ import_jsx_runtime.jsx(Minimize2, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Maximize2, { className: "w-4 h-4" })
+								}),
+								tvPlayerOpen && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: closeTvPlayer,
+									"aria-label": "Close live player",
+									title: "Close player",
+									className: "inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-red-500/20 border border-red-500/50 text-xs font-bold text-red-300 hover:bg-red-500/30 cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" }), tvMode ? "Back" : "Close"]
+								})
+							]
+						})]
 					})]
-				})]
+				})
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "space-y-3",

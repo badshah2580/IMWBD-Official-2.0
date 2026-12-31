@@ -9,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
@@ -18,6 +19,7 @@ import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -40,6 +42,7 @@ import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
+import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.hls.HlsMediaSource;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
@@ -219,7 +222,15 @@ public class IMWBDLiveTvPlugin extends Plugin {
     private void applyFullscreenBars(Dialog dialog) {
         Window window = dialog.getWindow();
         if (window == null) return;
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        window.setBackgroundDrawable(new ColorDrawable(Color.BLACK));
+        window.setLayout(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        );
+        window.addFlags(
+            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
+        );
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams lp = window.getAttributes();
             lp.layoutInDisplayCutoutMode =
@@ -248,6 +259,18 @@ public class IMWBDLiveTvPlugin extends Plugin {
                 ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                 : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         );
+    }
+
+    private void toggleManualRotation(Activity activity) {
+        if (activity == null || isAndroidTv(activity)) return;
+        int orientation = activity.getResources().getConfiguration().orientation;
+        boolean isLandscape = orientation == Configuration.ORIENTATION_LANDSCAPE;
+        activity.setRequestedOrientation(
+            isLandscape
+                ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        );
+        showChrome();
     }
 
     @PluginMethod
@@ -305,10 +328,15 @@ public class IMWBDLiveTvPlugin extends Plugin {
             playlist.addAll(incoming);
             currentIndex = startIndex;
             ensureDialogAndPlayer(activity);
-            setActivityLandscape(activity, true);
+            if (isAndroidTv(activity)) {
+                setActivityLandscape(activity, true);
+            }
             if (playerDialog != null && !playerDialog.isShowing()) {
                 playerDialog.show();
                 applyFullscreenBars(playerDialog);
+            }
+            if (playerView != null) {
+                playerView.onResume();
             }
             loadCurrentChannel(false, false);
             JSObject ret = new JSObject();
@@ -344,7 +372,13 @@ public class IMWBDLiveTvPlugin extends Plugin {
             ViewGroup.LayoutParams.MATCH_PARENT
         ));
 
-        PlayerView pv = new PlayerView(activity);
+        PlayerView pv;
+        try {
+            pv = (PlayerView) LayoutInflater.from(activity)
+                .inflate(R.layout.imwbd_livetv_player, root, false);
+        } catch (Exception e) {
+            pv = new PlayerView(activity);
+        }
         pv.setUseController(false);
         pv.setShutterBackgroundColor(Color.BLACK);
         pv.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
@@ -361,7 +395,9 @@ public class IMWBDLiveTvPlugin extends Plugin {
         loading.setGravity(Gravity.CENTER);
         loading.setBackgroundColor(Color.argb(140, 0, 0, 0));
         ProgressBar pb = new ProgressBar(activity);
-        pb.getIndeterminateDrawable().setTint(Color.parseColor("#00b7ba"));
+        if (pb.getIndeterminateDrawable() != null) {
+            pb.getIndeterminateDrawable().setTint(Color.parseColor("#00b7ba"));
+        }
         loading.addView(pb, new LinearLayout.LayoutParams(dp(activity, 44), dp(activity, 44)));
         TextView lt = new TextView(activity);
         lt.setText("Connecting to live stream...");
@@ -547,6 +583,23 @@ public class IMWBDLiveTvPlugin extends Plugin {
         scaleBtn.setOnClickListener(v -> cycleResizeMode());
         topBar.addView(scaleBtn);
 
+        if (!isAndroidTv(activity)) {
+            TextView rotateBtn = makeActionButton(
+                activity,
+                "⟳",
+                Color.argb(170, 20, 30, 38),
+                Color.WHITE,
+                Color.argb(90, 255, 255, 255)
+            );
+            rotateBtn.setContentDescription("Rotate screen");
+            LinearLayout.LayoutParams rotLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            rotLp.leftMargin = dp(activity, 8);
+            rotateBtn.setOnClickListener(v -> toggleManualRotation(activity));
+            topBar.addView(rotateBtn, rotLp);
+        }
+
         FrameLayout.LayoutParams topLp = new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -646,12 +699,22 @@ public class IMWBDLiveTvPlugin extends Plugin {
             .setBufferDurationsMs(15_000, 50_000, 2_500, 5_000)
             .build();
 
-        ExoPlayer player = new ExoPlayer.Builder(activity)
+        DefaultRenderersFactory renderersFactory = new DefaultRenderersFactory(activity)
+            .setEnableDecoderFallback(true);
+
+        ExoPlayer player = new ExoPlayer.Builder(activity, renderersFactory)
             .setMediaSourceFactory(new DefaultMediaSourceFactory(httpFactory))
             .setLoadControl(loadControl)
             .build();
 
         player.addListener(new Player.Listener() {
+            @Override
+            public void onRenderedFirstFrame() {
+                if (loadingView != null) loadingView.setVisibility(View.GONE);
+                if (errorView != null) errorView.setVisibility(View.GONE);
+                if (liveBadgeView != null) liveBadgeView.setVisibility(View.VISIBLE);
+            }
+
             @Override
             public void onPlaybackStateChanged(int playbackState) {
                 if (playbackState == Player.STATE_BUFFERING) {
@@ -815,7 +878,7 @@ public class IMWBDLiveTvPlugin extends Plugin {
                     .setMimeType(MimeTypes.APPLICATION_M3U8)
                     .build();
                 mediaSource = new HlsMediaSource.Factory(httpFactory)
-                    .setAllowChunklessPreparation(true)
+                    .setAllowChunklessPreparation(false)
                     .createMediaSource(item);
             } else {
                 MediaItem item = MediaItem.fromUri(Uri.parse(url));
@@ -907,11 +970,17 @@ public class IMWBDLiveTvPlugin extends Plugin {
             wasPlayingBeforePause = exoPlayer.getPlayWhenReady();
             exoPlayer.setPlayWhenReady(false);
         }
+        if (playerView != null) {
+            playerView.onPause();
+        }
     }
 
     @Override
     protected void handleOnResume() {
         super.handleOnResume();
+        if (playerView != null && playerDialog != null && playerDialog.isShowing()) {
+            playerView.onResume();
+        }
         if (exoPlayer != null && playerDialog != null && playerDialog.isShowing() && wasPlayingBeforePause) {
             exoPlayer.setPlayWhenReady(true);
             applyFullscreenBars(playerDialog);

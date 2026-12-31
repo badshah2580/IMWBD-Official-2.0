@@ -151,6 +151,8 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
   const upgradedRef = useRef(false);
   const filteredRef = useRef<LiveTvChannel[]>([]);
   const channelsRef = useRef<LiveTvChannel[]>([]);
+  const tvPlayerOpenRef = useRef(false);
+  tvPlayerOpenRef.current = tvPlayerOpen;
 
   const loadChannels = useCallback(async (force = false) => {
     if (force) setRefreshing(true);
@@ -378,9 +380,10 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
         return;
       }
 
+      const wasOpen = tvPlayerOpenRef.current;
       setTvPlayerOpen(true);
       startWebPlayback(channel, false);
-      if (shouldScroll && !tvMode) {
+      if (shouldScroll && !tvMode && !wasOpen) {
         requestAnimationFrame(() => {
           playerShellRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         });
@@ -572,27 +575,38 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
         </div>
       )}
 
-      {/* Live Video Player Shell (hidden by default until a channel is selected) */}
+      {/* Live Video Player Shell (hidden by default; sticky below header while scrolling on Mobile/PC) */}
       <div
-        ref={playerShellRef}
-        role={tvMode && tvPlayerOpen ? 'dialog' : undefined}
-        aria-modal={tvMode && tvPlayerOpen ? true : undefined}
-        aria-label={tvMode && tvPlayerOpen ? current?.name || 'Live TV Player' : undefined}
         className={
           !tvPlayerOpen
             ? 'hidden'
-            : tvMode
-              ? 'fixed inset-0 z-50 bg-black flex flex-col justify-center w-screen h-screen rounded-none border-0'
-              : `rounded-2xl overflow-hidden bg-black border border-[var(--border-strong)] shadow-2xl ${
-                  isFullscreen ? 'rounded-none border-0 flex flex-col justify-center h-screen w-screen' : ''
-                }`
+            : tvMode || isFullscreen
+              ? ''
+              : 'sticky top-14 md:top-16 z-30 -mx-2 px-2 pt-1.5 pb-2 bg-[var(--bg-canvas)]'
         }
       >
         <div
-          className={`relative w-full bg-black ${
-            isFullscreen || (tvMode && tvPlayerOpen) ? 'flex-1 min-h-0' : 'aspect-video max-h-[68vh]'
-          }`}
+          ref={playerShellRef}
+          role={tvMode && tvPlayerOpen ? 'dialog' : undefined}
+          aria-modal={tvMode && tvPlayerOpen ? true : undefined}
+          aria-label={tvMode && tvPlayerOpen ? current?.name || 'Live TV Player' : undefined}
+          className={
+            !tvPlayerOpen
+              ? 'hidden'
+              : tvMode
+                ? 'fixed inset-0 z-50 bg-black flex flex-col justify-center w-screen h-screen rounded-none border-0'
+                : `rounded-2xl overflow-hidden bg-black border border-[var(--border-strong)] shadow-[0_14px_34px_rgba(0,0,0,0.55)] ${
+                    isFullscreen ? 'rounded-none border-0 flex flex-col justify-center h-screen w-screen' : ''
+                  }`
+          }
         >
+          <div
+            className={`relative w-full bg-black ${
+              isFullscreen || (tvMode && tvPlayerOpen)
+                ? 'flex-1 min-h-0'
+                : 'aspect-video max-h-[38vh] sm:max-h-[50vh]'
+            }`}
+          >
           <video
             ref={videoRef}
             controls
@@ -809,6 +823,7 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
               </button>
             )}
           </div>
+        </div>
         </div>
       </div>
 
